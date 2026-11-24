@@ -48,8 +48,8 @@ function normalizedPhotoSrc(string $file, string $url): string
 
 function photoBox($photo): array
 {
-    $boxW = 27;
-    $boxH = 36;
+    $boxW = 24;
+    $boxH = 32;
 
     $photo = trim((string) $photo);
     $file  = FCPATH . 'uploads/anggota_foto/' . $photo;
@@ -77,8 +77,9 @@ function photoBox($photo): array
     ];
 }
 
-$logoCity   = fitImage(FCPATH . 'images/logomalang.png', 10, 13, [10, 13]);
-$logoDishub = fitImage(FCPATH . 'images/dishub.png', 10, 13, [10, 13]);
+// Two separate logos: Kota Bogor seal (left) and Dishub emblem (right).
+$logoBogor  = fitImage(FCPATH . 'images/logobogor.png', 8, 11, [8, 11]);
+$logoDishub = fitImage(FCPATH . 'images/dishub_bogor.png', 17, 12, [15, 10]);
 
 $pages = array_chunk($people ?? [], 4);
 ?>
@@ -131,6 +132,10 @@ html, body {
     white-space: nowrap;
     page-break-after: always;
     page-break-inside: avoid;
+}
+
+.print-page:first-child {
+    padding-top: 5mm;
 }
 
 .print-page:last-child {
@@ -193,22 +198,18 @@ html, body {
     font-size: 7.2px;
 }
 
-.logo-city,
+.logo-bogor,
 .logo-dishub {
-
     position: absolute;
-    top: 4mm;
-    margin-left: 3mm;
+    top: 3mm;
 }
 
-.logo-city {
+.logo-bogor {
     left: 5mm;
-    /*margin-left: 3mm;*/
 }
 
 .logo-dishub {
     right: 5mm;
-    margin-right: 3mm;
 }
 
 .title {
@@ -228,8 +229,8 @@ html, body {
 
 .photobox {
     position: relative;
-    width: 27mm;
-    height: 35mm;
+    width: 24mm;
+    height: 32mm;
     margin: 0 auto;
     overflow: hidden;
     border: 1px solid #455b70;
@@ -313,7 +314,7 @@ html, body {
 
 .place {
     padding: 0 2mm;
-    font-size: 12px;
+    font-size: 10px;
     font-weight: bold;
     text-transform: uppercase;
 }
@@ -332,7 +333,7 @@ html, body {
 .sign {
     margin-top: 1mm;
     /*padding: 0 4mm;*/
-    font-size: 7px;
+    font-size: 6.5px;
     text-align: center;
 }
 
@@ -345,7 +346,7 @@ html, body {
 
 .sign-name,
 .sign-name strong {
-    font-size: 8px;
+    font-size: 7px;
     text-align: center;
 }
 
@@ -413,15 +414,15 @@ html, body {
         <div class="top">
 
             <img
-                class="logo-city"
-                src="<?= base_url('images/logomalang.png') ?>"
-                style="width:<?= $logoCity[0] ?>mm;height:<?= $logoCity[1] ?>mm"
+                class="logo-bogor"
+                src="<?= base_url('images/logobogor.png') ?>"
+                style="width:<?= $logoBogor[0] ?>mm;height:<?= $logoBogor[1] ?>mm"
                 alt=""
             >
 
             <img
                 class="logo-dishub"
-                src="<?= base_url('images/dishub.png') ?>"
+                src="<?= base_url('images/dishub_bogor.png') ?>"
                 style="width:<?= $logoDishub[0] ?>mm;height:<?= $logoDishub[1] ?>mm"
                 alt=""
             >
@@ -433,7 +434,7 @@ html, body {
 
                 <span>
                     DINAS PERHUBUNGAN<br>
-                    KOTA MALANG
+                    KOTA BOGOR
                 </span>
                 <br>
             </div>
@@ -519,14 +520,14 @@ html, body {
 
             <br><br>
 
-            Malang,
+            Bogor,
             <?= tanggalIndo($person['validFrom'] ?? null) ?>
 
         </div>
 
         <div class="sign">
             Kepala Dinas Perhubungan<br>
-            Kota Malang
+            Kota Bogor
         </div>
 
         <img
@@ -537,9 +538,9 @@ html, body {
 
         <div class="sign-name">
             <strong>
-                Drs. R. WIDJAJA SALEH PUTRA<br>
-                Pembina Utama Muda<br>
-                NIP. 19661119 1986021 002
+                H. SUJATMIKO BALIARTO, A.TD, M.M<br>
+                Pembina Utama Muda - IV/c<br>
+                NIP. 19681012 199203 1 006
             </strong>
         </div>
 
@@ -548,7 +549,7 @@ html, body {
 
             1. KTA ini bukan bukti kepemilikan tempat parkir dan satu kesatuan dengan Surat Penunjukan.<br>
 
-            2. KTA ini akan dicabut apabila Pemerintah Daerah membutuhkan untuk kepentingan umum/Jalan atau Petugas Parkir melakukan pelanggaran berdasarkan Perda No. 2 Tahun 2026.<br>
+            2. KTA ini akan dicabut apabila Pemerintah Daerah membutuhkan untuk kepentingan umum/Jalan atau Petugas Parkir melakukan pelanggaran.<br>
 
             3. Dilarang meminjamkan KTA ini kepada orang lain dan memperjualbelikan/menggadaikan atau sejenisnya dan dikenakan sanksi sesuai ketentuan peraturan perundang-undangan.
         </div>
