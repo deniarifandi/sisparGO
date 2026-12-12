@@ -1,12 +1,14 @@
-# 22. RECREATE ROADMAP & IMPLEMENTATION PHASES
+# 22. RECREATE ROADMAP & IMPLEMENTATION PHASES (Blueprint Historis)
 
 Panduan tahapan implementasi bertahap untuk membangun ulang sistem dari nol (*Step-by-Step Implementation Roadmap*).
 
-> **Status (15-Sep)**: Database baru `dishub_recreate` **telah dibuat & diisi lengkap** — 13 tabel terhubung dengan FK, ~54,800 row dimigrasi dari `dishub2026`. Fase 1 (database) **SELESAI**. Sisa kerja fokus pada layer aplikasi (Controller/Service/Model/View).
+> **Konteks dokumen**: ini adalah roadmap *blueprint recreate* (historis), bukan status refactor codebase existing.
+> Untuk rencana refactor yang aktif, gunakan [REFACTOR_PLAN.md](REFACTOR_PLAN.md).
 
+> **Status snapshot (15-Sep)**: Database baru `dishub_recreate` disebut telah dibuat & diisi lengkap (13 tabel + FK, ~54.800 row dimigrasi dari `dishub2026`) pada lingkungan blueprint tersebut. Klaim ini perlu diverifikasi sebelum dipakai sebagai dasar kerja.
 ---
 
-## Phase 1: Foundation, Infrastructure & Database (Minggu 1) — ✅ SELESAI
+## Phase 1: Foundation, Infrastructure & Database (Minggu 1) - [Snapshot] Selesai (blueprint)
 - **05_DATABASE_CURRENT, 06_PROBLEMS, 07_PROPOSED, 08_MAPPING, 09_ERD** sudah diperbarui dengan data migrasi aktual.
 - Database `dishub_recreate` siap dengan skema clean & FK constraints.
 - **Yang tersisa di fase ini:** Inisialisasi framework / skeleton aplikasi, config `.env`, Auth Controller & middleware.

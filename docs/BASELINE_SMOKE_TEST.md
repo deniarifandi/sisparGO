@@ -48,6 +48,33 @@ Pending:
 
 Beri status: `PASS` / `FAIL` / `BLOCKED` / `N/A`. Simpan bukti (screenshot/log/response JSON tersanitasi).
 
+### Hasil smoke HTTP read-only (2026-12-13, lokal)
+
+| Cek | Hasil | Catatan |
+|---|---|---|
+| `GET /login` | PASS (200) | Halaman login tampil |
+| `GET /register` | PASS (200) |  |
+| `GET /publicdashboard` | PASS (200) |  |
+| `GET /titpar/public` | PASS (200) | Perlu review exposure field |
+| `GET /anggota/public` | PASS (200) | **Perlu review exposure PII** |
+| `GET /kendalaindex` | PASS (200) | **Akses publik tanpa login (risiko)** |
+| `GET /kendalaadmin` | PASS (200) | **Akses publik tanpa login (risiko)** |
+| `GET /privacypolicy` | PASS (200) |  |
+| `GET /legal-documents` | PASS (200) |  |
+| `GET /api/app/version` | PASS (200) |  |
+| `GET /api/legal-documents` | PASS (200) |  |
+| `GET /api/wilayah/provinsi` | PASS (200) |  |
+| `GET /` | PASS (302) | Redirect ke login (authGuard) |
+| `GET /commandcenter` | PASS (302) | Redirect ke login (authGuard) |
+| `GET /whatsapp` | FAIL (404) | Route ada; handler/respons perlu cek |
+| `GET /api/transaksi/va/000/potensi-realisasi?tahun=20` | PASS (400) | Body respons kosong saat dicek via PowerShell |
+| `POST /api/pendaftaran-anggota/cek-nik` (`nik=123`) | PASS (422) | Body respons kosong saat dicek via PowerShell |
+| `POST /api/pendaftaran-anggota/cek-nik` (NIK 16 digit) | PASS (200) | JSON `available/message` |
+| `POST /api/v1.0/transfer-va/va-notify` invalid structure | PASS (400) | Log: `SIGNATURE_CHECK=SKIPPED`, `Invalid payload structure` |
+| `POST /api/v1.0/transfer-va/va-notify` invalid value (`bad-date`) | PASS (400) setelah patch lokal | Patch lokal menolak sebelum simpan; **belum di-commit**. Body respons 400 perlu verifikasi via curl/Postman |
+
+> Catatan: smoke test ini read-only kecuali percobaan webhook. Percobaan webhook invalid-value sempat tercatat di log sebagai "Stored transaksi..." sebelum patch; pengecekan DB `.env` (`dishub2026`) menunjukkan `transaksi=0` dan `dump_transaksi=0` untuk `coreReferenceNo=BASELINE-INVALID-TEST`, tetapi anomali log-vs-DB tetap perlu konfirmasi.
+
 ### A. Auth & akses
 
 - [ ] `GET /login` menampilkan form.

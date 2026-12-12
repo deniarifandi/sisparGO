@@ -1,29 +1,34 @@
 # 16. SECURITY AUDIT & HARDENING BLUEPRINT
 
-Hasil audit keamanan lengkap (*Vulnerability Assessment*) pada sistem existing beserta panduan hardening untuk arsitektur baru.
+> **Status dokumen**: Audit snapshot + rekomendasi hardening. Diverifikasi sebagian terhadap kode pada 2026-12-13 (baseline refactor). Jangan anggap semua temuan masih identik tanpa cek kode/konfigurasi terbaru.
+
+Hasil audit keamanan (*Vulnerability Assessment*) pada sistem existing beserta panduan hardening.
 
 ---
 
 ## 16.1 Temuan Kerentanan Keamanan (Existing Vulnerabilities)
 
 ### 1. Hardcoded Bank API Credentials (`SEVERITY: CRITICAL`)
-- **Lokasi**: `app/Libraries/Jatim.php`
-- **Temuan**:
+- **Lokasi**: `app/Libraries/Jatim.php` (audit awal)
+- **Temuan**: Ditemukan credential Bank Jatim hardcoded di source code (nilai telah di-*redact* dari dokumen ini).
   ```php
-  $this->clientID = "0b9fb46e-93cb-43a1-b36c-d16058109104";
-  $this->clientSecret = "4f97ceb6-7f36-4af2-9898-4e4432202371";
-  $this->partnerID = "382465f8-a134-43eb-bbe0-03a50683b5aa";
+  $this->clientID = "<REDACTED>";
+  $this->clientSecret = "<REDACTED>";
+  $this->partnerID = "<REDACTED>";
   ```
-- **Skenario Serangan**: Jika source code bocor atau terekspos via git repository publik, penyerang dapat memanfaatkan kredensial ini untuk membuat Virtual Account palsu atau melakukan inquiry data perbankan Bank Jatim.
-- **Rekomendasi Recreate**: Pindahkan seluruh kredensial ke environment variables (`.env`) dan jangan pernah menyertakan plain secrets di dalam source code repository.
+- **Skenario Serangan**: Jika source code bocor atau terekspos, kredensial dapat disalahgunakan untuk membuat Virtual Account palsu atau melakukan inquiry data perbankan.
+- **Status verifikasi (2026-12-13)**: **PERLU RE-AUDIT** pada kode terbaru. Pastikan tidak ada secret aktif tersisa di repo/history kerja.
+- **Rekomendasi**: Simpan seluruh kredensial di `.env`/secret manager, jangan commit secret, dan rotasi credential yang pernah terekspos.
 
 ---
 
-### 2. Missing Webhook Signature Verification (`SEVERITY: HIGH`)
+### 2. Webhook Signature Verification Belum Enforced (`SEVERITY: HIGH`)
 - **Lokasi**: `app/Controllers/Sisparma.php::va_notify`
-- **Temuan**: Endpoint webhook `POST /api/v1.0/transfer-va/va-notify` menerima payload JSON dan langsung menyimpan transaksi tanpa memvalidasi signature header Bank Jatim (SNAP Header: `X-SIGNATURE`, `X-TIMESTAMP`, `X-PARTNER-ID`).
-- **Skenario Serangan**: Penyerang dapat mengirimkan POST request buatan dengan nomor referensi palsu untuk memalsukan status pembayaran retribusi menjadi lunas.
-- **Rekomendasi Recreate**: Terapkan middleware khusus `BankJatimSignatureFilter` yang memvalidasi Asymmetric RSA Signature / Symmetric HMAC SHA512 sesuai standar SNAP Bank Indonesia sebelum memproses payload.
+- **Temuan awal**: Endpoint webhook `POST /api/v1.0/transfer-va/va-notify` menerima payload JSON tanpa verifikasi signature.
+- **Status verifikasi (2026-12-13)**: **SEBAGIAN DIMITIGASI, BELUM ENFORCED**. Kode sudah membaca header SNAP (`X-SIGNATURE`, `X-TIMESTAMP`, dll.) dan melakukan verifikasi HMAC-SHA512 (`verifyBankSignature`), tetapi masih mode transisi: jika `bankJatim.webhookSecret` kosong maka `SIGNATURE_CHECK=SKIPPED` dan request tetap diproses.
+- **Temuan tambahan baseline (2026-12-13)**: payload dengan field wajib hadir tapi nilai invalid (mis. `transactionDate` tidak valid) sebelumnya dapat diproses sebagai sukses; ada patch lokal belum commit untuk menolak payload invalid sebelum penyimpanan.
+- **Skenario Serangan**: Request palsu dapat memalsukan status pembayaran jika secret tidak di-set/enforced.
+- **Rekomendasi**: Enforce signature di production setelah secret + sample request valid tersedia; validasi nilai payload (tanggal/amount/VA/coreReferenceNo); batasi logging data sensitif; pertahankan idempotency `coreReferenceNo`.
 
 ---
 

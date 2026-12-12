@@ -2,7 +2,7 @@
 
 Dokumentasi detail struktur skema dan tabel database existing `dishub2026` (21 tabel).
 
-> âš ï¸ **KOREKSI (15-Sep, setelah query live)**: Jumlah baris di bawah bersumber pada **query langsung** ke database live; dokumentasi pertama dihitung dari asumsi. Kolom `dishub_anggota.koor_id` **TIDAK ADA** â€” relasi koordinator terbentuk via `attendant_assignments.role`, bukan kolom FK di tabel anggota.
+> **KOREKSI (15-Sep, setelah query live)**: Jumlah baris di bawah bersumber pada **query langsung** ke database live; dokumentasi pertama dihitung dari asumsi. Kolom `dishub_anggota.koor_id` **TIDAK ADA** - relasi koordinator/anggota dibentuk via `dishub_titpargrup.titpargrup_staanggota`, bukan kolom FK di tabel anggota.
 
 ---
 
@@ -16,7 +16,7 @@ Dokumentasi detail struktur skema dan tabel database existing `dishub2026` (21 t
 | `username` | `varchar(255)` | YES | NULL | | Username untuk autentikasi login |
 | `password` | `varchar(255)` | YES | NULL | | BCRYPT hash password |
 | `nama` | `varchar(255)` | YES | NULL | | Nama lengkap staf/operator |
-| `role` | `int(11)` | YES | NULL | | Kode peran: 0=Superadmin, 1=Admin, 2=Operator, 3=Pengawas |
+| `role` | `int(11)` | YES | NULL | | Kode peran (aktual kode, 2026-12-13): 0=Superadmin, 1=Supervisor, 2=Admin Utama, 3=Admin, 4=Pengawas. (Audit lama mencatat 0-3; lihat `ROLE_DAN_AKSES.md`.) |
 
 ---
 

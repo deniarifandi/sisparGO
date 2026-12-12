@@ -2,6 +2,8 @@
 
 Audit menyeluruh terhadap seluruh rute pada `app/Config/Routes.php` (Existing vs Proposed Clean Architecture).
 
+> **Status dokumen**: Snapshot audit route historis. Untuk kontrak kritikal baseline refactor gunakan [BASELINE_CONTRACTS.md](BASELINE_CONTRACTS.md). Verifikasi cepat 2026-12-13: grup `kendala` masih di luar `authGuard`, webhook `POST /api/v1.0/transfer-va/va-notify` masih publik (signature mode transisi tergantung `bankJatim.webhookSecret`).
+
 ---
 
 ## 10.1 Inventarisasi Endpoint Existing

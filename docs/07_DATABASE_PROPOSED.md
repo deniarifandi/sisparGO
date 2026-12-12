@@ -36,7 +36,7 @@ CREATE TABLE users (
     username VARCHAR(100) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     full_name VARCHAR(150) NOT NULL,
-    role ENUM('superadmin', 'admin', 'operator', 'supervisor') NOT NULL DEFAULT 'operator',
+    role ENUM('superadmin', 'admin', 'operator', 'supervisor') NOT NULL DEFAULT 'operator', -- CATATAN: model role aktual existing adalah 0-4 (Superadmin/Supervisor/Admin Utama/Admin/Pengawas). Normalisasi enum perlu keputusan.
     is_active TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NULL ON UPDATE CURRENT_TIMESTAMP

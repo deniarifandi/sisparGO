@@ -2,6 +2,8 @@
 
 Panduan transformasi data dari skema database lama (`dishub2026`) ke skema database baru (`dishub_recreate`).
 
+> **Status dokumen**: Snapshot/blueprint migrasi recreate. Bukan perilaku runtime codebase existing. Diverifikasi sebagian terhadap migrasi/DB blueprint; mapping role perlu disesuaikan dengan role aktual aplikasi existing (lihat [ROLE_DAN_AKSES.md](ROLE_DAN_AKSES.md)).
+
 ---
 
 ## 8.1 Data Mapping Tables
@@ -13,7 +15,7 @@ Panduan transformasi data dari skema database lama (`dishub2026`) ke skema datab
 | `username` | `username` | Trim & lowercase |
 | `password` | `password_hash` | Password hash BCRYPT dipertahankan (langsung kompatibel) |
 | `nama` | `full_name` | Direct mapping |
-| `role` | `role` | `0` → `'superadmin'`, `1` → `'admin'`, `2` → `'operator'`, `3` → `'supervisor'` |
+| `role` | `role` | **Aktual existing (kode):** `0` -> `Superadmin`, `1` -> `Supervisor`, `2` -> `Admin Utama`, `3` -> `Admin`, `4` -> `Pengawas`. **Mapping blueprint lama (0-3):** `0` -> `superadmin`, `1` -> `admin`, `2` -> `operator`, `3` -> `supervisor` (butuh keputusan normalisasi). |
 
 ---
 
@@ -41,7 +43,7 @@ Panduan transformasi data dari skema database lama (`dishub2026`) ke skema datab
 | `anggota_nohp` | `phone_number` | Standarisasi nomor HP (`08...` atau `628...`) |
 | `anggota_foto` | `photo_path` | Mapping relative path file upload |
 | `anggota_jukirtypeid` | `attendant_type` | `1` → `'coordinator'`, `2` / `3` → `'member'` |
-| `koor_id` | `coordinator_id` | Integer FK ke `attendants.id` |
+| `koor_id` | `coordinator_id` | **Catatan koreksi:** kolom `koor_id` tidak terkonfirmasi ada di DB live existing; relasi koordinator existing lewat `dishub_titpargrup.titpargrup_staanggota`. Mapping ini hanya berlaku jika skema sumber/target memiliki kolom tersebut. |
 | `anggota_status` | `status` | `3` → `'active'`, otherwise `'inactive'` |
 
 ---

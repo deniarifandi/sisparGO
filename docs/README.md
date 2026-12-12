@@ -4,19 +4,28 @@ Indeks dokumentasi proyek. Dokumentasi ini disusun untuk mendukung **refactor be
 
 ## Mulai dari sini
 
-| Dokumen | Isi |
-|---|---|
-| [SETUP.md](SETUP.md) | Setup lokal, env, migrasi, menjalankan app, troubleshooting |
-| [ARSITEKTUR_SISTEM.md](ARSITEKTUR_SISTEM.md) | Peta modul, alur bisnis, struktur kode, dependensi runtime |
-| [DATABASE.md](DATABASE.md) | Ringkasan skema, migrasi, catatan inkonsistensi, aturan perubahan DB |
-| [API.md](API.md) | Endpoint web/API/webhook penting, kontrak ringkas, catatan auth |
-| [ROLE_DAN_AKSES.md](ROLE_DAN_AKSES.md) | Role aktual, matriks akses, gap, target normalisasi |
-| [SECURITY.md](SECURITY.md) | Temuan risiko, prioritas hardening, checklist refactor |
-| [REFACTOR_PLAN.md](REFACTOR_PLAN.md) | Baseline, prinsip, fase kerja, definition of done |
+| Dokumen | Isi | Status |
+|---|---|---|
+| [SETUP.md](SETUP.md) | Setup lokal, env, migrasi, menjalankan app, troubleshooting | Operasional (aktif) |
+| [ARSITEKTUR_SISTEM.md](ARSITEKTUR_SISTEM.md) | Peta modul, alur bisnis, struktur kode, dependensi runtime | Operasional (aktif) |
+| [DATABASE.md](DATABASE.md) | Ringkasan skema, migrasi, catatan inkonsistensi, aturan perubahan DB | Operasional (aktif) |
+| [API.md](API.md) | Endpoint web/API/webhook penting, kontrak ringkas, catatan auth | Operasional (aktif) |
+| [ROLE_DAN_AKSES.md](ROLE_DAN_AKSES.md) | Role aktual, matriks akses, gap, target normalisasi | Operasional (aktif) |
+| [SECURITY.md](SECURITY.md) | Temuan risiko, prioritas hardening, checklist refactor | Operasional (aktif) |
+| [REFACTOR_PLAN.md](REFACTOR_PLAN.md) | Baseline, prinsip, fase kerja, definition of done | Operasional (aktif) |
+
+## Baseline refactor
+
+| Dokumen | Isi | Status |
+|---|---|---|
+| [BASELINE_CONTRACTS.md](BASELINE_CONTRACTS.md) | Kontrak endpoint kritikal (webhook/API/kendala) + risiko kompatibilitas | Baseline (verifikasi kode 2026-12-13) |
+| [BASELINE_SMOKE_TEST.md](BASELINE_SMOKE_TEST.md) | Checklist smoke test baseline dan template fixture tersanitasi | Baseline (template + sebagian hasil) |
 
 ## Dokumen audit legacy (referensi historis)
 
 Dokumen `01`-`24` adalah hasil reverse-engineering/audit codebase existing dan blueprint recreate. **Jangan diperlakukan otomatis sebagai perilaku runtime saat ini** kecuali sudah diverifikasi ke kode/DB.
+
+> Catatan: dokumen ini adalah snapshot audit. Untuk perilaku aktual, cek kode (`app/Config/Routes.php`, controller, filter) dan [ROLE_DAN_AKSES.md](ROLE_DAN_AKSES.md).
 
 - [01_PROJECT_OVERVIEW.md](01_PROJECT_OVERVIEW.md)
 - [02_TECH_STACK.md](02_TECH_STACK.md)

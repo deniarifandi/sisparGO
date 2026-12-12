@@ -26,15 +26,17 @@ Dokumentasi lengkap seluruh fitur sistem `dishub2026` hasil reverse engineering 
 ### 2. User CRUD Management
 - **Feature Name**: User Account Management
 - **Purpose**: Mengelola akun staf pengguna backoffice.
-- **Actor/User**: Superadmin (Role 0).
+- **Actor/User**: Superadmin (Role 0) dan role lain sesuai hierarki (lihat `ROLE_DAN_AKSES.md`).
 - **Entry Point**: `GET /user/list`, `POST /user/data`, `GET /user/create`, `POST /user/store`, `GET /user/edit/(:num)`, `POST /user/update/(:num)`, `POST /user/userdelete/(:num)`
 - **Controller/Method**: `Home::userlist`, `Home::userdata`, `Home::usercreate`, `Home::userstore`, `Home::useredit`, `Home::userupdate`, `Home::userdelete`
 - **Database Tables**: `users`
-- **Role Code Mapping (`CONFIRMED`)**:
+- **Role Code Mapping (`CONFIRMED dari kode, 2026-12-13`)**:
   - `0`: Superadmin
-  - `1`: Admin Bidang
-  - `2`: Operator Wilayah (Klojen, Blimbing, Sukun, dll.)
-  - `3`: Pengawas / Umum
+  - `1`: Supervisor
+  - `2`: Admin Utama
+  - `3`: Admin
+  - `4`: Pengawas
+  - Catatan: dokumen audit lama pernah mencatat model 0-3; acuan refactor adalah [ROLE_DAN_AKSES.md](ROLE_DAN_AKSES.md).
 
 ---
 
