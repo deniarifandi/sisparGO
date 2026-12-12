@@ -2,7 +2,7 @@
 
 Dokumentasi detail struktur skema dan tabel database existing `dishub2026` (21 tabel).
 
-> ⚠️ **KOREKSI (15-Sep, setelah query live)**: Jumlah baris di bawah bersumber pada **query langsung** ke database live; dokumentasi pertama dihitung dari asumsi. Kolom `dishub_anggota.koor_id` **TIDAK ADA** — relasi koordinator terbentuk via `attendant_assignments.role`, bukan kolom FK di tabel anggota.
+> âš ï¸ **KOREKSI (15-Sep, setelah query live)**: Jumlah baris di bawah bersumber pada **query langsung** ke database live; dokumentasi pertama dihitung dari asumsi. Kolom `dishub_anggota.koor_id` **TIDAK ADA** â€” relasi koordinator terbentuk via `attendant_assignments.role`, bukan kolom FK di tabel anggota.
 
 ---
 
@@ -39,7 +39,7 @@ Dokumentasi detail struktur skema dan tabel database existing `dishub2026` (21 t
 | `anggota_foto` | `varchar(100)` | YES | NULL | | Path file foto wajah jukir |
 | `anggota_jukirtypeid` | `int(11)` | NO | `1` | | Tipe jukir (1=Koordinator, 2=Anggota, dll.) |
 | `anggota_status` | `int(10) unsigned` | NO | `3` | | Status keaktifan (3=Aktif) |
-| `koor_id` | `int(11)` | YES | NULL | | Referensi ID Koordinator jika berstatus anggota |
+| `koor_id` | *(catatan koreksi)* | - | - | - | **TIDAK ADA di DB live** (lihat catatan di atas). Relasi koordinator via `dishub_titpargrup.titpargrup_staanggota`. |
 | `password` | `varchar(255)` | YES | `'jukirmalang'`| | Password default jukir untuk mobile app |
 | `jukir_token` | `text` | YES | NULL | | Sesi token mobile app |
 | `created_at` | `timestamp` | YES | NULL | | Timestamp pembuatan |
@@ -114,7 +114,7 @@ Dokumentasi detail struktur skema dan tabel database existing `dishub2026` (21 t
 ---
 
 ## 6. TABLE: `potensi`
-**Purpose**: Penetapan nominal target potensi retribusi harian (Senin–Minggu) untuk masing-masing rekening Virtual Account.  
+**Purpose**: Penetapan nominal target potensi retribusi harian (Seninâ€“Minggu) untuk masing-masing rekening Virtual Account.  
 **Total Rows**: 1,005
 
 | Column | Type | Nullable | Default | Key | Purpose |

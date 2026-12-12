@@ -1,60 +1,149 @@
-# CodeIgniter 4 Framework
+﻿# sisparGO / dishub2026
 
-## What is CodeIgniter?
+Sistem informasi pengelolaan retribusi parkir Dinas Perhubungan (Dishub) Kota Malang. Aplikasi ini mencakup backoffice admin, portal pendaftaran publik, API mobile/webhook, serta modul pelaporan potensi-realisasi setoran.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+> Nama repo/folder: `sisparGO` (legacy codebase: `dishub2026` / SISPARMA). Project ini sedang memasuki fase **refactor**.
 
-This repository holds the distributable version of the framework.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+## Ruang lingkup fitur
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+- **Autentikasi & manajemen user**: login web, role-based access, reset pembatasan login.
+- **Master data**: titik parkir (`dishub_titpar`), anggota/koordinator jukir (`dishub_anggota`), penugasan & shift (`dishub_titpargrup`), VA owner.
+- **Potensi & realisasi**: target potensi harian/bulanan/tahunan, rekap transaksi VA, selisih/kurang setor.
+- **Integrasi Bank Jatim (SNAP/VA)**: inquiry/create VA (helper) dan webhook notifikasi pembayaran VA.
+- **Operasional lapangan**: kendala/dispensasi setoran + bukti foto, distribusi karcis/tiket fisik.
+- **Pendaftaran publik**: pendaftaran/perpanjangan KTA jukir, unggah dokumen, verifikasi admin, penerbitan akun.
+- **Dashboard/command center**: ringkasan pendapatan, peta titik parkir, statistik kecamatan.
+- **API mobile/app**: login app, profil/KTA, transaksi/tagihan, perpanjangan KTA, pengajuan pendaftaran anggota, chat/token device.
+- **Notifikasi**: WhatsApp gateway dan push token (FCM/service account).
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+## Tech stack
 
-## Important Change with index.php
+- **Backend**: PHP `^8.1` (runtime dev: 8.2.x), CodeIgniter 4 (`system/` bundled).
+- **Database**: MySQL/MariaDB (`MySQLi`), default DB `dishub2026`.
+- **Frontend**: Bootstrap 5, DataTables, Leaflet (peta), asset lokal/CDN.
+- **Integrasi**: Bank Jatim VA/SNAP, WhatsApp gateway, Cloudflare Turnstile, Dompdf, Endroid QR Code.
+- **Testing**: PHPUnit (`phpunit.xml.dist`).
+- **Container (opsional)**: `docker-compose.yml` (web + mysql + phpmyadmin).
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+Lihat detail: [`docs/ARSITEKTUR_SISTEM.md`](docs/ARSITEKTUR_SISTEM.md) dan [`docs/SETUP.md`](docs/SETUP.md).
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+## Struktur direktori
 
-**Please** read the user guide for a better explanation of how CI4 works!
+```text
+app/
+  Config/         Konfigurasi CI4, Routes, Filters, Database
+  Controllers/    HTTP controllers (web, admin, API, webhook)
+  Models/         Model data
+  Filters/        Auth guard/filter
+  Libraries/      Integrasi/utility (Bank Jatim, WhatsApp, DataTable, dll.)
+  Views/          Tampilan backoffice/publik
+  Database/       Migrations & seeds
+public/           Document root (index.php, assets)
+docs/             Dokumentasi proyek & audit legacy
+tests/            PHPUnit + test manual
+writable/         Cache/log/session/upload runtime
+vendor/           Dependency Composer
+```
 
-## Repository Management
+## Quick start (lokal/XAMPP)
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+1. **Prasyarat**: PHP 8.1+ (ekstensi `intl`, `mbstring`, `mysqli`/`mysqlnd`, `curl`, `json`), MySQL/MariaDB, Composer.
+2. **Install dependency**:
+   ```bash
+   composer install
+   ```
+3. **Siapkan environment**:
+   - Salin `.env.example` menjadi `.env`.
+   - Isi `app.baseURL`, koneksi `database.default.*`, dan kredensial integrasi yang dipakai.
+4. **Siapkan database**:
+   - Buat database (default: `dishub2026`).
+   - Jalankan migrasi:
+     ```bash
+     php spark migrate
+     ```
+   - Untuk data existing/produksi, gunakan dump/restore sesuai prosedur internal (jangan pakai data produksi di lokal tanpa sanitasi).
+5. **Jalankan aplikasi**:
+   - Apache/XAMPP: arahkan DocumentRoot ke folder `public/`.
+   - Atau built-in/CI4 serve:
+     ```bash
+     php spark serve
+     ```
+6. **Akses**:
+   - Web: `http://localhost/sisparGO/public/` (XAMPP) atau URL dari `php spark serve`.
+   - Login backoffice: `/login`.
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+Panduan lengkap: [`docs/SETUP.md`](docs/SETUP.md).
 
-## Contributing
+## Konfigurasi environment
 
-We welcome contributions from the community.
+Gunakan `.env` (jangan commit). Template: [`.env.example`](.env.example).
 
-Please read the [*Contributing to CodeIgniter*](https://github.com/codeigniter4/CodeIgniter4/blob/develop/CONTRIBUTING.md) section in the development repository.
+Kelompok konfigurasi penting:
+- `CI_ENVIRONMENT`, `app.baseURL`
+- `database.default.*`
+- `TURNSTILE_SITE_KEY` (CAPTCHA, jika aktif)
+- `bankJatim.*` (client/secret/partner/webhook)
+- `login.maxAttempts`, `login.lockoutMinutes`
+- `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_PATH`
 
-## Server Requirements
+## Role akses (backoffice)
 
-PHP version 8.1 or higher is required, with the following extensions installed:
+Kode role saat ini (berdasarkan implementasi `Home`/view user):
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+| Kode | Label UI | Catatan |
+|---:|---|---|
+| 0 | Superadmin | Akses penuh, kelola pembatasan login |
+| 1 | Supervisor | Dibatasi hierarki user |
+| 2 | Admin Utama | Kelola user level bawah |
+| 3 | Admin | Operasional |
+| 4 | Pengawas | Akses pengawasan |
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - If you are still using PHP 7.4 or 8.0, you should upgrade immediately.
-> - The end of life date for PHP 8.1 will be December 31, 2025.
+> Dokumen audit lama mencatat model role 0-3; lihat [`docs/ROLE_DAN_AKSES.md`](docs/ROLE_DAN_AKSES.md) untuk pemetaan aktual dan rencana normalisasi saat refactor.
 
-Additionally, make sure that the following extensions are enabled in your PHP:
+## Endpoint penting
 
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+- Web login: `GET /login`, `POST /auth/login`, `POST /logout`
+- Dashboard: `GET /`, `GET /commandcenter`, `GET /publicdashboard`
+- Webhook Bank Jatim: `POST /api/v1.0/transfer-va/va-notify` (tanpa auth session; untuk integrasi bank)
+- API app/mobile: grup `/api/*` (login app, transaksi/tagihan, potensi-realisasi, KTA, chat, device token)
+- Pendaftaran publik: `/register/*`
+
+Detail: [`docs/API.md`](docs/API.md) dan [`docs/ARSITEKTUR_SISTEM.md`](docs/ARSITEKTUR_SISTEM.md).
+
+## Testing
+
+```bash
+composer test
+# atau
+vendor/bin/phpunit
+```
+
+Ada juga skrip uji manual di `tests/manual/` untuk skenario tertentu (bersifat environment-specific).
+
+## Dokumentasi
+
+Indeks dokumentasi: [`docs/README.md`](docs/README.md).
+
+Dokumen utama untuk refactor:
+- [`docs/SETUP.md`](docs/SETUP.md) — setup lokal/deploy
+- [`docs/ARSITEKTUR_SISTEM.md`](docs/ARSITEKTUR_SISTEM.md) — peta modul & alur
+- [`docs/DATABASE.md`](docs/DATABASE.md) — ringkasan skema & catatan migrasi
+- [`docs/SECURITY.md`](docs/SECURITY.md) — risiko & hardening
+- [`docs/REFACTOR_PLAN.md`](docs/REFACTOR_PLAN.md) — rencana kerja refactor
+- [`docs/ROLE_DAN_AKSES.md`](docs/ROLE_DAN_AKSES.md) — matriks role
+
+Dokumen `docs/01`-`docs/24` adalah **audit legacy/recreate blueprint**; tetap dipertahankan sebagai referensi historis.
+
+## Catatan refactor (awal)
+
+Prioritas awal sebelum ubah perilaku bisnis:
+1. Baseline perilaku & dokumentasi (done di folder `docs/`).
+2. Amankan konfigurasi/secret dan boundary auth/webhook.
+3. Rapikan duplikasi controller/dead code secara bertahap.
+4. Pindahkan business logic ke service layer + tambah test karakterisasi.
+
+Lihat [`docs/REFACTOR_PLAN.md`](docs/REFACTOR_PLAN.md).
+
+## Lisensi
+
+Kode framework CI4 mengikuti lisensi upstream MIT (`LICENSE`). Ketentuan lisensi kode bisnis internal mengikuti kebijakan pemilik proyek.

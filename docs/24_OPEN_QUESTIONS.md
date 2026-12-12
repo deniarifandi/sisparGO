@@ -1,25 +1,43 @@
-# 24. OPEN QUESTIONS & DECISION LOG (NEEDS CLARIFICATION)
+﻿# 24. Open Questions / Keputusan
 
-Daftar poin-poin yang memerlukan konfirmasi dari pemilik sistem / stakeholder sebelum memulai fase coding implementasi ulang.
+Daftar pertanyaan yang harus diputuskan sebelum/during refactor. Tandai status saat jawaban didapat.
 
----
+## Keamanan & akses
 
-## 24.1 Pertanyaan Terbuka & Keputusan Arsitektur
+1. **Route kendala publik vs admin** (`/kendala/*`): endpoint mana yang memang dipakai publik/mobile tanpa login? mana yang wajib `authGuard` + role? (Saat ini grup kendala ada di luar authGuard.)
+2. **`/anggota/public`**: masih dipakai? jika ya, field apa saja yang boleh diekspos (hindari NIK/alamat/HP penuh).
+3. **Webhook Bank Jatim signature mode**: pakai Asymmetric (RSA) atau Symmetric (HMAC) sesuai kontrak production? source of truth spec?
+4. **Credential rotation**: apakah kredensial Bank Jatim/WA/FCM yang pernah ada di kode sudah dirotasi?
 
-| No | Topik / Modul | Temuan Eksisting (`CONFIRMED`) | Pertanyaan Konfirmasi (`NEEDS CLARIFICATION`) | Rekomendasi Teknis |
-| :---: | :--- | :--- | :--- | :--- |
-| **Q1** | **Prefix Virtual Account Bank Jatim** | Ditemukan dua prefix VA di kode: `15088` dan `10325` (`App\Libraries\Jatim.php`). | Apakah kedua prefix akun perbankan tersebut saat ini masih aktif digunakan, atau salah satunya merupakan akun testing/legacy? | Pertahankan dukungan multi-prefix di konfigurasi `.env`, namun prioritaskan prefix utama yang aktif di data `va_owner`. |
-| **Q2** | **Karcis / Tiket Parkir Fisik** | Terdapat modul distribusi karcis fisik dengan nomor seri awal/akhir (`tiket`). | Apakah pencatatan karcis fisik masih dibutuhkan di sistem baru, atau sistem akan difokuskan 100% pada setoran VA non-tunai? | Pertahankan modul `ticket_distributions` sebagai pelengkap audit manual untuk titik parkir non-elektronik. |
-| **Q3** | **Aplikasi Mobile Jukir / Android App** | Ditemukan endpoint `SisparmaApp.php` (`/api/listTransaksiApp`, `/api/detailVaApp`, dll.) dan tabel `api_tokens`. | Apakah API mobile harus mempertahankan nama endpoint & response format yang sama (*Strict Backward Compatibility*), atau aplikasi mobile juga akan ikut dibangun ulang? | Sediakan adapter layer API di rute `/api/*` untuk menjamin aplikasi mobile yang sedang berjalan di lapangan tidak mengalami gangguan (downtime). |
-| **Q4** | **Fitur Internal Chat / Room** | Terdapat 10,000 data di tabel `chat_rooms` dan 208 pesan di `chat_messages`. | Apakah fitur chat internal admin vs jukir ini masih aktif digunakan, atau komunikasi operasional sudah beralih penuh ke WhatsApp? | Sebagian besar komunikasi sudah otomatis via WhatsApp Gateway. Fitur internal chat dapat dijadikan modul opsional (Phase berikutnya). |
-| **Q5** | **Metode Verifikasi SNAP Signature Webhook** | Webhook `va_notify` saat ini belum memvalidasi signature header Bank Jatim. | Apakah Bank Jatim di lingkungan production menggunakan metode Asymmetric (SHA256withRSA) atau Symmetric (HMAC SHA512) untuk header `X-SIGNATURE`? | Implementasikan kedua verifikator di `BankJatimSnapService` sesuai standar SNAP BI v1.0. |
+## Role & organisasi
 
----
+5. **Model role final**: kode saat ini 0-4 (Superadmin, Supervisor, Admin Utama, Admin, Pengawas). Apakah ini resmi? label mana yang dipakai bisnis?
+6. **Hak akses per role**: siapa boleh approve pendaftaran, approve kendala, ubah potensi, export, kelola user, akses command center?
 
-## 24.2 Catatan Transparansi & Log Analisis
+## Integrasi & kompatibilitas
 
-Semua temuan di atas diperoleh dari audit langsung terhadap:
-- **Konfigurasi & Rute**: `app/Config/Routes.php`, `app/Config/Database.php`, `.env`
-- **Database Engine**: Koneksi live PDO MariaDB `dishub2026` (21 tabel dianalisis struktur dan sampel datanya)
-- **Source Code**: Controller, Model, Library (`Jatim.php`, `Whatsapp.php`, `DataTable.php`), dan Views di `app/`
-- **Dokumen Terkait**: Pola standar CodeIgniter 4 dan referensi arsitektur domain parkir daerah.
+7. **Mobile app aktif?** Endpoint `/api/loginapp`, `/api/listTransaksiApp/*`, dll. masih dipakai versi produksi?
+8. **Backward compatibility**: boleh ubah response/payload API mobile atau harus 100% kompatibel?
+9. **WhatsApp gateway**: provider/endpoint mana yang resmi dipakai? format payload stabil?
+10. **FCM**: fitur push notif masih dipakai di app?
+
+## Data & domain
+
+11. **Prefix VA aktif**: `15088` dan `10325` keduanya aktif produksi?
+12. **Karcis fisik**: modul `tiket` masih operasional atau akan dipensiunkan?
+13. **Chat internal**: `chat_rooms/chat_messages` masih dipakai atau diganti WA saja?
+14. **Sumber kebenaran pendaftaran**: tabel legacy `register*` masih dipakai bersamaan dengan `pengajuan_pendaftaran_anggota`?
+15. **Field `dishub_anggota.koor_id`**: audit mencatat inkonsisten (catatan vs tabel). Cek DB live; apakah kolom ada & dipakai?
+
+## Refactor eksekusi
+
+16. **Lingkungan test/staging**: ada DB copy tersanitasi untuk uji refactor?
+17. **Strategi release**: big bang atau bertahap per modul?
+18. **Boleh tambah dependency?** (mis. Guzzle, PHPStan/Psalm) untuk hardening/testing.
+19. **SLA downtime deploy**: perlu zero-downtime migration?
+
+## Log keputusan
+
+| Tanggal | Pertanyaan | Keputusan | Catatan |
+|---|---|---|---|
+| 2026-12-12 | Dokumentasi total | Dibuat ulang README + docs operasional; audit 01-24 dipertahankan sebagai referensi | Baseline refactor |

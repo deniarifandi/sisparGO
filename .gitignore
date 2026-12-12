@@ -35,3 +35,6 @@ vendor.zip
 /work
 docs/KAK_Pengembangan_dan_Pemeliharaan_SISPARMA_2026.docx
 kta_perpanjangan.sql
+.env.server
+public/images/Surat Penunjukan Petugas Parkir.pdf
+sisparGO.zip
