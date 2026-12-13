@@ -257,7 +257,7 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
 
     // ADMIN PERIJINAN / KTA (NAMESPACE: Admin)
     $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], function ($routes) {
-        $routes->get('maintenance/hash-legacy-passwords', 'MaintenanceController::hashLegacyPasswords');
+        $routes->post('maintenance/hash-legacy-passwords', 'MaintenanceController::hashLegacyPasswords', ['filter' => ['csrf', 'role:0']]);
         $routes->get('pendaftaran-anggota', 'PendaftaranAnggotaController::index');
         $routes->post('pendaftaran-anggota/perbaikan/(:num)', 'PendaftaranAnggotaController::requestCorrection/$1', ['filter'=>'csrf']);
         $routes->post('pendaftaran-anggota/approve/(:num)', 'PendaftaranAnggotaController::approve/$1', ['filter' => 'csrf']);

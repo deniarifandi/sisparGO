@@ -17,7 +17,6 @@ application/logs/*
 !application/logs/.htaccess
 /vendor/
 /writable
-/tests
 /build/
 .env
 php.ini

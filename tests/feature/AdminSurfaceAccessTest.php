@@ -104,6 +104,27 @@ final class AdminSurfaceAccessTest extends DatabaseTestCase
         $this->assertNull($this->db->table('users')->where('user_id', 4)->get()->getRowArray());
     }
 
+    public function testLegacyPasswordMigrationIsPostOnlyAndSuperadminOnly(): void
+    {
+        $routes = service('routes');
+        $routes->loadRoutes();
+
+        $filters = $routes->getFiltersForRoute('admin/maintenance/hash-legacy-passwords', 'POST');
+
+        $this->assertContains('authGuard', $filters);
+        $this->assertContains('csrf', $filters);
+        $this->assertContains('role:0', $filters);
+
+        $denied = $this->adminSession(3, 3)
+            ->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+            ->post('admin/maintenance/hash-legacy-passwords', [
+                csrf_token() => csrf_hash(),
+            ]);
+
+        $denied->assertStatus(403);
+        $denied->assertJSONFragment(['status' => 'error']);
+    }
+
     public function testManagerCannotEditSuperadminButCanEditSelf(): void
     {
         $this->adminSession(2, 3)->get('user/edit/1')->assertRedirect();

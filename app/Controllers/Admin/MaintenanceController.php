@@ -8,7 +8,7 @@ class MaintenanceController extends BaseController
 {
     public function hashLegacyPasswords()
     {
-        if ((int) session('role') >= 4) {
+        if ((int) session('role') !== 0) {
             return $this->response->setStatusCode(403)->setJSON(['message' => 'Anda tidak memiliki izin.']);
         }
 
