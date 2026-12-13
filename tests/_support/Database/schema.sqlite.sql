@@ -15,6 +15,7 @@ DROP TABLE IF EXISTS {prefix}dishub_titpar;
 DROP TABLE IF EXISTS {prefix}dishub_anggota;
 DROP TABLE IF EXISTS {prefix}kelurahan;
 DROP TABLE IF EXISTS {prefix}retritype;
+DROP TABLE IF EXISTS {prefix}legal_documents;
 DROP TABLE IF EXISTS {prefix}users;
 
 CREATE TABLE {prefix}transaksi (
@@ -110,6 +111,17 @@ CREATE TABLE {prefix}users (
     password TEXT,
     nama TEXT,
     role INTEGER
+);
+
+CREATE TABLE {prefix}legal_documents (
+    legal_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    document_type TEXT NOT NULL,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    effective_date TEXT,
+    is_active INTEGER DEFAULT 1,
+    created_at TEXT,
+    updated_at TEXT
 );
 
 CREATE TABLE {prefix}dishub_anggota (

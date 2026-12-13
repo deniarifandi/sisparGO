@@ -11,13 +11,8 @@ use CodeIgniter\Router\RouteCollection;
 // ============================================================
     $routes->get('login', 'Home::login');
     $routes->post('auth/login', 'Home::loginPost', ['filter' => 'csrf']);
-    $routes->post('logout', 'Home::logout');
+    $routes->post('logout', 'Home::logout', ['filter' => 'csrf']);
     $routes->get('privacypolicy', 'Home::privacypolicy');
-    $routes->get('legal-documents', 'LegalDocuments::index');
-    $routes->post('legal-documents/save', 'LegalDocuments::save', ['filter' => 'csrf']);
-    // Halaman hasil dibuat publik agar redirect setelah POST tidak tertahan authGuard.
-    $routes->match(['get', 'post'], 'import/anggota-foto-json', 'ImportController::importAnggotaFotoJson');
-    $routes->get('import/anggota-foto-json/hasil', 'ImportController::hasilImportAnggotaFotoJson');
 
 // ============================================================
 // PUBLIC & GUEST DASHBOARD / REGISTRATION
@@ -25,10 +20,11 @@ use CodeIgniter\Router\RouteCollection;
     $routes->get('publicdashboard', 'Home::publicdashboard');
     $routes->get('titpar/public', 'Home::titparPublic');
     $routes->get('anggota/public', 'Home::anggotaPublic');
-    $routes->get('whatsapp', 'whatsapp::send');
     $routes->get('app', 'AppController::index');
 
-    $routes->group('register', function ($routes) {
+    // Public registration uses session `progress_nik` (NIK + tanggal lahir).
+    // Semua form sudah membawa token CSRF.
+    $routes->group('register', ['filter' => 'csrf'], function ($routes) {
         $routes->get('/', 'RegisterController::landing');
         $routes->get('form', 'RegisterController::register');
         $routes->post('save', 'RegisterController::registersave');
@@ -36,7 +32,8 @@ use CodeIgniter\Router\RouteCollection;
         $routes->get('progress', 'RegisterController::progressView');
         $routes->post('progress', 'RegisterController::progress');
         $routes->get('logout', 'RegisterController::logout');
-        $routes->post('save-catatan', 'KtaController::saveCatatan');
+        // Catatan admin: jangan bisa ditulis anonim.
+        $routes->post('save-catatan', 'KtaController::saveCatatan', ['filter' => 'authGuard']);
 
         // Public Registration: Titik Parkir
         $routes->group('titpar', function ($routes) {
@@ -83,6 +80,10 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
     // Maintenance: pull source code from the configured Git repository.
     $routes->get('maintenance/git-pull', 'SystemMaintenance::gitPull');
     $routes->post('maintenance/git-pull', 'SystemMaintenance::runGitPull', ['filter' => 'csrf']);
+
+    // LEGAL DOCUMENTS (backoffice). Public consumers use api/legal-documents.
+    $routes->get('legal-documents', 'LegalDocuments::index');
+    $routes->post('legal-documents/save', 'LegalDocuments::save', ['filter' => ['csrf', 'role:0,1,2,3']]);
 
     // USER MANAGEMENT
     $routes->group('user', function ($routes) {
@@ -324,6 +325,8 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
         $routes->get('(:num)/messages', 'ChatMessage::fetch/$1');
         $routes->post('send', 'ChatMessage::send');
         $routes->get('new', 'ChatRoom::new');
+        $routes->post('admin-start', 'ChatRoom::adminStart');
+        $routes->get('search-client', 'ChatRoom::searchClient');
     });
 
     // IMPORT
@@ -331,6 +334,8 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
     $routes->post('import-csv', 'ImportController::importCsv');
     $routes->get('import/photos', 'ImportController::downloadAllPhotos');
     $routes->get('import/sync-anggota-foto', 'ImportController::syncAnggotaFoto');
+    $routes->match(['get', 'post'], 'import/anggota-foto-json', 'ImportController::importAnggotaFotoJson', ['filter' => ['csrf', 'role:0,1,2,3']]);
+    $routes->get('import/anggota-foto-json/hasil', 'ImportController::hasilImportAnggotaFotoJson', ['filter' => 'role:0,1,2,3']);
 
     // BANK JATIM API INTEGRATION
     $routes->group('api/jatim', function ($routes) {
@@ -404,6 +409,3 @@ $routes->group('api', function ($routes) {
     // Webhook Callback Core Bank Jatim (VA Notification)
     $routes->post('v1.0/transfer-va/va-notify', 'Sisparma::va_notify');
 });
-
-$routes->post('chat-room/admin-start', 'ChatRoom::adminStart');
-$routes->get('chat-room/search-client', 'ChatRoom::searchClient');

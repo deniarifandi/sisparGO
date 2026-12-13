@@ -1,0 +1,115 @@
+<?php
+
+namespace Tests\Feature;
+
+use CodeIgniter\Test\FeatureTestTrait;
+use Tests\Support\DatabaseTestCase;
+
+/**
+ * Access-control characterization for backoffice surfaces that were reachable
+ * anonymously (legal documents, JSON photo import, chat client lookup) and for
+ * destructive user management.
+ */
+final class AdminSurfaceAccessTest extends DatabaseTestCase
+{
+    use FeatureTestTrait;
+
+    private function adminSession(int $role, int $userId): self
+    {
+        return $this->withSession([
+            'isLoggedIn' => true,
+            'role' => $role,
+            'user_id' => $userId,
+            'nama' => 'Tester',
+        ]);
+    }
+
+    public function testProtectedRoutesDeclareAuthAndRoleFilters(): void
+    {
+        $routes = service('routes');
+        $routes->loadRoutes();
+
+        $this->assertContains('authGuard', $routes->getFiltersForRoute('legal-documents', 'GET'));
+        $this->assertContains('authGuard', $routes->getFiltersForRoute('legal-documents/save', 'POST'));
+        $this->assertContains('role:0,1,2,3', $routes->getFiltersForRoute('legal-documents/save', 'POST'));
+
+        $this->assertContains('authGuard', $routes->getFiltersForRoute('import/anggota-foto-json', 'POST'));
+        $this->assertContains('role:0,1,2,3', $routes->getFiltersForRoute('import/anggota-foto-json', 'POST'));
+
+        $this->assertContains('authGuard', $routes->getFiltersForRoute('chat-room/search-client', 'GET'));
+        $this->assertContains('authGuard', $routes->getFiltersForRoute('chat-room/admin-start', 'POST'));
+    }
+
+    public function testGuestCannotOpenLegalDocuments(): void
+    {
+        $result = $this->get('legal-documents');
+
+        $result->assertRedirect();
+        $result->assertRedirectTo(base_url('login'));
+    }
+
+    public function testRoleFourCanReadButNotUpdateLegalDocuments(): void
+    {
+        $view = $this->adminSession(4, 4)->get('legal-documents');
+        $view->assertStatus(200);
+
+        $result = $this->adminSession(4, 4)->post('legal-documents/save', [
+            csrf_token() => csrf_hash(),
+            'legal_id' => 1,
+            'title' => 'Diubah Pengawas',
+            'content' => 'Tidak boleh tersimpan.',
+        ]);
+
+        $result->assertStatus(403);
+        $result->assertJSONFragment(['status' => 'error']);
+
+        $row = $this->db->table('legal_documents')->where('legal_id', 1)->get()->getRowArray();
+        $this->assertSame('Kebijakan Privasi Fixture', $row['title']);
+    }
+
+    public function testPhotoJsonImportRequiresBackofficeRole(): void
+    {
+        $guest = $this->get('import/anggota-foto-json');
+        $guest->assertRedirectTo(base_url('login'));
+
+        $pengawas = $this->adminSession(4, 4)->get('import/anggota-foto-json');
+        $pengawas->assertStatus(302);
+    }
+
+    public function testChatClientEndpointsRequireLogin(): void
+    {
+        $search = $this->get('chat-room/search-client?q=budi');
+        $search->assertRedirectTo(base_url('login'));
+
+        $start = $this->post('chat-room/admin-start', ['client_id' => 5]);
+        $start->assertRedirectTo(base_url('login'));
+    }
+
+    public function testLowerRoleCannotDeletePeerOrSuperadmin(): void
+    {
+        $this->adminSession(2, 3)->post('user/userdelete/2')->assertRedirect();
+        $this->assertNotNull($this->db->table('users')->where('user_id', 2)->get()->getRowArray());
+
+        $this->adminSession(2, 3)->post('user/userdelete/1')->assertRedirect();
+        $this->assertNotNull($this->db->table('users')->where('user_id', 1)->get()->getRowArray());
+
+        $this->adminSession(4, 4)->post('user/userdelete/3')->assertRedirect();
+        $this->assertNotNull($this->db->table('users')->where('user_id', 3)->get()->getRowArray());
+    }
+
+    public function testManagerCanDeleteLowerRoleUser(): void
+    {
+        $this->adminSession(2, 3)->post('user/userdelete/4')->assertRedirect();
+
+        $this->assertNull($this->db->table('users')->where('user_id', 4)->get()->getRowArray());
+    }
+
+    public function testManagerCannotEditSuperadminButCanEditSelf(): void
+    {
+        $this->adminSession(2, 3)->get('user/edit/1')->assertRedirect();
+        $this->adminSession(2, 3)->get('user/edit/3')->assertStatus(200);
+
+        $this->adminSession(4, 4)->get('user/edit/4')->assertStatus(200);
+        $this->adminSession(4, 4)->get('user/edit/3')->assertRedirect();
+    }
+}

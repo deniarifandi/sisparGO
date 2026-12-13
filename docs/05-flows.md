@@ -1,0 +1,115 @@
+# 05 — Alur End-to-End (Flows)
+
+Diagram di bawah memakai sekuens ASCII. Aktor: `U` = user/browser,
+`A` = aplikasi mobile, `B` = Bank Jatim, `S` = server.
+
+## 5.1 Login web (session + remember-me)
+
+Route: `GET /login` → `Home::login`; `POST /auth/login` (CSRF) →
+`Home::loginPost`. Proteksi berikutnya: `AuthGuard::before`.
+
+```text
+U -> S : POST /auth/login {username, password, remember?}
+S -> S : throttle? loginIsLocked(username) -> 5 gagal / 15 mnt
+S -> DB: SELECT * FROM users WHERE username = ?
+S -> S : password_verify(password, hash)?   // pesan generik bila gagal
+S -> S : session.regenerate + set user_id/username/role/nama/isLoggedIn
+S -> S : remember=1? insert auth_remember_tokens(selector, sha256(validator))
+S <-- U: redirect / (+ cookie sisparma_remember selector:validator, 30 hari)
+
+# Request berikutnya (AuthGuard):
+U -> S : GET / + cookie
+S -> S : session.isLoggedIn? ya -> lanjut
+S -> S : tidak -> cocokkan cookie ^hex32:hex64^ ke DB, cek expiry + hash_equals
+S -> S : valid -> set session + ROTASI validator (batasi replay)
+S <-- U: redirect base_url('login') bila tetap tidak valid
+```
+
+## 5.2 Login aplikasi mobile
+
+Route: `POST /api/loginapp` → `Home::loginApp` (JSON). Tabel: `dishub_anggota`
+dengan kunci `anggota_id`. Ganti password awal: `POST /api/loginapp/ganti-password-awal`.
+
+```text
+A -> S : POST /api/loginapp {username, password}   // hanya POST, else 405
+S -> S : throttle? -> 429 "Too many attempts"
+S -> DB: SELECT * FROM dishub_anggota WHERE anggota_id = ?
+S <-- A: 401 bila user tidak ada / password salah
+S <-- A: 200 + profil bila cocok
+```
+
+## 5.3 Pendaftaran publik → verifikasi → akun
+
+Route: `/register/*` (CSRF, session `progress_nik`) + `admin/pendaftaran-anggota/*`.
+
+```text
+U -> S : GET /register/form : wizard (NIK + tanggal lahir -> progress_nik)
+U -> S : POST /register/save : data diri + dokumen (KTP/KK/foto/denah/dsb.)
+U -> S : POST /register/progress : cek status dengan NIK + tgl lahir
+S -> DB: INSERT staging (register*, pengajuan_pendaftaran_anggota)
+
+Admin -> S : GET admin/pendaftaran-anggota : antrean
+Admin -> S : POST .../perbaikan/{id} : minta koreksi (+ history)
+Admin -> S : POST .../approve/{id}   : setuju -> RegistrationAccount terbitkan akun
+Admin -> S : POST .../reject/{id}    : tolak + alasan
+U -> S : revisi via POST /api/pendaftaran-anggota/perbaikan (mobile)
+```
+
+Perpanjangan KTA mengikuti pola sama: ajukan via
+`POST /api/kta/perpanjangan/{id}` (`SisparmaApp::ajukanPerpanjanganKta`) lalu
+`admin/kta-perpanjangan/approve|reject/{id}` (`KtaPerpanjanganController`).
+Perubahan profil: `POST /api/profilApp/{id}/perubahan` lalu
+`admin/anggota-perubahan/approve|reject/{id}`.
+
+## 5.4 Potensi → tagihan → realisasi
+
+Backoffice: grup `potensi/*` (`Potensi`); rekap API:
+`GET /api/transaksi/va/{va}/potensi-realisasi[?tahun=]` (`PotensiRealisasiApi`).
+
+```text
+Admin -> S : POST /potensi/store/{titpar} : tetapkan target
+Admin -> S : POST /potensi/datatagihan    : daftar tagihan (DataTable)
+A     -> S : GET /api/.../potensi-realisasi?tahun=YYYY
+S -> DB     : DishubAnggotaModel::getVaWithTransaksi(va, tahun)
+S <-- A     : {bulanan[], tahunan[]} dengan selisih = realisasi - potensi_setelah_kendala
+```
+
+## 5.5 Pembayaran VA via webhook Bank Jatim
+
+Route: `POST /api/v1.0/transfer-va/va-notify` → `Sisparma::va_notify`.
+Sengaja TANPA session (trust boundary bank). Inquiry/create VA lewat helper
+`Libraries/Jatim.php` via `api/jatim/*`.
+
+```text
+B -> S : POST /api/v1.0/transfer-va/va-notify {latestTransactionStatus,
+         transactionStatusDesc, virtualAccountNo, amount, coreReferenceNo,
+         transactionDate} + header X-SIGNATURE/X-TIMESTAMP/dsb.
+S -> S : tulis audit log (header + body + IP) ke writable/logs/
+S -> S : verifyBankSignature: HMAC-SHA512("POST:path:token:sha256(body):ts",
+         bankJatim.webhookSecret); KOSONG = skip (mode transisi), SALAH = 401
+S -> S : validasi struktur + format (VA 8-32 digit, coreRef <= 250)
+S -> DB: store_payment(status, desc, va, amount, coreRef, date)
+S <-- B: 200 {"responseCode":"2000000", ...} / 400 {"responseCode":"4000002"}
+```
+
+## 5.6 Kendala lapangan (dispensasi/potongan)
+
+Mobile (catatan route: belum pakai token — lihat [07-security.md](07-security.md)):
+`kendala/getvalist|getdata|history/{id}`, `kendala/upload`. Backoffice:
+`kendalaindex`, `kendaladata`; admin (`role:0,1,2,3`): `kendalaadmin`,
+`kendala/approve|reject|updatePotongan`.
+
+```text
+A -> S : POST kendala/upload : laporan + bukti foto
+A -> S : GET kendala/history/{id} : riwayat laporan
+Admin -> S : GET kendalaindex / POST kendaladata : antrean
+Admin -> S : POST kendala/approve|reject|updatePotongan : putusan (role-gated)
+S -> DB     : potongan tersimpan -> mengurangi potensi (pengurangan_kendala)
+```
+
+## 5.7 Chat + push
+
+Web: `chat-room/*` (`ChatRoom`, `ChatMessage`). Mobile (`authToken`):
+`POST /api/device-token`, `POST /api/chat/start`, `GET /api/chat/.../messages`,
+`POST /api/chat/send`. Layanan: `FcmPushService` (kirim), `device_push_tokens`
+(simpan token), `ChatSendLimiter` (batasi spam).

@@ -44,6 +44,29 @@ final class FixtureDatabase
             ['user_id' => 4, 'username' => 'pengawas', 'password' => 'x', 'nama' => 'Pengawas', 'role' => 4],
         ]);
 
+        $db->table('legal_documents')->insertBatch([
+            [
+                'legal_id' => 1,
+                'document_type' => 'privacy',
+                'title' => 'Kebijakan Privasi Fixture',
+                'content' => 'Isi kebijakan privasi fixture.',
+                'effective_date' => '2025-01-01',
+                'is_active' => 1,
+                'created_at' => '2025-01-01 08:00:00',
+                'updated_at' => '2025-01-01 08:00:00',
+            ],
+            [
+                'legal_id' => 2,
+                'document_type' => 'terms',
+                'title' => 'Ketentuan Layanan Fixture',
+                'content' => 'Isi ketentuan layanan fixture.',
+                'effective_date' => '2025-01-01',
+                'is_active' => 1,
+                'created_at' => '2025-01-01 08:00:00',
+                'updated_at' => '2025-01-01 08:00:00',
+            ],
+        ]);
+
         $db->table('kelurahan')->insert([
             'id' => '3271011001',
             'kecamatan_id' => '327101',

@@ -388,7 +388,11 @@ public function loginApp(){
         $user = $builder->where('user_id', $id)->get()->getRowArray();
 
         if (!$user) {
-            return redirect()->to('/users')->with('error', 'User tidak ditemukan.');
+            return redirect()->to('/user/list')->with('error', 'User tidak ditemukan.');
+        }
+
+        if (!$this->canManageUser($user, true)) {
+            return redirect()->to('/user/list')->with('error', 'Anda tidak berhak mengubah user ini.');
         }
 
         return view('user/form', ['user' => $user, 'allowedRoles' => $this->allowedUserRoles()]); // same form view, reused
@@ -400,6 +404,9 @@ public function loginApp(){
         $builder = $db->table('users');
         $existing = $builder->where('user_id', $id)->get()->getRowArray();
         if (!$existing) return redirect()->to('/user/list')->with('error', 'User tidak ditemukan.');
+        if (!$this->canManageUser($existing, true)) {
+            return redirect()->to('/user/list')->with('error', 'Anda tidak berhak mengubah user ini.');
+        }
         $role = filter_var($this->request->getPost('role'), FILTER_VALIDATE_INT);
         $sameRole = $role !== false && (int) $existing['role'] === $role;
         if ($role === false || (!$sameRole && !in_array($role, $this->allowedUserRoles(), true)) || ((int) $existing['role'] === 0 && (int) session('role') !== 0)) {
@@ -427,10 +434,37 @@ public function loginApp(){
         $db = \Config\Database::connect();
 
         $builder = $db->table('users');
+        $target = $builder->where('user_id', $id)->get()->getRowArray();
+        if (!$target) {
+            return redirect()->to('/user/list')->with('error', 'User tidak ditemukan.');
+        }
+        // Hanya role 0-2 yang boleh menghapus, dan hanya user dengan hak akses
+        // lebih rendah. Superadmin/admin tidak bisa menghapus dirinya sendiri.
+        if (!$this->canManageUser($target, false)) {
+            return redirect()->to('/user/list')->with('error', 'Anda tidak berhak menghapus user ini.');
+        }
+
         $builder->where('user_id', $id)->delete();
 
         session()->setFlashdata('success', 'Pengguna berhasil dihapus.');
         return redirect()->to(base_url('user/list'));
+    }
+
+    /**
+     * @param array<string, mixed> $target
+     */
+    private function canManageUser(array $target, bool $allowSelf): bool
+    {
+        $currentRole = (int) session('role');
+        $targetRole = (int) ($target['role'] ?? 4);
+
+        if ($allowSelf && (int) session('user_id') === (int) ($target['user_id'] ?? 0)) {
+            return true;
+        }
+
+        // Role lebih kecil = wewenang lebih tinggi. Hanya role 0-2 yang boleh
+        // mengelola user lain, dan target harus berada di bawahnya.
+        return $currentRole <= 2 && $targetRole > $currentRole;
     }
 
 

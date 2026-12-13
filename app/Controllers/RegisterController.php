@@ -178,6 +178,12 @@ class RegisterController extends BaseController
         $id    = $this->request->getPost('id');
         $noktp = $this->request->getPost('anggota_noktp');
 
+        // Form ini hanya boleh mengubah data milik sesi pendaftaran yang aktif.
+        $sessionNik = $this->requireNik();
+        if (!$sessionNik || !hash_equals($sessionNik, preg_replace('/\D/', '', (string) $noktp))) {
+            return redirect()->back()->with('error', 'Sesi pendaftaran tidak cocok. Silakan cek status kembali.');
+        }
+
         $existing = $this->registerModel
             ->where('id', $id)
             ->where('anggota_noktp', $noktp)

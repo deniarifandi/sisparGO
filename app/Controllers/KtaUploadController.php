@@ -112,13 +112,19 @@ class KtaUploadController extends BaseController
 
         // GET DATA
         $row = $this->db->table('register')
-            ->select($column)
+            ->select($column . ', anggota_noktp')
             ->where('id', $id)
             ->get()
             ->getRow();
 
         if (!$row) {
             return $this->fail('Data tidak ditemukan', 404);
+        }
+
+        // Hanya admin (role 0-3) atau pemilik sesi pendaftaran (NIK) yang boleh
+        // mengganti berkas. Sebelumnya endpoint ini terbuka anonim.
+        if (!$this->mayUploadFor($row)) {
+            return $this->fail('Anda tidak memiliki akses ke data ini', 403);
         }
 
         // DELETE OLD FILE
@@ -157,6 +163,23 @@ class KtaUploadController extends BaseController
             'file'   => $newName,
             'url'    => base_url("uploads/$folder/$newName")
         ]);
+    }
+
+    /*
+    |-------------------------------------------------
+    | AUTHORIZATION
+    |-------------------------------------------------
+    */
+    private function mayUploadFor(object $row): bool
+    {
+        if (session('isLoggedIn') && (int) session('role') <= 3) {
+            return true;
+        }
+
+        $nik = (string) session('progress_nik');
+        $ownerNik = (string) ($row->anggota_noktp ?? '');
+
+        return $nik !== '' && $ownerNik !== '' && hash_equals($ownerNik, $nik);
     }
 
     /*
