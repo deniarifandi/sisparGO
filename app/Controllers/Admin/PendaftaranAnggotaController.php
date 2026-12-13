@@ -2,6 +2,7 @@
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
+use App\Libraries\DbLock;
 
 class PendaftaranAnggotaController extends BaseController
 {
@@ -57,7 +58,7 @@ class PendaftaranAnggotaController extends BaseController
         if(($note!==null && !is_string($note)) || mb_strlen(trim($note ?? ''))>2000) return $reply(422,['message'=>'Catatan maksimal 2000 karakter.']);
         $db=db_connect();$copied=[];$sourcesToDelete=[];$db->transBegin();
         try {
-            $before=$db->query('SELECT * FROM '.$db->prefixTable('pengajuan_pendaftaran_anggota').' WHERE id = ? FOR UPDATE',[$id])->getRowArray();
+            $before=$db->query('SELECT * FROM '.$db->prefixTable('pengajuan_pendaftaran_anggota').' WHERE id = ?'.DbLock::forUpdate($db),[$id])->getRowArray();
             if(!$before || $before['status']!=='menunggu' || !empty($before['anggota_id'])) {
                 $db->transRollback();
                 return $reply(409,['message'=>'Pengajuan sudah diproses atau tidak ditemukan. Akun tidak dibuat ulang.']);
@@ -109,7 +110,7 @@ class PendaftaranAnggotaController extends BaseController
         $db = db_connect();
         $db->transBegin();
         try {
-            $before=$db->query('SELECT * FROM '.$db->prefixTable('pengajuan_pendaftaran_anggota').' WHERE id = ? FOR UPDATE',[$id])->getRowArray();
+            $before=$db->query('SELECT * FROM '.$db->prefixTable('pengajuan_pendaftaran_anggota').' WHERE id = ?'.DbLock::forUpdate($db),[$id])->getRowArray();
             if(!$before || $before['status']!=='menunggu') {
                 $db->transRollback();
                 return redirect()->to($target)->with('error','Pengajuan sudah diproses atau tidak ditemukan.');

@@ -1,6 +1,8 @@
 <?php
 namespace App\Controllers;
 
+use App\Libraries\DbLock;
+
 class PengajuanPendaftaran extends BaseController
 {
     public function status()
@@ -176,7 +178,7 @@ class PengajuanPendaftaran extends BaseController
         $db->transBegin();
         try {
             if($revision) {
-                $original=$db->query('SELECT * FROM '.$db->prefixTable('pengajuan_pendaftaran_anggota').' WHERE id = ? FOR UPDATE',[$original['id']])->getRowArray();
+                $original=$db->query('SELECT * FROM '.$db->prefixTable('pengajuan_pendaftaran_anggota').' WHERE id = ?'.DbLock::forUpdate($db),[$original['id']])->getRowArray();
                 $retry=$db->table('pengajuan_pendaftaran_riwayat')->where('pengajuan_id',$original['id'])->where('request_id',$data['request_id'])->get()->getRowArray();
                 if($retry && hash_equals($retry['payload_hash'],$hash)) { $db->transRollback(); return $this->receipt($original,200); }
                 if($original['status']!=='perlu_perbaikan' || $retry) {
