@@ -32,6 +32,7 @@
 | Potensi vs realisasi | `GET /api/transaksi/va/{va}/potensi-realisasi[/tahunan]` (`{va}` angka) | — |
 | Profil, target, KTA, perpanjangan | `GET/POST /api/profilApp\|targetSetoranApp\|kta/perpanjangan/...` | — |
 | Pendaftaran anggota | `POST /api/pendaftaran-anggota*` | — |
+| Kendala lapangan | `GET kendala/getvalist\|getdata\|history/{id}`, `POST kendala/upload` | — (belum bertoken) |
 | Upload dokumen | `POST /api/upload/{jenis}` | — |
 | Push + chat | `POST /api/device-token`, `/api/chat/*` | `authToken` |
 | Notifikasi bayar (bank, bukan Android) | `POST /api/v1.0/transfer-va/va-notify` | signature bank |

@@ -40,7 +40,7 @@ S <-- A: 200 + profil bila cocok
 
 ## 5.3 Pendaftaran publik → verifikasi → akun
 
-Route: `/register/*` (tanpa filter CSRF; session `progress_nik`) + `admin/pendaftaran-anggota/*`.
+Route: `/register/*` (+ filter CSRF; session `progress_nik`) + `admin/pendaftaran-anggota/*`.
 
 ```text
 U -> S : GET /register/form : wizard (NIK + tanggal lahir -> progress_nik)
@@ -87,24 +87,29 @@ B -> S : POST /api/v1.0/transfer-va/va-notify {latestTransactionStatus,
 S -> S : tulis audit log (header + body + IP) ke writable/logs/
 S -> S : verifyBankSignature: HMAC-SHA512("POST:path:token:sha256(body):ts",
          bankJatim.webhookSecret); KOSONG = skip (mode transisi), SALAH = 401 (4010000)
-S -> S : validasi struktur: 6 field wajib harus ada (belum ada validasi format VA/coreRef)
+S -> S : validasi struktur + format: field wajib, VA 8-32 digit, coreRef <= 250,
+         transactionDate valid, amount >= 0, currency 3 huruf; gagal = 400 (4000002)
+S -> S : field dinormalisasi (tanggal -> Y-m-d H:i:s, amount -> string)
 S -> DB: store_payment(status, desc, va, amount, coreRef, date)
 S <-- B: 200 {"responseCode":"2000000", ...} / 400 {"responseCode":"4000002"}
 ```
 
 ## 5.6 Kendala lapangan (dispensasi/potongan)
 
-Catatan route: seluruh grup `kendala/*` **berada di luar `authGuard`** — baik
-endpoint Android (`kendala/getvalist|getdata|history/{id}`, `kendala/upload`)
-maupun endpoint keputusan admin (`kendala/approve|reject|updatePotongan`,
-`kendalaindex`, `kendaladata`, `kendalaadmin`, `kendalaadminsave`) dapat
-dipanggil tanpa login. Lihat [07-security.md](07-security.md).
+Route: endpoint aplikasi (`kendala/getvalist|getdata|history/{id}`,
+`kendala/upload`) tetap **publik tanpa token**. Endpoint backoffice
+(`kendalaindex`, `kendaladata`) wajib login; keputusan
+(`kendalaadmin`, `kendalaadminsave`, `kendala/approve|reject|updatePotongan`)
+wajib login + `role:0,1,2,3` (role 4 read-only). Lihat
+[07-security.md](07-security.md).
 
 ```text
 A -> S : POST kendala/upload : laporan + bukti foto
 A -> S : GET kendala/history/{id} : riwayat laporan
-Admin -> S : GET kendalaindex / POST kendaladata : antrean (saat ini publik)
-Admin -> S : POST kendala/approve|reject|updatePotongan : putusan (saat ini publik)
+A -> S : GET kendala/getdata|getvalist/{id} : data pendukung
+Admin -> S : GET kendalaindex / POST kendaladata : antrean (wajib login)
+Admin -> S : GET kendalaadmin / POST kendalaadminsave : form admin (role 0-3)
+Admin -> S : POST kendala/approve|reject|updatePotongan : putusan (role 0-3)
 S -> DB     : potongan tersimpan -> mengurangi potensi (pengurangan_kendala)
 ```
 

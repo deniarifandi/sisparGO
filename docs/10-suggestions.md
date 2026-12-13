@@ -4,6 +4,9 @@ Usulan diurut prioritas: keamanan dulu, lalu kerapian kode, lalu DX.
 Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
 — sinkronkan kedua sisi (lihat [00-project-map.md](00-project-map.md)).
 
+> Status 2026-12-14: butir 3, 8 (sebagian), 9, 12 (sebagian), dan 16 (sebagian)
+> sudah dikerjakan. Butir yang tersisa ditandai di bawah.
+
 ## P0 — Keamanan dan integritas (segera)
 
 1. **Wajibkan `bankJatim.webhookSecret` di produksi.** Mode skip bila kosong
@@ -13,10 +16,10 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
    `kendala/upload`, dan `GET /api/*` per-ID saat ini terbuka. Terapkan
    `authToken` (seperti grup chat) + cek kepemilikan ID terhadap identitas
    login. Ini perubahan kontrak — update aplikasi Android bersamaan.
-3. **Pindahkan endpoint keputusan kendala ke `authGuard` + role admin.**
-   `kendala/approve|reject|updatePotongan`, `kendalaindex`, `kendaladata`,
-   `kendalaadmin`, `kendalaadminsave` saat ini berada di luar grup
-   `authGuard` sehingga bisa dipanggil tanpa login.
+3. ~~**Pindahkan endpoint keputusan kendala ke `authGuard` + role admin.**~~
+   **Selesai**: `kendala/approve|reject|updatePotongan`, `kendalaindex`,
+   `kendaladata`, `kendalaadmin`, `kendalaadminsave` kini di dalam `authGuard`;
+   endpoint keputusan memakai `role:0,1,2,3`.
 4. **Kunci upload publik.** Validasi MIME/ekstensi + batas ukuran terpusat di
    `UploadService`; simpan di luar web root (atau deny via server); acak nama
    berkas; nonaktifkan eksekusi PHP di folder upload.
@@ -25,32 +28,32 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
    hapus setelah semua aplikasi memakai token per-user di tabel `api_tokens`.
 6. **Batasi `maintenance/git-pull`.** Role 0 sudah dicek inline; tambahkan
    batas IP admin dan audit tiap eksekusi (route tetap sensitif — RCE via pull).
-7. **Bersihkan repo.** Keluarkan `sisparGO.zip` (bila ada), `public/uploads/*`,
-   `writable/*` runtime, dan salinan `.env` dari VCS (pakai `.gitignore` +
-   `git rm --cached`); simpan uploads/backup di luar repo. Tambahkan
-   `.env.example` yang benar-benar sinkron dengan key yang dibaca kode.
-8. **Perbaiki dua route rusak.** `Routes.php` menunjuk
-   `PreviewController::penunjukan` dan `whatsapp::send`, padahal
-   `app/Controllers/PreviewController.php` dan controller `Whatsapp` tidak ada.
-9. **Amankan `admin/maintenance/hash-legacy-passwords`.** Ubah ke `POST` + CSRF,
-   batasi ke role 0, dan hapus password hardcoded `jukirmalang` setelah migrasi
-   selesai. Saat ini route ini bisa dijalankan Admin (role 3) lewat GET. Ganti
-   juga password default `jukirmalang` di `Anggota::store` dengan password acak.
+7. **Bersihkan repo.** Pastikan `sisparGO.zip` (bila muncul kembali),
+   `public/uploads/*`, `writable/*` runtime, dan `.env` tidak masuk VCS; simpan
+   uploads/backup di luar repo. `.env.example` sudah tersedia dan sinkron dengan
+   key yang dibaca kode.
+8. **Perbaiki route rusak yang tersisa.** Route `whatsapp` sudah dihapus, tetapi
+   `preview/penunjukan/{any}` masih menunjuk `PreviewController::penunjukan`
+   padahal `app/Controllers/PreviewController.php` tidak ada.
+9. ~~**Amankan `admin/maintenance/hash-legacy-passwords`.**~~ **Selesai
+   sebagian**: sudah `POST` + CSRF + `role:0`. Sisa: hapus password hardcoded
+   `jukirmalang` dan ganti password awal `Anggota::store` dengan nilai acak.
 
 ## P1 — Refactor bertahap (fase berjalan)
 
 10. **Petakan lalu hapus duplikasi controller** (`Anggota`, `Chat*`,
-   `Titpar*`, `Sisparma*`, `Pengajuan*`, `Kta*`). Langkah: daftar route aktif
-   per controller → tandai yang tak ter-route → hapus satu per satu dengan
-   test hijau.
+    `Titpar*`, `Sisparma*`, `Pengajuan*`, `Kta*`). Langkah: daftar route aktif
+    per controller → tandai yang tak ter-route → hapus satu per satu dengan
+    test hijau.
 11. **Pindahkan logika bisnis ke service layer.** Pola sudah dirintis
     (`MemberService`, `UploadService`, `FcmPushService`, `ChatSendLimiter`,
-    `RegistrationAccount`, `PendaftaranHistory`) — lanjutkan untuk
+    `RegistrationAccount`, `PendaftaranHistory`, `DbLock`) — lanjutkan untuk
     potensi/tagihan dan pembayaran, tiap pindahan ditemani test karakterisasi.
-12. **Normalisasi role dan terapkan filter terpusat.** Saat ini belum ada
-    `RoleFilter`; cek role tersebar inline di `Home`, `Potensi`,
-    `SystemMaintenance`, `Anggota`, dan `Admin\*`. Tetapkan satu matriks,
-    buat `RoleFilter`, lalu pasang `role:` di route (sebaris dengan test).
+12. **Perluas matriks role.** `RoleFilter` sudah ada dan dipakai di route
+    sensitif (legal documents, impor foto, kendala admin, hash legacy). Sisa:
+    tetapkan matriks untuk seluruh route backoffice, pasang `role:`, dan
+    pindahkan cek inline yang tersisa (`Home`, `Potensi`, `SystemMaintenance`,
+    `Anggota`) agar seragam.
 13. **Standarkan respons API [Android].** Satu envelope JSON + kode error
     konsisten untuk `/api/*` (contoh sudah ada di `PotensiRealisasiApi` dan
     webhook) agar client Android punya kontrak stabil.
@@ -62,10 +65,11 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
     docs diperbarui, bukan diabaikan.
 15. **Tambah OpenAPI untuk `/api/*` [Android]** (bisa digenerate dari route +
     test) agar aplikasi Android punya kontrak resmi.
-16. **CI lanjutan.** Yang sudah berjalan di `.github/workflows/ci.yml`:
-    `composer validate` + `php -l` untuk `app/**` dan `public/**`. Yang belum:
-    `vendor/bin/phpunit` (menunggu `tests/` dipulihkan) dan cek key env yang
-    dibaca kode (`grep bankJatim`, `FCM_*`, `login.*`, `TURNSTILE_*`).
+16. **CI lanjutan.** Sudah berjalan di `.github/workflows/ci.yml`:
+    `composer validate`, `php -l` untuk `app/**` dan `public/**`, serta
+    `vendor/bin/phpunit` (87 test). Sisa: cek key env yang dibaca kode
+    (`grep bankJatim`, `FCM_*`, `login.*`, `TURNSTILE_*`) dan jalankan
+    `tests/manual/` pada environment terjadiwal.
 17. **Seed demo + dump skema baseline** agar onboarding lokal tidak
     bergantung pada dump produksi (`app/Database/Seeds/` saat ini kosong).
 18. **Hapus salinan `sisparGO.zip` dari alur kerja** (bila ada); ganti dengan tag/release Git.

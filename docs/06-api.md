@@ -1,10 +1,9 @@
 # 06 — Katalog API dan Route
 
 Sumber: `app/Config/Routes.php`. `authGuard` = wajib login web;
-`authToken` = token Bearer aplikasi mobile; `csrf` = token CSRF.
-**Tidak ada filter `role:`** — pembatasan role dicek inline di dalam controller
-tertentu (lihat [03-architecture.md](03-architecture.md#peran-role)). Kolom
-"Dipakai Android" menandai kontrak integrasi dengan aplikasi Android
+`authToken` = token Bearer aplikasi mobile; `csrf` = token CSRF;
+`role:` = `RoleFilter` dengan daftar role yang diizinkan.
+Kolom "Dipakai Android" menandai kontrak integrasi dengan aplikasi Android
 (lihat [00-project-map.md](00-project-map.md)).
 
 ## Publik (tanpa login)
@@ -13,44 +12,42 @@ tertentu (lihat [03-architecture.md](03-architecture.md#peran-role)). Kolom
 | --- | --- | --- |
 | `GET /login` | `Home::login` | Tidak (web) |
 | `POST /auth/login` + csrf | `Home::loginPost` | Tidak (web) |
-| `POST /logout` (**tanpa csrf**) | `Home::logout` | Tidak (web) |
+| `POST /logout` + csrf | `Home::logout` | Tidak (web) |
 | `GET /privacypolicy` | `Home::privacypolicy` | Tidak |
-| `GET /legal-documents` | `LegalDocuments::index` | Tidak |
-| `POST /legal-documents/save` + csrf | `LegalDocuments::save` | Tidak |
 | `GET /publicdashboard`, `/titpar/public`, `/anggota/public` | `Home` | Tidak |
-| `GET /whatsapp` | `whatsapp::send` — **controller tidak ada (route rusak)** | Tidak |
 | `GET /app` | `AppController::index` | Tidak |
-| `GET/POST /import/anggota-foto-json`, `GET .../hasil` | `ImportController` | Tidak |
-| `/register/*` (**tanpa csrf**) | `RegisterController`, `TitparController`, `AnggotaController` | Tidak (wizard web) |
-| `kendala/getvalist\|getdata\|history/{id}`, `POST kendala/upload` | `SisparmaApp` | Ya — BELUM bertoken |
-| `POST kendala/approve\|reject\|updatePotongan`, `kendalaindex`, `kendaladata`, `kendalaadmin`, `kendalaadminsave` | `SisparmaApp` | Tidak — keputusan admin, tetapi **BELUM di `authGuard`** |
+| `/register/*` + csrf | `RegisterController`, `TitparController`, `AnggotaController` | Tidak (wizard web) |
+| `POST /register/save-catatan` (**authGuard**) | `KtaController::saveCatatan` | Tidak (admin) |
+| `kendala/getvalist/{id}`, `getdata/{id}`, `history/{id}`, `POST kendala/upload` | `SisparmaApp` | Ya — BELUM bertoken |
 
-> Catatan keamanan: seluruh grup `kendala/*` berada di luar grup `authGuard`.
-> Baik endpoint Android maupun endpoint keputusan admin dapat dipanggil tanpa
-> login. Lihat [07-security.md](07-security.md).
+> Catatan: seluruh grup `kendala/*` milik aplikasi tetap terbuka (tanpa token).
+> Endpoint keputusan admin sudah dipindah ke `authGuard` (lihat di bawah).
+> Lihat [07-security.md](07-security.md).
 
 ## Backoffice (`authGuard`)
 
-Semua route di bawah wajib login, tetapi **hanya sebagian** yang punya cek role
-inline. Yang tidak punya cek role dapat diakses semua user yang sudah login.
+Semua route di bawah wajib login. Sebagian juga memakai `role:`; sisanya hanya
+mensyaratkan login.
 
 | Grup | Contoh path | Handler |
 | --- | --- | --- |
 | `/` | `/`, `/commandcenter`, `/titpar/count`, `/pendapatanhariini`, `/targetsetoran*`, `/getpotensicek` | `Home` |
-| `user/*` | `list`, `data`, `create`, `store`, `edit/{id}`, `login-attempts`, `login-attempts/reset` | `Home` (cek role inline) |
+| `user/*` | `list`, `data`, `create`, `store`, `edit/{id}`, `update/{id}`, `userdelete/{id}`, `login-attempts`, `login-attempts/reset` (+csrf) | `Home` (cek role inline) |
 | `va-owner/*` | CRUD + `data`, `getaccesstoken`, `get_titpar_anggota`, `other-titpar` | `VaOwnerController` |
 | `transaksi/*` | CRUD + `data`, `invoice`, `send`, `va`, `gettransaksibulanan` | `Transaksi` |
 | `potensi/*` | CRUD + `riwayat/*`, `datatagihan`, `realisasi`, `export*` | `Potensi` (ubah = role ≤ 2) |
 | `tiket/*` | `pesan`, `store`, `histori`, `print` | `Tiket` |
-| `anggota/*` | CRUD + `detail*`, `password`, `wilayah/*` | `Anggota` (reset password = role < 4) |
+| `anggota/*` | CRUD + `detail*`, `password` (+csrf), `wilayah/*` | `Anggota` (reset password = role < 4) |
 | `titpar/*` | CRUD + `manage`, `assign-anggota`, `update-shift`, `surat-penunjukan`, `print-kta`, `add-koordinator`, `add-anggota`, `search-*`, `remove-*`, `change-coordinator`, `replace-koordinator`, `make-koordinator` | `Titpar` |
 | `titpargrup/*` | CRUD | `Titpargrup` |
-| `admin/*` | `pendaftaran-anggota/*`, `register/*`, `titpar/*`, `anggota/*`, `anggota-perubahan/*`, `kta-perpanjangan/*`, `maintenance/hash-legacy-passwords` | `Admin\*` (7 controller) |
+| `legal-documents` | `GET /legal-documents`, `POST save` (+csrf, `role:0,1,2,3`) | `LegalDocuments` |
+| `kendala` (admin) | `GET kendalaindex`, `POST kendaladata`, `GET kendalaadmin` + `POST kendalaadminsave` (`role:0,1,2,3`), `POST kendala/approve\|reject\|updatePotongan` (`role:0,1,2,3`) | `SisparmaApp` |
+| `admin/*` | `pendaftaran-anggota/*`, `register/*`, `titpar/*`, `anggota/*`, `anggota-perubahan/*`, `kta-perpanjangan/*`, `maintenance/hash-legacy-passwords` (POST +csrf, `role:0`) | `Admin\*` (7 controller) |
 | KTA | `kta/data`, `kta/registeranggota`, `kta/approve`, `kta/reject`, `kta/penunjukan-upload` | `Admin\RegisterController`, `KtaController`, `KtaUploadController` |
 | `perijinan` | `/perijinan` | `RegisterController::admin` |
 | `preview/penunjukan/{any}` | — | `PreviewController` — **file controller tidak ada (route rusak)** |
 | `chat-room/*` | `data`, `{id}`, `{id}/messages`, `send`, `new`, `admin-start`, `search-client` | `ChatRoom`, `ChatMessage` |
-| `import*` | `GET /import`, `POST import-csv`, `GET import/photos`, `GET import/sync-anggota-foto` | `ImportController` |
+| `import*` | `GET /import`, `POST import-csv`, `GET import/photos`, `GET import/sync-anggota-foto`, `GET/POST import/anggota-foto-json` (+csrf, `role:0,1,2,3`), `GET import/anggota-foto-json/hasil` (`role:0,1,2,3`) | `ImportController` |
 | `api/jatim/*` | `getaccesstoken`, `signatureaccesstoken`, `getsignature`, `create-va`, `inquiry-va` | `JatimController`, `Jatim` |
 | `maintenance/git-pull` | GET form + POST run (+ csrf) | `SystemMaintenance` (cek role 0) |
 
@@ -73,7 +70,7 @@ inline. Yang tidak punya cek role dapat diakses semua user yang sudah login.
 | `GET /api/wilayah/*` | `Anggota` | — (data referensi) |
 | `GET /api/app/version`, `GET /api/legal-documents` | `AppVersion`, `LegalDocuments` | — |
 | `POST /api/device-token`, `POST /api/chat/start`, `GET /api/chat/unread[/{id}]`, `GET /api/chat/{id}/messages`, `POST /api/chat/send` | `api\DeviceToken`, `api\ChatMessage`, `ChatRoom` | `authToken` |
-| `POST /api/v1.0/transfer-va/va-notify` | `Sisparma::va_notify` | signature bank (5.5) |
+| `POST /api/v1.0/transfer-va/va-notify` | `Sisparma::va_notify` | signature bank |
 
 ## Konvensi respons
 
@@ -81,8 +78,9 @@ inline. Yang tidak punya cek role dapat diakses semua user yang sudah login.
 - JSON sukses API: `{"status":"success","data":{...}}` (rekap potensi) atau
   `{"status":true/false,...}` (login app).
 - JSON error webhook bank: `{"responseCode":"...","responseMessage":"..."}`.
-- Error role: tidak ada filter global. Controller yang punya cek inline
-  mengembalikan 403 JSON atau redirect dengan pesan error; route lain hanya
-  mensyaratkan login (`authGuard`).
+- Error role: `RoleFilter` mengembalikan `403` JSON
+  (`{"status":"error","message":"Akses ditolak untuk role Anda."}`) untuk
+  request AJAX/JSON, atau redirect ke `/` dengan flashdata untuk GET biasa;
+  request tanpa sesi mendapat `401` JSON atau redirect ke `login`.
 - Setiap perubahan kontrak `/api/*` wajib sinkron dengan aplikasi Android
   (lihat aturan di [00-project-map.md](00-project-map.md)).

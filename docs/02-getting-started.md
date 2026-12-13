@@ -14,7 +14,7 @@
 
 ```bash
 composer install
-cp env .env            # template bawaan repo bernama `env` (belum ada .env.example)
+cp .env.example .env   # template resmi; isi app.baseURL, database.*, kredensial integrasi
 php spark migrate      # HANYA untuk database kosong; lihat catatan di bawah
 php spark serve        # atau arahkan DocumentRoot Apache/XAMPP ke public/
 ```
@@ -26,11 +26,10 @@ Akses:
 
 ## Konfigurasi `.env`
 
-Salin dari template [env](../env) — jangan commit `.env` berisi secret.
-Repo ini **belum** menyertakan `.env.example` maupun `.env.server`; satu-satunya
-template yang ada adalah `env` (kerangka CI4). Sebagian besar key di `env`
-masih di-comment, jadi key bank, FCM, dan login di tabel bawah harus
-ditambahkan sendiri ke `.env`. Kelompok penting:
+Salin dari template [`.env.example`](../.env.example) — jangan commit `.env` berisi
+secret. Template ini memuat key yang benar-benar dibaca kode. `env` (kerangka
+CI4) masih ada tetapi sebagian besar barisnya di-comment; `.env.server` tidak
+disediakan. Kelompok penting:
 
 | Kelompok | Key | Keterangan |
 | --- | --- | --- |
@@ -71,12 +70,11 @@ saat development.
 
 1. Buka `GET /login` — halaman login tampil.
 2. Login dengan akun operasional — redirect ke `GET /` (dashboard).
-3. Jalankan suite uji (lihat [09-testing.md](09-testing.md)) — **catatan:** folder
-   `tests/` belum ada di checkout ini, sehingga `composer test` saat ini gagal
-   dengan `Test directory "./tests" not found`:
+3. Jalankan suite uji (lihat [09-testing.md](09-testing.md)) — 87 test,
+   276 assertion; sebagian memakai SQLite fixture, jadi tidak butuh DB MySQL:
 
 ```bash
-composer test   # berhasil setelah folder tests/ dibuat/dipulihkan
+composer test
 ```
 
 4. Alternatif cepat tanpa database: jalankan cek yang sama dengan CI —

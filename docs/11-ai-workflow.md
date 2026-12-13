@@ -93,7 +93,7 @@ Di luar scope : <hal yang sengaja tidak dikerjakan>
 | --- | --- | --- |
 | **L1 — lint** | `php -l <berkas yang diubah>` | Wajib untuk setiap berkas PHP yang disentuh; dijalankan juga oleh CI |
 | **L2 — metadata** | `composer validate --no-check-publish` | Wajib bila `composer.json`/lock berubah; dijalankan juga oleh CI |
-| **L3 — test** | `composer test` | **Saat ini gagal** karena folder `tests/` tidak ada (lihat `09-testing.md`); CI menulis notice dan tidak gagal |
+| **L3 — test** | `composer test` | 87 test, 276 assertion (SQLite fixture); dijalankan juga oleh CI |
 | **L4 — manual** | Buka route terkait, jalankan skenario | Sebut langkah persisnya di laporan |
 
 Aturan pelaporan verifikasi:
@@ -161,11 +161,11 @@ perubahan kosmetik.
 
 ## Batasan yang harus disadari AI
 
-- Repo ini tidak menyertakan `tests/`, sehingga regresi tidak bisa dideteksi
-  otomatis sampai suite dipulihkan.
+- Suite test tersedia (`tests/`, 87 test) tetapi belum mencakup seluruh
+  `/api/*` dan `AuthToken`; jangan menganggap "test hijau" berarti semua aman.
 - Isi database, data produksi, dan `public/uploads/` tidak tersedia di checkout.
-- Tidak ada filter role terpusat; cek role tersebar inline di controller
-  tertentu (lihat `03-architecture.md`).
-- Dua route rusak masih terdaftar (`whatsapp`, `PreviewController`) dan beberapa
-  endpoint sensitif berada di luar `authGuard` — jangan menganggap route yang
-  terdaftar otomatis aman atau berfungsi.
+- Sebagian route backoffice masih hanya `authGuard`; matriks role baru sebagian
+  dipasang lewat `RoleFilter` (lihat `03-architecture.md`).
+- Route `preview/penunjukan` masih rusak (`PreviewController` tidak ada), dan
+  endpoint `kendala/*` untuk aplikasi masih tanpa token — jangan menganggap
+  route yang terdaftar otomatis aman atau berfungsi.

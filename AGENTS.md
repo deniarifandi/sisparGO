@@ -27,8 +27,8 @@ Ikuti urutan ini untuk setiap tugas (detail + template: `docs/11-ai-workflow.md`
    Tampilkan sebelum menulis berkas.
 4. **Implementasi** — perubahan kecil, ikuti pola sekitar, jangan refactor di
    luar scope.
-5. **Verifikasi** — `php -l` untuk tiap berkas PHP yang diubah; `composer test`
-   bila memungkinkan (saat ini gagal karena `tests/` tidak ada).
+5. **Verifikasi** — `php -l` untuk tiap berkas PHP yang diubah dan
+   `composer test` (87 test).
 6. **Sinkron dokumentasi** — pakai matriks docs di `docs/11-ai-workflow.md`.
 7. **Laporan** — ringkasan, hasil verifikasi, dan bagian "Belum terverifikasi".
 
@@ -41,5 +41,5 @@ Ikuti urutan ini untuk setiap tugas (detail + template: `docs/11-ai-workflow.md`
   `sisparGO.zip`, `build/`.
 - Jangan commit atas inisiatif sendiri; stage/commit hanya bila diminta.
 - Risiko atau bug di luar scope: laporkan, jangan perbaiki diam-diam.
-- Verifikasi: `composer test` (atau `vendor/bin/phpunit`) untuk area yang
-  disentuh; bila tidak bisa, tulis alasannya di laporan.
+- Verifikasi: `composer test` (87 test, SQLite fixture) untuk area yang
+  disentuh; bila tidak bisa dijalankan, tulis alasannya di laporan.

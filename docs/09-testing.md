@@ -1,26 +1,36 @@
 # 09 — Pengujian (Testing)
 
-## Status saat ini (2026-12-13)
+## Status saat ini (2026-12-14)
 
-- **Folder `tests/` tidak ada** di checkout ini. `.gitignore` meng-ignore
-  `/tests`, dan `git ls-files tests` kosong — jadi suite uji tidak ikut
-  ter-version.
-- `composer test` (alias `phpunit`) **gagal** saat ini:
-  `Test directory "C:\xampp\htdocs\sisparGO\./tests" not found`.
-- CI (`.github/workflows/ci.yml`) tetap hijau selama `tests/` belum ada: job
-  `lint` menjalankan `composer validate` + `php -l`, sedangkan job `tests` hanya
-  menulis notice bahwa suite dilewati.
-- Konfigurasi [phpunit.xml.dist](../phpunit.xml.dist) sudah ada: suite `App`
-  atas `./tests`, bootstrap `system/Test/bootstrap.php`, `failOnRisky` +
-  `failOnWarning` aktif, log ke `build/logs/`.
-- Klaim baseline "61 test / 114 assertion" tidak dapat diverifikasi dan tidak
-  ada berkasnya di repo. Jangan dipakai sebagai bukti rilis sampai `tests/`
-  dipulihkan.
+- Folder `tests/` **ada dan ter-version** (`.gitignore` tidak lagi mengabaikan
+  `/tests`). Suite dipulihkan dari cabang `refactor/baseline-docs`.
+- `composer test` (alias `phpunit`) **lulus**: **87 test, 276 assertion**
+  (PHPUnit 11.5, PHP 8.2).
+- Sebagian test memakai fixture SQLite (`tests/_support/Database/`), jadi tidak
+  memerlukan database MySQL untuk berjalan.
+- CI (`.github/workflows/ci.yml`) menjalankan `composer validate` + `php -l`,
+  lalu `vendor/bin/phpunit` karena folder `tests/` sudah tersedia.
+- Konfigurasi [phpunit.xml.dist](../phpunit.xml.dist): suite `App` atas
+  `./tests`, bootstrap `system/Test/bootstrap.php`, `failOnRisky` +
+  `failOnWarning` aktif, cache di `build/.phpunit.cache`.
 
-## Strategi (setelah `tests/` dipulihkan)
+## Isi suite
 
-- **Unit**: filter/validasi murni (`tests/unit/`), mis. `AuthGuard`,
-  `AuthToken`, validasi webhook.
+| Berkas | Cakupan |
+| --- | --- |
+| `tests/unit/RoleFilterTest.php` | normalisasi argumen `role:`, 401/403/302 |
+| `tests/unit/SisparmaNotifyValidationTest.php` | validasi payload webhook VA |
+| `tests/feature/AdminSurfaceAccessTest.php` | filter route, legal-documents, impor foto, chat, kelola user, hash legacy |
+| `tests/feature/KendalaAccessTest.php` | kendala backoffice wajib login + role 0–3 |
+| `tests/feature/WebhookNotifyTest.php` | webhook VA: struktur, format, signature |
+| `tests/feature/PotensiRealisasiApiTest.php` | kontrak `/api/transaksi/va/.../potensi-realisasi` |
+| `tests/feature/*DbTest.php` | karakterisasi DB (SQLite fixture): kendala, pendaftaran, potensi, webhook |
+| `tests/manual/*.php` | skrip manual (tidak otomatis): realisasi, persetujuan/revisi pendaftaran |
+
+## Strategi
+
+- **Unit**: filter/validasi murni (`tests/unit/`), mis. `RoleFilter`,
+  `AuthGuard`, `AuthToken`, validasi webhook.
 - **Feature**: permukaan route + DB (`tests/feature/`).
 - **Manual**: skenario DB-heavy environment-spesifik (`tests/manual/`,
   TIDAK otomatis).
@@ -33,22 +43,22 @@ composer test
 vendor/bin/phpunit
 ```
 
-Perintah di atas hanya berhasil setelah folder `tests/` dibuat atau dipulihkan.
-Sementara itu, verifikasi minimal yang bisa dilakukan:
+Verifikasi tambahan yang sama dengan CI:
 
 ```bash
-php -l app/Config/Routes.php
-composer validate
+composer validate --no-check-publish
+php -l <berkas yang diubah>
 ```
 
 ## Gap yang diketahui
 
-- Belum ada test untuk otorisasi `/api/*` (mayoritas tanpa `authToken`).
-- Belum ada test untuk endpoint kendala, termasuk endpoint keputusan admin
-  yang saat ini publik.
+- Belum ada test untuk otorisasi `/api/*` (mayoritas tanpa `authToken`) dan
+  untuk token legacy bersama di `AuthToken`.
+- Endpoint `kendala/*` milik aplikasi (getvalist, getdata, history, upload)
+  masih publik tetapi belum dikunci test kontrak.
 - Alur `register` publik dan impor CSV minim test karakterisasi.
-- Belum ada test yang mengunci matriks role karena pengecekan role masih
-  inline dan tidak seragam.
+- Matriks role baru sebagian terkunci lewat `RoleFilter`; route backoffice lain
+  masih `authGuard` saja dan belum diuji per role.
 - Bila kontrak `/api/*` berubah untuk aplikasi Android, tambah/ubah test
   pengunci kontrak agar kedua sisi tidak diam-diam tidak sinkron.
 - Rencana: tambah test karakterisasi tiap kali logika dipindah ke service
