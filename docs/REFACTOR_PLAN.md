@@ -29,6 +29,7 @@ Dokumen kerja untuk refactor `sisparGO` secara bertahap. Tujuan: meningkatkan ke
 - [x] Tambah smoke test/manual checklist untuk alur utama.
 - [x] Endpoint kritikal terdokumentasi (`BASELINE_CONTRACTS.md`).
 - [x] Suite test otomatis dasar (`composer test`): validasi webhook, akses kendala, guard API potensi-realisasi (`docs/TESTING.md`).
+- [x] Fixture DB SQLite tersanitasi + characterization test DB-backed: webhook happy/duplikat, potensi/realisasi, pendaftaran, aksi kendala (`docs/TESTING.md`).
 
 **DoD**: tim bisa setup lokal dari docs; endpoint kritikal terdokumentasi.
 

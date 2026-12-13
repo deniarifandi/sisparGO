@@ -4,6 +4,7 @@
 
 - PHP 8.1+ (disarankan sesuai runtime server; dev terdeteksi 8.2.x)
 - Ekstensi PHP: `intl`, `mbstring`, `mysqli`/`mysqlnd`, `curl`, `json`, `gd` (untuk image), `openssl`
+- Untuk test otomatis: `sqlite3` + `pdo_sqlite` (test DB `:memory:`, tidak menyentuh MySQL)
 - Composer
 - MySQL/MariaDB
 - Web server Apache/Nginx dengan document root ke `public/` (atau `php spark serve` untuk dev)
@@ -94,6 +95,7 @@ php spark cache:clear
 - **404/asset tidak ketemu di XAMPP**: pastikan akses lewat `/public/` atau DocumentRoot diarahkan ke `public/`.
 - **Redirect login loop**: cek `app.baseURL`, cookie/session path, dan tabel `users`.
 - **DB connection error**: cek `database.default.*` di `.env`; pastikan port MySQL sesuai.
+- **`composer test` gagal "sqlite3 not loaded"**: aktifkan `extension=sqlite3` di `php.ini`, restart shell. Detail: [TESTING.md](TESTING.md).
 - **Upload gagal**: cek permission `writable/uploads` dan limit `upload_max_filesize`/`post_max_size`.
 - **Webhook VA tidak tercatat**: cek log `writable/logs/`, payload, idempotency `coreReferenceNo`, dan konfigurasi secret/signature.
 - **Push notif gagal**: cek `FCM_SERVICE_ACCOUNT_PATH` readable dan project ID benar.

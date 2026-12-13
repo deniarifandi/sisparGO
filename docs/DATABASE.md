@@ -107,6 +107,7 @@ WHERE NOT EXISTS (SELECT 1 FROM `migrations` WHERE `version`='2026-10-14-000003'
 3. **Duplikasi model pendaftaran**: ada tabel `register*` legacy dan `pengajuan_pendaftaran_anggota` yang lebih baru.
 4. **Status/role sebagai magic number/string**: perlu normalisasi bertahap dengan mapping kompatibel.
 5. **Idempotency webhook**: transaksi mengandalkan pengecekan `coreReferenceNo` (pastikan indeks/constraint saat refactor).
+6. **Query khusus MySQL**: `FOR UPDATE` dan `YEAR()` tidak didukung SQLite. Gunakan `App\Libraries\DbLock::forUpdate($db)` untuk row lock dan predikat rentang tanggal untuk filter tahun agar kode tetap bisa diuji lewat fixture SQLite (`docs/TESTING.md`).
 
 ## Aturan perubahan schema (refactor)
 
@@ -115,6 +116,7 @@ WHERE NOT EXISTS (SELECT 1 FROM `migrations` WHERE `version`='2026-10-14-000003'
 - Untuk data besar (`transaksi`, `dishub_anggota`, `dishub_titpargrup`): uji migration di copy data produksi tersanitasi.
 - Tambahkan indeks berdasarkan query nyata (VA, tanggal transaksi, coreReferenceNo, NIK, status).
 - Dokumentasikan dampak backward compatibility (API/mobile/webhook/laporan).
+- Fixture test (`tests/_support/Database/schema.sqlite.sql`) hanya mencerminkan kolom yang dipakai. Saat menambah query/kolom baru pada jalur yang diuji, perbarui fixture dan seed agar test DB tetap relevan.
 
 ## Verifikasi cepat
 
