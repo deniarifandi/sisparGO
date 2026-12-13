@@ -1,0 +1,38 @@
+# 08 — Operasi (Deploy dan Maintenance)
+
+## Deploy
+
+1. Siapkan server: PHP 8.1+, ekstensi `intl mbstring mysqli curl json gd`,
+   `mod_rewrite`/aturan rewrite, MySQL 8, Composer.
+2. `composer install --no-dev --optimize-autoloader` (produksi).
+3. Salin `.env.example` → `.env`; isi `CI_ENVIRONMENT=production`,
+   `app.baseURL` (HTTPS), DB, Turnstile, Bank Jatim, FCM.
+4. Jalankan migrasi sesuai status DB (lihat [02-getting-started](02-getting-started.md)).
+5. Arahkan DocumentRoot ke `public/`; pastikan `writable/` dapat ditulis PHP.
+6. Smoke test: `GET /login` → login → dashboard → satu ekspor potensi.
+7. Catat URL backend final ke aplikasi Android (`baseURL` client) dan ke
+   [00-project-map.md](00-project-map.md) bila berubah.
+
+Atau via Docker: sesuaikan `docker-compose.yml` (nama DB, kredensial, network
+eksternal `ci4_network`) lalu `docker compose up -d`.
+
+## Logging
+
+- Webhook VA: tiap request dicatat (`[VA-NOTIFY]`) dengan header penting, IP,
+  dan body mentah ke `writable/logs/`. dipakai untuk benchmarking signature.
+- Penolakan role: `[ROLE-FILTER] denied role=... uri=...` (level warning).
+- Log umum CI4 mengikuti `app/Config/Logger.php`.
+
+## Backup
+
+- Database harian (mysqldump) + retensi; uji restore berkala.
+- `public/uploads/` dan `writable/uploads` dibackup terpisah dari kode.
+- Kode + `docs/` berversion di Git; JANGAN masukkan `.env`, `writable/*`
+  runtime, `uploads/*`, `sisparGO.zip`, `build/` ke repo bersih.
+
+## Maintenance di aplikasi
+
+- `maintenance/git-pull`: pull source dari repo Git yang dikonfigurasi
+  (dalam `authGuard`; perlakukan sebagai operasi sensitif).
+- `admin/maintenance/hash-legacy-passwords`: hash ulang password legacy.
+- `import/*`: impor CSV anggota, unduh/sinkron foto (`ImportController`).

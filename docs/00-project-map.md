@@ -1,0 +1,58 @@
+# 00 — Peta Proyek (wajib dibaca AI dan developer baru)
+
+> Jika kamu AI yang ditugaskan mengerjakan proyek ini, mulai dari berkas ini,
+> lalu lanjut ke [README.md](README.md).
+
+## Folder ini = backend web + API (bukan aplikasi Android)
+
+- Lokasi: `C:\xampp\htdocs\sisparGO` (nama legacy: `dishub2026` / SISPARMA).
+- Isi: aplikasi web CodeIgniter 4 — backoffice admin Dishub, portal
+  pendaftaran publik, dan **JSON API yang dikonsumsi aplikasi Android**.
+- Kode sumber kebenaran: `app/Config/Routes.php` (semua route),
+  `app/Controllers/` (logika HTTP), `app/Models/` (data).
+
+## Aplikasi Android = belum dibuat (direncanakan, folder terpisah)
+
+- Status (2026-12-13): aplikasi Android **belum ada**. Saat dibangun nanti,
+  ia tinggal di folder/repo LAIN — bukan di `sisparGO/`. Tulis path-nya di
+  sini setelah dibuat: **`[PATH FOLDER ANDROID — belum ada]`**.
+- Cara kerja samanya kelak: Android hanya berkomunikasi dengan folder ini
+  lewat HTTP JSON ke grup route `/api/*` (kontrak siap dipakai:
+  [06-api.md](06-api.md)). Android tidak membaca database langsung dan
+  tidak memakai file di sini selain lewat API.
+- Alamat backend yang dipakai Android development:
+  `app.baseURL` dari `.env` (lokal XAMPP: `http://localhost/sisparGO/public/`).
+
+## Kontrak integrasi web ↔ Android (ringkas)
+
+| Kebutuhan Android | Endpoint di folder ini | Auth |
+| --- | --- | --- |
+| Login + ganti password awal | `POST /api/loginapp`, `POST /api/loginapp/ganti-password-awal` | — |
+| Transaksi, tagihan, detail VA | `GET /api/listTransaksiApp\|listTagihanApp\|detailVaApp/{id}` | — (terbuka, lihat 07-security) |
+| Potensi vs realisasi | `GET /api/transaksi/va/{va}/potensi-realisasi[/tahunan]` | — |
+| Profil, target, KTA, perpanjangan | `GET/POST /api/profilApp\|targetSetoranApp\|kta/perpanjangan/...` | — |
+| Pendaftaran anggota | `POST /api/pendaftaran-anggota*` | — |
+| Upload dokumen | `POST /api/upload/{jenis}` | — |
+| Push + chat | `POST /api/device-token`, `/api/chat/*` | `authToken` |
+| Notifikasi bayar (bank, bukan Android) | `POST /api/v1.0/transfer-va/va-notify` | signature bank |
+
+Detail tiap alur: [05-flows.md](05-flows.md). Risiko endpoint terbuka:
+[07-security.md](07-security.md). Saran mengamankan: [10-suggestions.md](10-suggestions.md).
+
+## Folder tetangga di `C:\xampp\htdocs` (jangan tertukar)
+
+| Folder | Isi | Hubungan |
+| --- | --- | --- |
+| `sisparGO/` | **Proyek ini** (backend web + API) | Kerja di sini untuk backend |
+| `dishub2026/` | Salinan CodeIgniter lain (varian legacy/deploy) | Jangan edit kecuali sadar bedanya |
+| `sisparma/` | Salinan CodeIgniter lain | Sama — bukan folder ini |
+| `dashboard/` | Tool lain (bukan proyek) | Abaikan |
+
+## Aturan orientasi untuk AI
+
+1. Tugas backend/web → kerjakan di folder ini saja.
+2. Tugas aplikasi Android → minta path folder Android bila belum diisi di atas.
+3. Tugas yang menyentuh keduanya → ubah kontrak (`Routes.php` + controller)
+   dan dokumentasikan di `docs/06-api.md` agar kedua sisi sinkron.
+4. Sumber kebenaran perilaku = kode, bukan dokumen. Bila berbeda, perbarui
+   dokumennya.

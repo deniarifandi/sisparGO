@@ -1,0 +1,40 @@
+# Dokumentasi sisparGO
+
+Dokumentasi resmi proyek sisparGO (Sistem Informasi Pengelolaan Retribusi Parkir,
+Dinas Perhubungan Kota Malang; nama legacy: `dishub2026` / SISPARMA).
+
+> AI dan developer baru WAJIB mulai dari [00-project-map.md](00-project-map.md):
+> peta lokasi proyek (folder ini = backend web + API; aplikasi Android ada di
+> folder terpisah). Lalu kembali ke indeks ini.
+
+Struktur folder ini mengikuti praktik dokumentasi standar (gaya arc42 +
+Diátaxis): setiap berkas punya satu tujuan — ringkasan, panduan, penjelasan,
+atau referensi. Mulai dari [01-overview.md](01-overview.md) untuk gambaran
+umum, atau dari [02-getting-started.md](02-getting-started.md) untuk langsung
+menjalankan aplikasi.
+
+## Peta dokumen
+
+| Berkas | Isi | Jenis |
+| --- | --- | --- |
+| [00-project-map.md](00-project-map.md) | Lokasi proyek: backend vs Android, kontrak integrasi | Wajib baca |
+| [01-overview.md](01-overview.md) | Visi, ruang lingkup, stakeholder, glosarium | Penjelasan |
+| [02-getting-started.md](02-getting-started.md) | Prasyarat, instalasi, konfigurasi `.env`, database | Panduan |
+| [03-architecture.md](03-architecture.md) | Gaya arsitektur, siklus request, modul, peran | Penjelasan |
+| [04-domain-and-data.md](04-domain-and-data.md) | Entitas domain, migrasi, seed, data runtime | Referensi |
+| [05-flows.md](05-flows.md) | Alur end-to-end + diagram sekuens tiap fitur | Penjelasan |
+| [06-api.md](06-api.md) | Katalog endpoint web, backoffice, mobile, webhook | Referensi |
+| [07-security.md](07-security.md) | Kontrol auth, secret, batasan trust, risiko | Penjelasan |
+| [08-operations.md](08-operations.md) | Deploy, Docker, log, backup, maintenance | Panduan |
+| [09-testing.md](09-testing.md) | Strategi uji, suite, cara menjalankan | Panduan |
+| [10-suggestions.md](10-suggestions.md) | Saran refactor, keamanan, dan DX lanjutan | Usulan |
+
+Sumber kebenaran untuk perilaku adalah kode di `app/`, `public/`, dan
+`app/Config/Routes.php`. Jika dokumen dan kode berbeda, kode yang menang —
+perbarui dokumennya.
+
+## Konvensi
+
+- Jalur berkas ditulis sebagai tautan relatif repo, mis. `app/Filters/AuthGuard.php`.
+- `GET /login` berarti method + path URL relatif terhadap `app.baseURL`.
+- Kata "harus" = wajib (setup/keamanan); "sebaiknya" = rekomendasi.
