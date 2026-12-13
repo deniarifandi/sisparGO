@@ -110,20 +110,20 @@ Status: **CONFIRMED dari kode** kecuali disebut ASSUMPTION/NEEDS CLARIFICATION.
 
 | Method | Path | Controller | Auth/filter | Catatan |
 |---|---|---|---|---|
-| GET | `/kendalaindex` | `SisparmaApp::kendalaindex` | **None** | Halaman/list kendala |
-| POST | `/kendaladata` | `SisparmaApp::kendaladata` | **None** | Data/filter |
-| GET | `/kendalaadmin` | `SisparmaApp::kendalaAdminForm` | **None** | Form admin |
-| POST | `/kendalaadminsave` | `SisparmaApp::kendalaAdminSave` | **None** | Simpan admin |
-| POST | `/kendala/approve` | `SisparmaApp::approve` | **None** | Mutasi status approval |
-| POST | `/kendala/reject` | `SisparmaApp::reject` | **None** | Mutasi status approval |
-| POST | `/kendala/updatePotongan` | `SisparmaApp::updatePotongan` | **None** | Mutasi nilai potongan |
-| GET | `/kendala/getvalist/{user_id}` | `SisparmaApp::getvalist` | **None** |  |
-| POST | `/kendala/upload` | `SisparmaApp::upload` | **None** | Upload bukti |
-| GET | `/kendala/getdata/{id}` | `SisparmaApp::getdata` | **None** |  |
-| GET | `/kendala/history/{va}` | `SisparmaApp::history` | **None** |  |
+| GET | `/kendalaindex` | `SisparmaApp::kendalaindex` | `authGuard` | Halaman/list kendala (backoffice) |
+| POST | `/kendaladata` | `SisparmaApp::kendaladata` | `authGuard` | Data/filter (backoffice) |
+| GET | `/kendalaadmin` | `SisparmaApp::kendalaAdminForm` | `authGuard` | Form admin |
+| POST | `/kendalaadminsave` | `SisparmaApp::kendalaAdminSave` | `authGuard` | Simpan admin |
+| POST | `/kendala/approve` | `SisparmaApp::approve` | `authGuard` | Mutasi status approval |
+| POST | `/kendala/reject` | `SisparmaApp::reject` | `authGuard` | Mutasi status approval |
+| POST | `/kendala/updatePotongan` | `SisparmaApp::updatePotongan` | `authGuard` | Mutasi nilai potongan |
+| GET | `/kendala/getvalist/{user_id}` | `SisparmaApp::getvalist` | **None (app, TODO token)** | Dipakai app jukir |
+| POST | `/kendala/upload` | `SisparmaApp::upload` | **None (app, TODO token)** | Upload bukti dari app |
+| GET | `/kendala/getdata/{id}` | `SisparmaApp::getdata` | **None (app, TODO token)** |  |
+| GET | `/kendala/history/{va}` | `SisparmaApp::history` | **None (app, TODO token)** |  |
 
-**CONFIRMED:** route kendala berada di luar grup `authGuard` di `Routes.php`.
-**NEEDS CLARIFICATION:** mana endpoint yang harus tetap publik (mis. upload dari app/jukir) vs admin-only (approve/reject/updatePotongan/admin form). Sebelum refactor, audit consumer nyata.
+**DIUBAH 2026-12-13:** endpoint backoffice/admin (`kendalaindex`, `kendaladata`, `kendalaadmin`, `kendalaadminsave`, `approve`, `reject`, `updatePotongan`) dipindah ke grup `authGuard` di `Routes.php`. Smoke check: tanpa login -> redirect `login` (302 GET / 303 POST).
+**NEEDS CLARIFICATION:** endpoint app jukir (`getvalist`, `upload`, `getdata`, `history`) masih publik dan belum memakai token. Siapkan token/identitas jukir saat setup aplikasi selesai. Role check approval (siapa role yang boleh approve/reject) belum diterapkan; saat ini cukup login.
 
 ## 6) Endpoint Publik Lain yang Perlu Dicek Exposure
 

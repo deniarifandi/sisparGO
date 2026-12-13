@@ -8,7 +8,7 @@ Dokumen ini merangkum risiko keamanan yang relevan untuk refactor. Detail audit 
 |---|---|---|---|
 | P0 | Secret/kredensial di kode atau env tidak terkelola | Perlu audit menyeluruh | Pakai `.env`/secret manager, rotasi secret, hapus hardcode |
 | P0 | Webhook Bank Jatim tanpa verifikasi signature kuat | Risiko tinggi | Validasi signature/timestamp/idempotency + logging aman |
-| P0 | Route sensitif di luar proteksi auth/RBAC | Ada indikasi (kendala) | Pindahkan ke grup auth + role check |
+| P0 | Route sensitif di luar proteksi auth/RBAC | Kendala admin sudah `authGuard`; role check & endpoint app belum | Pindahkan ke grup auth + role check |
 | P1 | Query raw/concatenation | Ada di beberapa area legacy | Query builder binding/prepared statement |
 | P1 | Upload file validation/path exposure | Perlu hardening | MIME+size+ext whitelist, random name, private storage |
 | P1 | Data pribadi di endpoint publik/log | Perlu review | Minimasi data, masking, audit log access |
@@ -18,7 +18,7 @@ Dokumen ini merangkum risiko keamanan yang relevan untuk refactor. Detail audit 
 
 - **Kredensial Bank Jatim pernah hardcoded** di codebase legacy (lihat audit 16). Pastikan tidak ada sisa secret aktif di source.
 - **Webhook VA**: `POST /api/v1.0/transfer-va/va-notify` dipetakan ke `Sisparma::va_notify` dan berada di grup API non-session. Harus diperlakukan sebagai endpoint publik dengan verifikasi kriptografis.
-- **Kendala**: grup route `/kendala` berada di luar `authGuard` di `Routes.php` (perlu evaluasi mana yang memang publik dan mana yang harus admin-only).
+- **Kendala**: endpoint backoffice/admin (`kendalaindex`, `kendaladata`, `kendalaadmin`, `kendalaadminsave`, `kendala/approve`, `kendala/reject`, `kendala/updatePotongan`) sudah dipindah ke grup `authGuard` (2026-12-13). Endpoint app jukir (`kendala/getvalist`, `kendala/upload`, `kendala/getdata`, `kendala/history`) masih publik tanpa token dan perlu diamankan saat setup app selesai. Role check approval belum diterapkan (baru auth).
 - **Login throttle** sudah ada (`login.maxAttempts`/`login.lockoutMinutes`, tabel attempts) — pertahankan saat refactor.
 
 ## Checklist hardening

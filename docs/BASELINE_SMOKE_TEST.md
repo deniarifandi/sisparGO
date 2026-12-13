@@ -57,8 +57,8 @@ Beri status: `PASS` / `FAIL` / `BLOCKED` / `N/A`. Simpan bukti (screenshot/log/r
 | `GET /publicdashboard` | PASS (200) |  |
 | `GET /titpar/public` | PASS (200) | Perlu review exposure field |
 | `GET /anggota/public` | PASS (200) | **Perlu review exposure PII** |
-| `GET /kendalaindex` | PASS (200) | **Akses publik tanpa login (risiko)** |
-| `GET /kendalaadmin` | PASS (200) | **Akses publik tanpa login (risiko)** |
+| `GET /kendalaindex` | FIXED (302 -> login) | Sebelumnya 200 publik; sekarang `authGuard` |
+| `GET /kendalaadmin` | FIXED (302 -> login) | Sebelumnya 200 publik; sekarang `authGuard` |
 | `GET /privacypolicy` | PASS (200) |  |
 | `GET /legal-documents` | PASS (200) |  |
 | `GET /api/app/version` | PASS (200) |  |
@@ -142,12 +142,14 @@ Bukti:
 
 ### G. Kendala/dispensasi (CRITICAL ACCESS)
 
-- [ ] `/kendalaindex` dapat diakses (catat apakah tanpa login — baseline saat ini: ya).
-- [ ] Submit/upload kendala.
-- [ ] `POST /kendala/approve` mengubah status (catat auth aktual).
-- [ ] `POST /kendala/reject` mengubah status.
-- [ ] `POST /kendala/updatePotongan` mengubah nilai.
-- [ ] Konfirmasi konsumen endpoint ini (admin web/app/public).
+- [x] `/kendalaindex` tanpa login -> redirect ke `login` (302). Dengan login -> halaman tampil.
+- [x] `/kendalaadmin` tanpa login -> redirect ke `login` (302).
+- [x] `POST /kendaladata`, `/kendala/approve`, `/kendala/reject`, `/kendala/updatePotongan`, `/kendalaadminsave` tanpa login -> redirect `login` (303).
+- [ ] Submit/upload kendala (endpoint app: `/kendala/upload`) - masih publik, catat consumer.
+- [ ] `POST /kendala/approve` (setelah login) mengubah status.
+- [ ] `POST /kendala/reject` (setelah login) mengubah status.
+- [ ] `POST /kendala/updatePotongan` (setelah login) mengubah nilai.
+- [ ] Konfirmasi konsumen endpoint app (`getvalist`, `getdata`, `history`, `upload`) dan siapkan token/identitas jukir.
 
 Bukti:
 

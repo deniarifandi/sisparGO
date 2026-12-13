@@ -18,6 +18,7 @@ Sumber: `app/Controllers/Home.php`, `app/Views/user/form.php`, `app/Views/user/i
 - `docs/01_PROJECT_OVERVIEW.md` (audit lama) menyebut model 0-3; implementasi saat ini sudah memakai **0-4**. Ini contoh drift dokumen vs kode.
 - Guard saat ini campuran: filter `authGuard` (session) + pengecekan role manual di controller/view.
 - Beberapa endpoint sensitif perlu dicek ulang apakah sudah dibatasi role dengan benar (mis. kendala).
+- 2026-12-13: endpoint kendala backoffice/admin sudah di belakang `authGuard`, tetapi **role check approval belum diterapkan** (baru login). Endpoint app jukir masih publik tanpa token.
 
 ## Matriks akses (ringkas, as-is)
 
