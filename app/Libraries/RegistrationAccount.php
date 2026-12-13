@@ -15,7 +15,7 @@ class RegistrationAccount
     // Caller owns the transaction and removes newly copied files if it rolls back.
     public static function create($db, array $application, int $adminId, array &$copied, array &$sourcesToDelete = []): array
     {
-        $existing=$db->query('SELECT anggota_id FROM '.$db->prefixTable('dishub_anggota').' WHERE anggota_noktp = ? FOR UPDATE',[$application['nik']])->getRowArray();
+        $existing=$db->query('SELECT anggota_id FROM '.$db->prefixTable('dishub_anggota').' WHERE anggota_noktp = ?'.DbLock::forUpdate($db),[$application['nik']])->getRowArray();
         if($existing) throw new \DomainException('NIK sudah terdaftar sebagai anggota. Persetujuan dibatalkan.');
         $religions=['Islam'=>1,'Katolik'=>2,'Kristen'=>3,'Hindu'=>4,'Budha'=>5,'Kong Hu Cu'=>6];
         $password=self::temporaryPassword();

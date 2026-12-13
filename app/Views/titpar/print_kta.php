@@ -111,8 +111,8 @@ function kta_cover_fit(float $natW, float $natH, float $boxW, float $boxH): arra
  */
 function kta_photo_box($photo): array
 {
-    $boxW = 24.0; // mm — 3:4 ratio with boxH below
-    $boxH = 32.0; // mm — matches .photobox height in CSS
+    $boxW = 27.0; // mm — 3:4 ratio with boxH below (3 : 4 = 21 : 28)
+    $boxH = 36.0; // mm — matches .photobox height in CSS; smaller so name/role/reg/QR all fit on one card
 
     $photo = trim((string) ($photo ?? ''));
     $file  = $photo !== '' ? FCPATH . 'uploads/anggota_foto/' . $photo : '';
@@ -136,10 +136,9 @@ function kta_photo_box($photo): array
     return [$w, $h, $top, $left, true];
 }
 
-// Two separate logos: Kota Bogor seal (left) and Dishub emblem (right),
-// computed once, proportionally, so they never get stretched.
-$logoBogorBox  = kta_fit_image(FCPATH . 'images/logobogor.png', 6.5, 9.0, [6.5, 8.5]);
-$logoDishubBox = kta_fit_image(FCPATH . 'images/dishub_bogor.png', 14.0, 11.0, [12.0, 9.0]);
+// Logos: computed once, proportionally, so they never get stretched.
+$logoCityBox   = kta_fit_image(FCPATH . 'images/logomalang.png', 8.0, 11.0, [8.0, 10.0]);
+$logoDishubBox = kta_fit_image(FCPATH . 'images/dishub.png', 9.0, 11.0, [9.0, 10.0]);
 
 // Signature (public/ttd.png): computed proportionally, shown above the name
 // on the back of the card. Adjust FCPATH path below if ttd.png actually
@@ -195,7 +194,7 @@ body { font-family: Arial, sans-serif; margin: 0; color: #111; }
 }
 /* Width/height are set inline per-image (computed proportionally in PHP);
    only positioning stays here. */
-.top img.logo-bogor {
+.top img.logo-city {
     position: absolute;
     left: 5mm;
     top: 2mm;
@@ -203,7 +202,7 @@ body { font-family: Arial, sans-serif; margin: 0; color: #111; }
 .top img.logo-dishub {
     position: absolute;
     right: 5mm;
-    top: 1mm;
+    top: 2mm;
 }
 .title { margin-top: 9mm; font-size: 7px; }
 .title strong { display: block; font-size: 9px; }
@@ -212,8 +211,8 @@ body { font-family: Arial, sans-serif; margin: 0; color: #111; }
 /* Photo area: fixed 3:4 portrait box ("pas foto"), centered on the card.
    overflow:hidden crops whatever part of the cover-fit image sticks out. */
 .photobox {
-    width: 24mm;  /* 3:4 ratio with height below */
-    height: 32mm;
+    width: 27mm;  /* 3:4 ratio with height below */
+    height: 36mm;
     margin: 0 auto;
     overflow: hidden;
     position: relative;
@@ -305,7 +304,7 @@ body { font-family: Arial, sans-serif; margin: 0; color: #111; }
 }
 
 .back-title { font-size: 9px; margin-bottom: 2mm; }
-.place  { font-weight: bold; font-size: 8px; text-transform: uppercase; }
+.place  { font-weight: bold; font-size: 10px; text-transform: uppercase; }
 .address { font-size: 8px; margin-top: 1mm; }
 .valid  { font-size: 7px; margin-top: 2mm; }
 
@@ -322,7 +321,7 @@ body { font-family: Arial, sans-serif; margin: 0; color: #111; }
     /*display: block;*/
     margin: 1mm auto;
 }
-.sign strong { font-size: 7px; text-decoration: underline; }
+.sign strong { font-size: 8px; text-decoration: underline; }
 
 .notes {
     /*position: absolute;*/
@@ -390,16 +389,16 @@ $qr = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='
     "
 >
     <div class="top">
-        <img class="logo-bogor"
-             style="width:<?= $logoBogorBox[0] ?>mm;height:<?= $logoBogorBox[1] ?>mm"
-             src="<?= base_url('images/logobogor.png') ?>">
+        <img class="logo-city"
+             style="width:<?= $logoCityBox[0] ?>mm;height:<?= $logoCityBox[1] ?>mm"
+             src="<?= base_url('images/logomalang.png') ?>">
         <img class="logo-dishub"
              style="width:<?= $logoDishubBox[0] ?>mm;height:<?= $logoDishubBox[1] ?>mm"
-             src="<?= base_url('images/dishub_bogor.png') ?>">
+             src="<?= base_url('images/dishub.png') ?>">
         <div class="title">
             Kartu Tanda Anggota (KTA)
             <strong>PETUGAS PARKIR</strong>
-            <span>DINAS PERHUBUNGAN<br>KOTA BOGOR</span>
+            <span>DINAS PERHUBUNGAN<br>KOTA MALANG</span>
         </div>
     </div>
     <div class="photobox">
@@ -446,11 +445,11 @@ $qr = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='
     <div class="address"><?= esc($titpar['titpar_lokasi'] ?? '-') ?></div>
     <div class="valid">
         Berlaku s/d <?= tanggalIndo($person['validUntil'] ?? null) ?><br><br>
-        Bogor, <?= tanggalIndo($person['validFrom'] ?? null) ?>
+        Malang, <?= tanggalIndo($person['validFrom'] ?? null) ?>
     </div>
     <div class="sign">
         Kepala Dinas Perhubungan<br>
-        Kota Bogor
+        Kota Malang
     </div>
 
     <img class="ttd"
@@ -458,17 +457,17 @@ $qr = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='
              src="<?= base_url('images/ttd.png') ?>"
              alt="Tanda tangan">
     <br>
-    <div  style="font-size:8px">
-        <strong>H. SUJATMIKO BALIARTO, A.TD, M.M<br>
-        Pembina Utama Muda - IV/c<br>
-        NIP. 19681012 199203 1 006
+    <div  style="font-size:10px">
+        <strong>Drs. R. WIDJAJA SALEH PUTRA<br>
+        Pembina Utama Muda<br>
+        NIP. 19661119 1986021 002
         </strong>
     </div>
     <br>
 
     <div class="notes">Catatan:<br>
         1. KTA ini bukan bukti kepemilikan tempat parkir dan satu kesatuan dengan Surat Penunjukan.<br>
-        2. KTA ini akan dicabut apabila Pemerintah Daerah membutuhkan untuk kepentingan umum/Jalan atau Petugas Parkir melakukan pelanggaran.<br>
+        2. KTA ini akan dicabut apabila Pemerintah Daerah membutuhkan untuk kepentingan umum/Jalan atau Petugas Parkir melakukan pelanggaran berdasarkan Perda No. 2 Tahun 2026.<br>
         3. Dilarang meminjamkan KTA ini kepada orang lain dan memperjualbelikan/menggadaikan atau sejenisnya dan dikenakan sanksi sesuai ketentuan peraturan perundang-undangan.</div>
 </div>
 

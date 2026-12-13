@@ -240,7 +240,9 @@ public function getVaWithTransaksi(string $va, ?int $filterYear = null): ?array
         ->where('k.deleted_at', null)
         ->orderBy('k.created_at', 'DESC');
     if ($filterYear) {
-        $kendalaQuery->where('YEAR(k.created_at)', (int) $filterYear, false);
+        $kendalaQuery
+            ->where('k.created_at >=', sprintf('%04d-01-01 00:00:00', $filterYear))
+            ->where('k.created_at <=', sprintf('%04d-12-31 23:59:59', $filterYear));
     }
     $kendala = $kendalaQuery->get()->getResultArray();
 
@@ -275,10 +277,13 @@ public function getVaWithTransaksi(string $va, ?int $filterYear = null): ?array
 
     // Rekap potensi vs realisasi per bulan/tahun. Nilai potensi diambil dari
     // snapshot yang berlaku pada awal bulan tersebut.
-    $years = $filterYear ? [$filterYear] : [$this->db->query("SELECT YEAR(MIN(transaksi_tanggal)) AS tahun FROM transaksi WHERE transaksi_va = ?", [$va])->getRow('tahun')];
-    $years = $filterYear ? [$filterYear] : array_values(array_unique(array_filter(array_merge($years, array_map(
-        static fn($r) => date('Y', strtotime($r['berlaku_mulai'])), $owner['potensi_riwayat']
-    ), [date('Y')]))));
+    $years = $filterYear ? [$filterYear] : array_values(array_unique(array_filter(array_merge(
+        array_map(
+            static fn($r) => date('Y', strtotime($r['berlaku_mulai'])),
+            $owner['potensi_riwayat']
+        ),
+        [date('Y')]
+    ))));
     sort($years);
     $trxByMonth = [];
     foreach ($transaksi as $trx) {
