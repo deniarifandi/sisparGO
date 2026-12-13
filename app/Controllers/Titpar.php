@@ -1095,7 +1095,7 @@ public function printKta($titparId)
     $view = $size === 'a4' ? 'titpar/print_kta_a4' : 'titpar/print_kta';
     $html = view($view, ['titpar' => $titpar, 'people' => $people, 'size' => $size]);
     $pdfLayoutCss = $size === 'cr80'
-        ? '@page{size:153.07pt 243.78pt;margin:0!important;padding:0!important}.toolbar{display:none!important}html,body{width:153.07pt!important;margin:0!important;padding:0!important}.sheet{display:block!important;width:153.07pt!important;margin:0!important;padding:0!important}.card{display:block!important;width:153.07pt!important;height:238pt!important;margin:0!important;page-break-before:auto!important;page-break-after:auto!important;page-break-inside:avoid!important}.photo{object-fit:contain!important;object-position:center center!important;background:#f1f3f5!important}'
+        ? '@page{size:153.07pt 243.78pt;margin:0!important;padding:0!important}.toolbar{display:none!important}html,body{width:153.07pt!important;margin:0!important;padding:0!important}.sheet{display:block!important;width:153.07pt!important;margin:0!important;padding:0!important}.card{display:block!important;width:153.07pt!important;height:238pt!important;margin:0!important;page-break-after:auto!important}.card:not(:first-child){page-break-before:always!important}.photo{object-fit:contain!important;object-position:center center!important;background:#f1f3f5!important}'
         : '.toolbar{display:none!important}.sheet{display:block!important;width:190mm!important;margin:0 auto!important}.card{display:inline-block!important;vertical-align:top;margin:0 5mm 7mm 0!important}';
     $html = str_replace('</head>', '<style>' . $pdfLayoutCss . '</style></head>', $html);
     $pdf->loadHtml($html);
