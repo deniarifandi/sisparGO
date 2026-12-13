@@ -56,3 +56,6 @@ Detail tiap alur: [05-flows.md](05-flows.md). Risiko endpoint terbuka:
    dan dokumentasikan di `docs/06-api.md` agar kedua sisi sinkron.
 4. Sumber kebenaran perilaku = kode, bukan dokumen. Bila berbeda, perbarui
    dokumennya.
+5. Ikuti alur kerja wajib di [11-ai-workflow.md](11-ai-workflow.md):
+   orientasi → klasifikasi risiko → rencana → implementasi → verifikasi →
+   sinkron docs → laporan.
