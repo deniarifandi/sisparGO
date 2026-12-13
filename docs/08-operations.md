@@ -51,5 +51,6 @@ memuat tingkat risiko, bukti verifikasi, dan daftar dokumen yang diperbarui
 - `maintenance/git-pull`: pull source dari repo Git yang dikonfigurasi
   (dalam `authGuard`; perlakukan sebagai operasi sensitif).
 - `admin/maintenance/hash-legacy-passwords`: `POST` + CSRF, hanya role 0;
-  hash ulang password legacy `jukirmalang`.
+  hash ulang password legacy `jukirmalang` (akun baru sudah memakai password
+  acak).
 - `import/*`: impor CSV anggota, unduh/sinkron foto (`ImportController`).

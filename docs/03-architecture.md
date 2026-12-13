@@ -121,7 +121,6 @@ route. Sebagian pengecekan masih inline di controller:
 | `Admin\PendaftaranAnggotaController` | role < 4 (inline + route) |
 | `Admin\MaintenanceController` | role 0 (inline + `role:0`) |
 
-Route yang memakai `role:`: `legal-documents/save`, `import/anggota-foto-json`,
-`kendalaadmin`, `kendalaadminsave`, `kendala/approve|reject|updatePotongan`,
-`admin/maintenance/hash-legacy-passwords` (`role:0`). Route backoffice lain
-masih hanya terlindungi `authGuard`.
+Route yang memakai `role:` mengikuti matriks: tulis operasional
+`role:0,1,2,3`, kelola user `role:0,1,2`, dan maintenance `role:0`. Baca
+backoffice tetap hanya `authGuard` (role 0–4).

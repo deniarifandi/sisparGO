@@ -18,11 +18,10 @@ Kolom "Dipakai Android" menandai kontrak integrasi dengan aplikasi Android
 | `GET /app` | `AppController::index` | Tidak |
 | `/register/*` + csrf | `RegisterController`, `TitparController`, `AnggotaController` | Tidak (wizard web) |
 | `POST /register/save-catatan` (**authGuard**) | `KtaController::saveCatatan` | Tidak (admin) |
-| `kendala/getvalist/{id}`, `getdata/{id}`, `history/{id}`, `POST kendala/upload` | `SisparmaApp` | Ya — BELUM bertoken |
 
-> Catatan: seluruh grup `kendala/*` milik aplikasi tetap terbuka (tanpa token).
-> Endpoint keputusan admin sudah dipindah ke `authGuard` (lihat di bawah).
-> Lihat [07-security.md](07-security.md).
+> Catatan: endpoint `kendala/*` milik aplikasi kini memakai `authToken` dan
+> pemeriksaan kepemilikan (lihat tabel mobile). Endpoint keputusan admin ada di
+> `authGuard` + `role:0,1,2,3`. Lihat [07-security.md](07-security.md).
 
 ## Backoffice (`authGuard`)
 
@@ -45,7 +44,6 @@ mensyaratkan login.
 | `admin/*` | `pendaftaran-anggota/*`, `register/*`, `titpar/*`, `anggota/*`, `anggota-perubahan/*`, `kta-perpanjangan/*`, `maintenance/hash-legacy-passwords` (POST +csrf, `role:0`) | `Admin\*` (7 controller) |
 | KTA | `kta/data`, `kta/registeranggota`, `kta/approve`, `kta/reject`, `kta/penunjukan-upload` | `Admin\RegisterController`, `KtaController`, `KtaUploadController` |
 | `perijinan` | `/perijinan` | `RegisterController::admin` |
-| `preview/penunjukan/{any}` | — | `PreviewController` — **file controller tidak ada (route rusak)** |
 | `chat-room/*` | `data`, `{id}`, `{id}/messages`, `send`, `new`, `admin-start`, `search-client` | `ChatRoom`, `ChatMessage` |
 | `import*` | `GET /import`, `POST import-csv`, `GET import/photos`, `GET import/sync-anggota-foto`, `GET/POST import/anggota-foto-json` (+csrf, `role:0,1,2,3`), `GET import/anggota-foto-json/hasil` (`role:0,1,2,3`) | `ImportController` |
 | `api/jatim/*` | `getaccesstoken`, `signatureaccesstoken`, `getsignature`, `create-va`, `inquiry-va` | `JatimController`, `Jatim` |
@@ -68,6 +66,7 @@ mensyaratkan login.
 | `POST /api/pendaftaran-anggota`, `/cek-nik`, `/status`, `/perbaikan`, `/perbaikan/data` | `PengajuanPendaftaran` | — |
 | `POST /api/upload/{jenis}`, `/api/upload/{kesanggupan,keberatan,denah,kk,berita_acara,penunjukan}` | `KtaUploadController` | — |
 | `GET /api/wilayah/*` | `Anggota` | — (data referensi) |
+| `GET kendala/getvalist/{id}`, `getdata/{id}`, `history/{va}`, `POST kendala/upload` | `SisparmaApp` | `authToken` + kepemilikan ID/VA |
 | `GET /api/app/version`, `GET /api/legal-documents` | `AppVersion`, `LegalDocuments` | — |
 | `POST /api/device-token`, `POST /api/chat/start`, `GET /api/chat/unread[/{id}]`, `GET /api/chat/{id}/messages`, `POST /api/chat/send` | `api\DeviceToken`, `api\ChatMessage`, `ChatRoom` | `authToken` |
 | `POST /api/v1.0/transfer-va/va-notify` | `Sisparma::va_notify` | signature bank |

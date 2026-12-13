@@ -4,7 +4,7 @@
 
 - Folder `tests/` **ada dan ter-version** (`.gitignore` tidak lagi mengabaikan
   `/tests`). Suite dipulihkan dari cabang `refactor/baseline-docs`.
-- `composer test` (alias `phpunit`) **lulus**: **87 test, 276 assertion**
+- `composer test` (alias `phpunit`) **lulus**: **97 test, 311 assertion**
   (PHPUnit 11.5, PHP 8.2).
 - Sebagian test memakai fixture SQLite (`tests/_support/Database/`), jadi tidak
   memerlukan database MySQL untuk berjalan.
@@ -22,6 +22,7 @@
 | `tests/unit/SisparmaNotifyValidationTest.php` | validasi payload webhook VA |
 | `tests/feature/AdminSurfaceAccessTest.php` | filter route, legal-documents, impor foto, chat, kelola user, hash legacy |
 | `tests/feature/KendalaAccessTest.php` | kendala backoffice wajib login + role 0–3 |
+| `tests/feature/KendalaApiAccessTest.php` | kendala mobile: `authToken`, penolakan token legacy, kepemilikan ID/VA |
 | `tests/feature/WebhookNotifyTest.php` | webhook VA: struktur, format, signature |
 | `tests/feature/PotensiRealisasiApiTest.php` | kontrak `/api/transaksi/va/.../potensi-realisasi` |
 | `tests/feature/*DbTest.php` | karakterisasi DB (SQLite fixture): kendala, pendaftaran, potensi, webhook |
@@ -52,13 +53,11 @@ php -l <berkas yang diubah>
 
 ## Gap yang diketahui
 
-- Belum ada test untuk otorisasi `/api/*` (mayoritas tanpa `authToken`) dan
-  untuk token legacy bersama di `AuthToken`.
-- Endpoint `kendala/*` milik aplikasi (getvalist, getdata, history, upload)
-  masih publik tetapi belum dikunci test kontrak.
+- Endpoint `kendala/*` milik aplikasi sudah memakai `authToken`; endpoint
+  `/api/*` per-ID lainnya masih terbuka dan belum dikunci test kontrak.
 - Alur `register` publik dan impor CSV minim test karakterisasi.
-- Matriks role baru sebagian terkunci lewat `RoleFilter`; route backoffice lain
-  masih `authGuard` saja dan belum diuji per role.
+- Matriks role sudah terkunci untuk route tulis utama; route baca dan cek
+  inline (user, potensi, maintenance) belum diuji per role.
 - Bila kontrak `/api/*` berubah untuk aplikasi Android, tambah/ubah test
   pengunci kontrak agar kedua sisi tidak diam-diam tidak sinkron.
 - Rencana: tambah test karakterisasi tiap kali logika dipindah ke service

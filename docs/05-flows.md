@@ -97,11 +97,11 @@ S <-- B: 200 {"responseCode":"2000000", ...} / 400 {"responseCode":"4000002"}
 ## 5.6 Kendala lapangan (dispensasi/potongan)
 
 Route: endpoint aplikasi (`kendala/getvalist|getdata|history/{id}`,
-`kendala/upload`) tetap **publik tanpa token**. Endpoint backoffice
-(`kendalaindex`, `kendaladata`) wajib login; keputusan
-(`kendalaadmin`, `kendalaadminsave`, `kendala/approve|reject|updatePotongan`)
-wajib login + `role:0,1,2,3` (role 4 read-only). Lihat
-[07-security.md](07-security.md).
+`kendala/upload`) wajib `authToken` per-user dan hanya mengembalikan data milik
+anggota pemilik token. Endpoint backoffice (`kendalaindex`, `kendaladata`)
+wajib login; keputusan (`kendalaadmin`, `kendalaadminsave`,
+`kendala/approve|reject|updatePotongan`) wajib login + `role:0,1,2,3` (role 4
+read-only). Lihat [07-security.md](07-security.md).
 
 ```text
 A -> S : POST kendala/upload : laporan + bukti foto
