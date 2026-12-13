@@ -3,6 +3,7 @@ $wilayahRows = db_connect()->table('kelurahan')->select('id,kecamatan_id,kelurah
 $kelurahanData = [];
 foreach ($wilayahRows as $wilayah) $kelurahanData[$wilayah['kecamatan_id']][] = ['id' => $wilayah['id'], 'name' => $wilayah['kelurahan_nama']];
 $wilayahKecamatan = db_connect()->table('kelurahan')->select('kecamatan_id,kecamatan_nama')->where('provinsi', 'Jawa Barat')->where('kabupaten_kota', 'Kota Bogor')->distinct()->orderBy('kecamatan_nama')->get()->getResultArray();
+$canManageKendala = (int) session('role') < 4;
 ?>
 <?= view('header'); ?>
 
@@ -42,7 +43,9 @@ $wilayahKecamatan = db_connect()->table('kelurahan')->select('kecamatan_id,kecam
 </div>
 
 </div>
+            <?php if ($canManageKendala): ?>
             <a class="btn btn-danger btn-sm float-start mb-4" href="<?= base_url('/kendalaadmin') ?>">Tambah Kendala</a>
+            <?php endif; ?>
 
         <table id="kendalaTable" class="display" style="font-size:12px; width:100%;">
             <thead>
@@ -98,6 +101,8 @@ $wilayahKecamatan = db_connect()->table('kelurahan')->select('kecamatan_id,kecam
 
 
 <script>
+const canManageKendala = <?= $canManageKendala ? 'true' : 'false' ?>;
+
 $(document).ready(function() {
 
     $('#kendalaTable').DataTable({
@@ -144,6 +149,10 @@ $(document).ready(function() {
       {
   data: 'kategori',
   render: function(data, type, row) {
+    if (!canManageKendala) {
+        const label = data == 1 ? '100%' : data == 2 ? '50%' : data == 3 ? '25%' : '0%';
+        return `<span class="badge bg-secondary">${label}</span>`;
+    }
 
     let selected1 = data == 1 ? 'selected' : '';
     let selected2 = data == 2 ? 'selected' : '';
@@ -203,6 +212,10 @@ $(document).ready(function() {
     {
         data: null,
             render: function(data, type, row) {
+        if (!canManageKendala) {
+            return '<span class="text-muted">-</span>';
+        }
+
         return `
             <button class="btn btn-success btn-sm approveBtn" data-id="${row.kendala_id}">
                 <i class="bi bi-check-circle"></i>

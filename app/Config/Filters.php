@@ -36,6 +36,7 @@ class Filters extends BaseFilters
         'performance'   => PerformanceMetrics::class,
         'authGuard' => \App\Filters\AuthGuard::class, 
         'authToken' => \App\Filters\AuthToken::class,
+        'role' => \App\Filters\RoleFilter::class,
     ];
 
     /**

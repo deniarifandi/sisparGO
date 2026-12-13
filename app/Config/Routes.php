@@ -246,12 +246,12 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
     // KENDALA (BACKOFFICE/ADMIN)
     $routes->get('kendalaindex', 'SisparmaApp::kendalaindex');
     $routes->post('kendaladata', 'SisparmaApp::kendaladata');
-    $routes->get('kendalaadmin', 'SisparmaApp::kendalaAdminForm');
-    $routes->post('kendalaadminsave', 'SisparmaApp::kendalaAdminSave');
+    $routes->get('kendalaadmin', 'SisparmaApp::kendalaAdminForm', ['filter' => 'role:0,1,2,3']);
+    $routes->post('kendalaadminsave', 'SisparmaApp::kendalaAdminSave', ['filter' => 'role:0,1,2,3']);
     $routes->group('kendala', function ($routes) {
-        $routes->post('approve', 'SisparmaApp::approve');
-        $routes->post('reject', 'SisparmaApp::reject');
-        $routes->post('updatePotongan', 'SisparmaApp::updatePotongan');
+        $routes->post('approve', 'SisparmaApp::approve', ['filter' => 'role:0,1,2,3']);
+        $routes->post('reject', 'SisparmaApp::reject', ['filter' => 'role:0,1,2,3']);
+        $routes->post('updatePotongan', 'SisparmaApp::updatePotongan', ['filter' => 'role:0,1,2,3']);
     });
 
     // ADMIN PERIJINAN / KTA (NAMESPACE: Admin)
