@@ -18,7 +18,7 @@ class Sisparma extends BaseController
         // Tujuannya: mendapat sample request asli Bank Jatim untuk benchmark
         //            signature verification (Lapis B). Zero side-effect.
         // ====================================================================
-        $rawBody = file_get_contents("php://input");
+        $rawBody = (string) $this->request->getBody();
                 $reqHeaders = function_exists('getallheaders') ? getallheaders() : [];
                 $clientIp  = $this->request->getIPAddress();
 

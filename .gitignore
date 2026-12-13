@@ -17,9 +17,9 @@ application/logs/*
 !application/logs/.htaccess
 /vendor/
 /writable
-/tests
 .env
 php.ini
+/build/
 /public/uploads/
 Dockerfile
 potensi_riwayat (1).sql
