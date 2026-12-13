@@ -62,9 +62,10 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
     docs diperbarui, bukan diabaikan.
 15. **Tambah OpenAPI untuk `/api/*` [Android]** (bisa digenerate dari route +
     test) agar aplikasi Android punya kontrak resmi.
-16. **CI minimal**: `composer test` (setelah folder `tests/` dipulihkan) +
-    PHP lint + cek key env yang dibaca kode (`grep bankJatim`, `FCM_*`,
-    `login.*`, `TURNSTILE_*`).
+16. **CI lanjutan.** Yang sudah berjalan di `.github/workflows/ci.yml`:
+    `composer validate` + `php -l` untuk `app/**` dan `public/**`. Yang belum:
+    `vendor/bin/phpunit` (menunggu `tests/` dipulihkan) dan cek key env yang
+    dibaca kode (`grep bankJatim`, `FCM_*`, `login.*`, `TURNSTILE_*`).
 17. **Seed demo + dump skema baseline** agar onboarding lokal tidak
     bergantung pada dump produksi (`app/Database/Seeds/` saat ini kosong).
 18. **Hapus salinan `sisparGO.zip` dari alur kerja** (bila ada); ganti dengan tag/release Git.

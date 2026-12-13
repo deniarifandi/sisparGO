@@ -78,3 +78,7 @@ saat development.
 ```bash
 composer test   # berhasil setelah folder tests/ dibuat/dipulihkan
 ```
+
+4. Alternatif cepat tanpa database: jalankan cek yang sama dengan CI —
+   `composer validate --no-check-publish` dan `php -l` untuk berkas yang diubah
+   (lihat [08-operations.md](08-operations.md#ci-github-actions)).

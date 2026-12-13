@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint dan metadata
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: intl, mbstring, curl, gd, mysqli, sqlite3
+          coverage: none
+          tools: composer:v2
+
+      - name: Validasi composer.json
+        run: composer validate --no-check-publish
+
+      - name: Lint seluruh berkas PHP
+        shell: bash
+        run: |
+          fail=0
+          count=0
+          while IFS= read -r -d '' file; do
+            count=$((count + 1))
+            if ! output=$(php -l "$file" 2>&1); then
+              echo "::error file=$file::$output"
+              fail=1
+            fi
+          done < <(find app public -name '*.php' -print0)
+          echo "Berkas diperiksa: $count"
+          exit "$fail"
+
+  tests:
+    name: PHPUnit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: intl, mbstring, curl, gd, mysqli, sqlite3
+          coverage: none
+          tools: composer:v2
+
+      - name: Pasang dependency
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Jalankan test
+        shell: bash
+        run: |
+          if [ -d tests ]; then
+            vendor/bin/phpunit
+          else
+            echo "::notice title=PHPUnit dilewati::Folder tests/ belum ada di repo ini (lihat docs/09-testing.md)."
+          fi

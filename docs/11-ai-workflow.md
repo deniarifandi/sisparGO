@@ -91,9 +91,9 @@ Di luar scope : <hal yang sengaja tidak dikerjakan>
 
 | Tingkat | Perintah | Catatan |
 | --- | --- | --- |
-| **L1 — lint** | `php -l <berkas yang diubah>` | Wajib untuk setiap berkas PHP yang disentuh |
-| **L2 — metadata** | `composer validate --no-check-publish` | Wajib bila `composer.json`/lock berubah |
-| **L3 — test** | `composer test` | **Saat ini gagal** karena folder `tests/` tidak ada (lihat `09-testing.md`) |
+| **L1 — lint** | `php -l <berkas yang diubah>` | Wajib untuk setiap berkas PHP yang disentuh; dijalankan juga oleh CI |
+| **L2 — metadata** | `composer validate --no-check-publish` | Wajib bila `composer.json`/lock berubah; dijalankan juga oleh CI |
+| **L3 — test** | `composer test` | **Saat ini gagal** karena folder `tests/` tidak ada (lihat `09-testing.md`); CI menulis notice dan tidak gagal |
 | **L4 — manual** | Buka route terkait, jalankan skenario | Sebut langkah persisnya di laporan |
 
 Aturan pelaporan verifikasi:
@@ -129,6 +129,7 @@ Sebuah tugas dinyatakan selesai hanya bila semua butir ini terpenuhi:
 - [ ] Diff hanya menyentuh berkas yang relevan; tidak ada perubahan tak sengaja.
 - [ ] `php -l` bersih untuk setiap berkas PHP yang diubah.
 - [ ] Verifikasi L3 dijalankan, atau alasannya dinyatakan jelas.
+- [ ] CI hijau (`.github/workflows/ci.yml`) atau penyebab merahnya dijelaskan.
 - [ ] Baris matriks docs di atas sudah diterapkan.
 - [ ] Risiko baru dicatat di `07-security.md` dan/atau `10-suggestions.md`.
 - [ ] `git status` bersih atau sisanya dijelaskan.

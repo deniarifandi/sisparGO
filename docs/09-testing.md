@@ -7,6 +7,9 @@
   ter-version.
 - `composer test` (alias `phpunit`) **gagal** saat ini:
   `Test directory "C:\xampp\htdocs\sisparGO\./tests" not found`.
+- CI (`.github/workflows/ci.yml`) tetap hijau selama `tests/` belum ada: job
+  `lint` menjalankan `composer validate` + `php -l`, sedangkan job `tests` hanya
+  menulis notice bahwa suite dilewati.
 - Konfigurasi [phpunit.xml.dist](../phpunit.xml.dist) sudah ada: suite `App`
   atas `./tests`, bootstrap `system/Test/bootstrap.php`, `failOnRisky` +
   `failOnWarning` aktif, log ke `build/logs/`.
