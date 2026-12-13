@@ -43,3 +43,4 @@ Daftar pertanyaan yang harus diputuskan sebelum/during refactor. Tandai status s
 | 2026-12-12 | Dokumentasi total | Dibuat ulang README + docs operasional; audit 01-24 dipertahankan sebagai referensi | Baseline refactor |
 | 2026-12-13 | 12 migrasi pending | **Selesai di-baseline** (backup dulu, insert riwayat `migrations`, tanpa DDL). `migrate:status` bersih; `migrate` no-op | Backup `work/baseline/sispargo_backup_20261213_073504.sql`; prosedur di [DATABASE.md](DATABASE.md) |
 | 2026-12-13 | Role approve kendala | Mutasi kendala dibatasi `role:0,1,2,3`; role 4 hanya lihat | Filter `app/Filters/RoleFilter.php`; bisa disesuaikan saat setup app final |
+| 2026-12-13 | Karakterisasi test | Suite awal ditambahkan: webhook validation, RoleFilter, akses kendala, guard tahun API potensi-realisasi | `composer test` 61 test / 114 assertion OK; detail [TESTING.md](TESTING.md) |

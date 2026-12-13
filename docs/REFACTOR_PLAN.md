@@ -24,10 +24,11 @@ Dokumen kerja untuk refactor `sisparGO` secara bertahap. Tujuan: meningkatkan ke
 ### Fase 0 — Baseline & guardrails (mulai sekarang)
 - [x] Inventaris dokumentasi dan struktur proyek.
 - [x] README + docs operasional.
-- [ ] Freeze kontrak endpoint kritikal (webhook, mobile, pendaftaran).
+- [x] Freeze kontrak endpoint kritikal (webhook, mobile, pendaftaran) — lihat `BASELINE_CONTRACTS.md`.
 - [ ] Daftar route -> controller -> view/consumer.
 - [x] Tambah smoke test/manual checklist untuk alur utama.
 - [x] Endpoint kritikal terdokumentasi (`BASELINE_CONTRACTS.md`).
+- [x] Suite test otomatis dasar (`composer test`): validasi webhook, akses kendala, guard API potensi-realisasi (`docs/TESTING.md`).
 
 **DoD**: tim bisa setup lokal dari docs; endpoint kritikal terdokumentasi.
 

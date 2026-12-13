@@ -119,7 +119,9 @@ composer test
 vendor/bin/phpunit
 ```
 
-Ada juga skrip uji manual di `tests/manual/` untuk skenario tertentu (bersifat environment-specific).
+Baseline 2026-12-13: 61 test / 114 assertion, semua lulus. Detail suite, cakupan, dan gap: [`docs/TESTING.md`](docs/TESTING.md).
+
+Ada juga skrip uji manual di `tests/manual/` untuk skenario DB-heavy (environment-specific; tidak dijalankan otomatis).
 
 ## Dokumentasi
 

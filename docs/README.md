@@ -12,6 +12,7 @@ Indeks dokumentasi proyek. Dokumentasi ini disusun untuk mendukung **refactor be
 | [API.md](API.md) | Endpoint web/API/webhook penting, kontrak ringkas, catatan auth | Operasional (aktif) |
 | [ROLE_DAN_AKSES.md](ROLE_DAN_AKSES.md) | Role aktual, matriks akses, gap, target normalisasi | Operasional (aktif) |
 | [SECURITY.md](SECURITY.md) | Temuan risiko, prioritas hardening, checklist refactor | Operasional (aktif) |
+| [TESTING.md](TESTING.md) | Perintah test, struktur suite, cakupan, dan gap | Operasional (aktif) |
 | [REFACTOR_PLAN.md](REFACTOR_PLAN.md) | Baseline, prinsip, fase kerja, definition of done | Operasional (aktif) |
 
 ## Baseline refactor

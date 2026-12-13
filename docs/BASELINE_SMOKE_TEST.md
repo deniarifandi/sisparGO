@@ -241,7 +241,7 @@ Simpan di tempat aman (jangan commit data real). Gunakan nilai dummy untuk NIK/H
 
 ## Known baseline issues
 
-- [ ] PHPUnit: `No tests executed!` (exit code 1) saat `composer test`.
+- [x] PHPUnit: `No tests executed!` — sudah ada suite karakterisasi; `composer test` lulus 61 test / 114 assertion (lihat [TESTING.md](TESTING.md)).
 - [x] 12 migration pending di environment baseline — sudah di-baseline (backup + insert riwayat, lihat [DATABASE.md](DATABASE.md)).
 - [x] Route kendala mutasi berada di luar `authGuard` — sudah dipindah ke `authGuard` + `role:0,1,2,3`.
 - [ ] Webhook signature verification skip bila secret kosong.
