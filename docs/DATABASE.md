@@ -73,28 +73,26 @@ php spark migrate:status
 - `AddAdminUtamaRole` menggeser role `2->3` dan `3->4` setiap kali dijalankan (tidak idempotent), sehingga role user bisa berubah salah.
 - `HashLegacyDefaultPasswords` saat ini no-op (tidak ada plaintext default), tetapi tetap harus dianggap mutasi data.
 
-**Rekomendasi (butuh persetujuan sebelum eksekusi):**
-1. Backup DB (`mysqldump`) sebelum perubahan apa pun.
-2. Baseline riwayat migrasi: tandai 12 migrasi sebagai sudah applied **tanpa menjalankan DDL**, dengan `INSERT IGNORE` ke tabel `migrations` (batch 2/3 mengikuti sejarah di DB `dishub2026`).
-3. Jalankan `php spark migrate:status` dan pastikan tidak ada pending.
-4. Baru setelah itu `php spark migrate` aman menjadi no-op untuk DB ini.
+**Tindakan yang sudah dieksekusi (2026-12-13):**
+1. Backup DB lebih dulu: `mysqldump` DB `sispargo` -> `work/baseline/sispargo_backup_20261213_073504.sql` (~7,5 MB, lokal dan tidak di-commit; folder `work/` di-ignore).
+2. Baseline riwayat migrasi: 12 migrasi ditandai applied **tanpa menjalankan DDL**. Karena kolom `version` di tabel `migrations` tidak unique, insert dilakukan dengan cek `SELECT ... WHERE version = ?` lebih dulu (bukan `INSERT IGNORE` buta).
+3. Batch mengikuti sejarah DB `dishub2026`: `000003`-`000004` batch 2, sisanya batch 3.
+4. Verifikasi hasil:
+   - `migrations` = 14 row, tidak ada pending di `php spark migrate:status`.
+   - `php spark migrate` menjadi no-op (tidak menambah batch baru).
+   - `legal_documents` tetap 2 row (tidak ada duplikasi seed).
+   - Role user tidak berubah (`superadmin`=0, `admin1bogor`=2).
+   - Aplikasi tetap jalan: `GET /login` 200, `GET /kendalaindex` 302 (authGuard).
 
-Contoh SQL baseline (sesuaikan nama DB; **review dulu**):
+Contoh SQL baseline untuk environment lain (jalankan **setelah backup**; ulangi per versi atau gunakan script dengan cek `version`):
 ```sql
-INSERT IGNORE INTO `migrations` (`version`,`class`,`group`,`namespace`,`time`,`batch`) VALUES
-('2026-10-14-000003','App\\Database\\Migrations\\AddJenisKendaraanToDishubTitpar','default','App',UNIX_TIMESTAMP(),2),
-('2026-10-19-000004','App\\Database\\Migrations\\AddSuratPenunjukanToDishubTitpar','default','App',UNIX_TIMESTAMP(),2),
-('2026-10-19-000005','App\\Database\\Migrations\\CreatePengajuanPendaftaranAnggota','default','App',UNIX_TIMESTAMP(),3),
-('2026-10-19-000006','App\\Database\\Migrations\\AddPendaftaranReviewAudit','default','App',UNIX_TIMESTAMP(),3),
-('2026-10-19-000007','App\\Database\\Migrations\\CreatePendaftaranHistory','default','App',UNIX_TIMESTAMP(),3),
-('2026-10-19-000008','App\\Database\\Migrations\\LinkApprovedRegistrationAccounts','default','App',UNIX_TIMESTAMP(),3),
-('2026-10-19-000009','App\\Database\\Migrations\\HashLegacyDefaultPasswords','default','App',UNIX_TIMESTAMP(),3),
-('2026-10-20-000001','App\\Database\\Migrations\\CreateLegalDocuments','default','App',UNIX_TIMESTAMP(),3),
-('2026-10-22-000002','App\\Database\\Migrations\\CreateDevicePushTokens','default','App',UNIX_TIMESTAMP(),3),
-('2026-10-23-000001','App\\Database\\Migrations\\AddDikelolaDishubRetritype','default','App',UNIX_TIMESTAMP(),3),
-('2026-10-24-000001','App\\Database\\Migrations\\AddAdminUtamaRole','default','App',UNIX_TIMESTAMP(),3),
-('2026-10-27-000001','App\\Database\\Migrations\\AdaptLegalDocumentsToSispargo','default','App',UNIX_TIMESTAMP(),3);
+INSERT INTO `migrations` (`version`,`class`,`group`,`namespace`,`time`,`batch`)
+SELECT '2026-10-14-000003','App\\Database\\Migrations\\AddJenisKendaraanToDishubTitpar','default','App',UNIX_TIMESTAMP(),2
+WHERE NOT EXISTS (SELECT 1 FROM `migrations` WHERE `version`='2026-10-14-000003');
+-- ulangi pola yang sama untuk 11 versi lainnya (lihat daftar di atas)
 ```
+
+> Catatan: `INSERT IGNORE` tidak cukup sebagai pengaman di skema ini karena `version` tidak diberi unique key.
 
 **Catatan lintas environment:**
 - DB `dishub2026` sudah mencatat 12 migrasi ini (batch 2/3), tetapi juga punya versi migrasi yang **tidak ada di repo** (`2026-11-01-000001`, `2026-11-25-000001`, `2026-12-12-*`) dan tabel `app_versions`, `official_letters`, `official_letter_recipients` yang tidak ada di `sispargo`. Jangan salin migrasi antar-environment tanpa menyelaraskan source code.
