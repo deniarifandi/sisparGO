@@ -57,19 +57,14 @@ use CodeIgniter\Router\RouteCollection;
         });
     });
 
+    // Kendala: endpoint aplikasi jukir (mobile). Belum memakai token; sesuaikan
+    // saat setup aplikasi selesai. Endpoint backoffice/admin ada di grup authGuard.
     $routes->group('kendala', function ($routes) {
-        $routes->post('approve', 'SisparmaApp::approve');
-        $routes->post('reject', 'SisparmaApp::reject');
-        $routes->post('updatePotongan', 'SisparmaApp::updatePotongan');
         $routes->get('getvalist/(:num)', 'SisparmaApp::getvalist/$1');
         $routes->post('upload', 'SisparmaApp::upload');
         $routes->get('getdata/(:num)', 'SisparmaApp::getdata/$1');
         $routes->get('history/(:num)', 'SisparmaApp::history/$1');
     });
-    $routes->get('kendalaindex', 'SisparmaApp::kendalaindex');
-    $routes->post('kendaladata', 'SisparmaApp::kendaladata');
-    $routes->get('kendalaadmin', 'SisparmaApp::kendalaAdminForm');
-    $routes->post('kendalaadminsave', 'SisparmaApp::kendalaAdminSave');
 
 // ============================================================
 // BACKOFFICE & PROTECTED ROUTES (REQUIRES AUTHGUARD)
@@ -248,7 +243,16 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
         $routes->get('delete/(:num)', 'Titpargrup::delete/$1');
     });
 
-    // KENDALA / SISPARMA APP INTERN
+    // KENDALA (BACKOFFICE/ADMIN)
+    $routes->get('kendalaindex', 'SisparmaApp::kendalaindex');
+    $routes->post('kendaladata', 'SisparmaApp::kendaladata');
+    $routes->get('kendalaadmin', 'SisparmaApp::kendalaAdminForm');
+    $routes->post('kendalaadminsave', 'SisparmaApp::kendalaAdminSave');
+    $routes->group('kendala', function ($routes) {
+        $routes->post('approve', 'SisparmaApp::approve');
+        $routes->post('reject', 'SisparmaApp::reject');
+        $routes->post('updatePotongan', 'SisparmaApp::updatePotongan');
+    });
 
     // ADMIN PERIJINAN / KTA (NAMESPACE: Admin)
     $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], function ($routes) {
