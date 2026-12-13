@@ -5,8 +5,9 @@
 1. Siapkan server: PHP 8.1+, ekstensi `intl mbstring mysqli curl json gd`,
    `mod_rewrite`/aturan rewrite, MySQL 8, Composer.
 2. `composer install --no-dev --optimize-autoloader` (produksi).
-3. Salin `.env.example` → `.env`; isi `CI_ENVIRONMENT=production`,
-   `app.baseURL` (HTTPS), DB, Turnstile, Bank Jatim, FCM.
+3. Salin template `env` → `.env` (repo ini belum punya `.env.example`); isi
+   `CI_ENVIRONMENT=production`, `app.baseURL` (HTTPS), DB, Turnstile, Bank
+   Jatim, FCM.
 4. Jalankan migrasi sesuai status DB (lihat [02-getting-started](02-getting-started.md)).
 5. Arahkan DocumentRoot ke `public/`; pastikan `writable/` dapat ditulis PHP.
 6. Smoke test: `GET /login` → login → dashboard → satu ekspor potensi.
@@ -20,7 +21,6 @@ eksternal `ci4_network`) lalu `docker compose up -d`.
 
 - Webhook VA: tiap request dicatat (`[VA-NOTIFY]`) dengan header penting, IP,
   dan body mentah ke `writable/logs/`. dipakai untuk benchmarking signature.
-- Penolakan role: `[ROLE-FILTER] denied role=... uri=...` (level warning).
 - Log umum CI4 mengikuti `app/Config/Logger.php`.
 
 ## Backup

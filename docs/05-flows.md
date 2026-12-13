@@ -40,7 +40,7 @@ S <-- A: 200 + profil bila cocok
 
 ## 5.3 Pendaftaran publik → verifikasi → akun
 
-Route: `/register/*` (CSRF, session `progress_nik`) + `admin/pendaftaran-anggota/*`.
+Route: `/register/*` (tanpa filter CSRF; session `progress_nik`) + `admin/pendaftaran-anggota/*`.
 
 ```text
 U -> S : GET /register/form : wizard (NIK + tanggal lahir -> progress_nik)
@@ -64,10 +64,10 @@ Perubahan profil: `POST /api/profilApp/{id}/perubahan` lalu
 ## 5.4 Potensi → tagihan → realisasi
 
 Backoffice: grup `potensi/*` (`Potensi`); rekap API:
-`GET /api/transaksi/va/{va}/potensi-realisasi[?tahun=]` (`PotensiRealisasiApi`).
+`GET /api/transaksi/va/{va}/potensi-realisasi[?tahun=]` (`{va}` angka) (`PotensiRealisasiApi`).
 
 ```text
-Admin -> S : POST /potensi/store/{titpar} : tetapkan target
+Admin -> S : POST /potensi/store/{va} : tetapkan target
 Admin -> S : POST /potensi/datatagihan    : daftar tagihan (DataTable)
 A     -> S : GET /api/.../potensi-realisasi?tahun=YYYY
 S -> DB     : DishubAnggotaModel::getVaWithTransaksi(va, tahun)
@@ -86,24 +86,25 @@ B -> S : POST /api/v1.0/transfer-va/va-notify {latestTransactionStatus,
          transactionDate} + header X-SIGNATURE/X-TIMESTAMP/dsb.
 S -> S : tulis audit log (header + body + IP) ke writable/logs/
 S -> S : verifyBankSignature: HMAC-SHA512("POST:path:token:sha256(body):ts",
-         bankJatim.webhookSecret); KOSONG = skip (mode transisi), SALAH = 401
-S -> S : validasi struktur + format (VA 8-32 digit, coreRef <= 250)
+         bankJatim.webhookSecret); KOSONG = skip (mode transisi), SALAH = 401 (4010000)
+S -> S : validasi struktur: 6 field wajib harus ada (belum ada validasi format VA/coreRef)
 S -> DB: store_payment(status, desc, va, amount, coreRef, date)
 S <-- B: 200 {"responseCode":"2000000", ...} / 400 {"responseCode":"4000002"}
 ```
 
 ## 5.6 Kendala lapangan (dispensasi/potongan)
 
-Android (catatan route: belum pakai token — lihat [07-security.md](07-security.md)):
-`kendala/getvalist|getdata|history/{id}`, `kendala/upload`. Backoffice:
-`kendalaindex`, `kendaladata`; admin (`role:0,1,2,3`): `kendalaadmin`,
-`kendala/approve|reject|updatePotongan`.
+Catatan route: seluruh grup `kendala/*` **berada di luar `authGuard`** — baik
+endpoint Android (`kendala/getvalist|getdata|history/{id}`, `kendala/upload`)
+maupun endpoint keputusan admin (`kendala/approve|reject|updatePotongan`,
+`kendalaindex`, `kendaladata`, `kendalaadmin`, `kendalaadminsave`) dapat
+dipanggil tanpa login. Lihat [07-security.md](07-security.md).
 
 ```text
 A -> S : POST kendala/upload : laporan + bukti foto
 A -> S : GET kendala/history/{id} : riwayat laporan
-Admin -> S : GET kendalaindex / POST kendaladata : antrean
-Admin -> S : POST kendala/approve|reject|updatePotongan : putusan (role-gated)
+Admin -> S : GET kendalaindex / POST kendaladata : antrean (saat ini publik)
+Admin -> S : POST kendala/approve|reject|updatePotongan : putusan (saat ini publik)
 S -> DB     : potongan tersimpan -> mengurangi potensi (pengurangan_kendala)
 ```
 

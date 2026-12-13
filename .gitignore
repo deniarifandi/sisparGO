@@ -18,6 +18,7 @@ application/logs/*
 /vendor/
 /writable
 /tests
+/build/
 .env
 php.ini
 /public/uploads/

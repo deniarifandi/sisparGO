@@ -11,13 +11,13 @@ untuk aplikasi mobile (Android: direncanakan, folder terpisah).
 
 ```bash
 composer install
-cp .env.example .env   # isi app.baseURL, database.*, kredensial integrasi
+cp env .env            # template bernama `env`; isi app.baseURL, database.*, kredensial integrasi
 php spark migrate      # hanya untuk database kosong
 php spark serve        # atau arahkan DocumentRoot ke public/
 ```
 
 Panduan lengkap: [`docs/02-getting-started.md`](docs/02-getting-started.md).
-Indeks dokumentasi: [`docs/README.md`](docs/README.md).
+Indeks dokumentasi: [`docs/00-indeks.md`](docs/00-indeks.md).
 
 ## Struktur
 
@@ -25,8 +25,8 @@ Indeks dokumentasi: [`docs/README.md`](docs/README.md).
 | --- | --- |
 | `app/` | Controllers, Models, Filters, Libraries, Services, Views, Migrations |
 | `public/` | Document root (`index.php`, assets, uploads runtime) |
-| `docs/` | Dokumentasi proyek (ar-sitektur, alur, API, keamanan, operasi, testing) |
-| `tests/` | PHPUnit (unit + feature) dan skrip manual |
+| `docs/` | Dokumentasi proyek (arsitektur, alur, API, keamanan, operasi, testing) |
+| `tests/` | PHPUnit (unit + feature) — **belum ada di checkout ini** (di-ignore `.gitignore`) |
 | `system/` | Framework CodeIgniter 4 (jangan edit langsung) |
 | `writable/` | Cache/log/session runtime |
 

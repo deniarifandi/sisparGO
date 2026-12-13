@@ -1,7 +1,7 @@
 # 00 — Peta Proyek (wajib dibaca AI dan developer baru)
 
 > Jika kamu AI yang ditugaskan mengerjakan proyek ini, mulai dari berkas ini,
-> lalu lanjut ke [README.md](README.md).
+> lalu lanjut ke [00-indeks.md](00-indeks.md).
 
 ## Folder ini = backend web + API (bukan aplikasi Android)
 
@@ -28,8 +28,8 @@
 | Kebutuhan Android | Endpoint di folder ini | Auth |
 | --- | --- | --- |
 | Login + ganti password awal | `POST /api/loginapp`, `POST /api/loginapp/ganti-password-awal` | — |
-| Transaksi, tagihan, detail VA | `GET /api/listTransaksiApp\|listTagihanApp\|detailVaApp/{id}` | — (terbuka, lihat 07-security) |
-| Potensi vs realisasi | `GET /api/transaksi/va/{va}/potensi-realisasi[/tahunan]` | — |
+| Transaksi, tagihan, detail VA | `GET /api/listTransaksiApp/{id}\|listTagihanApp/{id}\|detailVaApp/{id}` | — (terbuka, lihat 07-security) |
+| Potensi vs realisasi | `GET /api/transaksi/va/{va}/potensi-realisasi[/tahunan]` (`{va}` angka) | — |
 | Profil, target, KTA, perpanjangan | `GET/POST /api/profilApp\|targetSetoranApp\|kta/perpanjangan/...` | — |
 | Pendaftaran anggota | `POST /api/pendaftaran-anggota*` | — |
 | Upload dokumen | `POST /api/upload/{jenis}` | — |

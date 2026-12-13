@@ -10,7 +10,7 @@ dari `/api/*` milik repo ini.
 ## Mulai dari sini
 
 1. Baca `docs/00-project-map.md` (peta lokasi + aturan orientasi).
-2. Indeks lengkap: `docs/README.md` (`01`–`10`: overview, setup, arsitektur,
+2. Indeks lengkap: `docs/00-indeks.md` (`00`–`10`: peta proyek, overview, setup,
    data, alur, katalog API, keamanan, operasi, testing, saran).
 3. Sumber kebenaran perilaku = kode (`app/Config/Routes.php`,
    `app/Controllers/`, `app/Models/`). Bila dokumen dan kode berbeda,

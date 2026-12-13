@@ -1,8 +1,9 @@
-# Dokumentasi sisparGO
+# Indeks Dokumentasi
 
-Dokumentasi resmi proyek sisparGO (Sistem Informasi Pengelolaan Retribusi Parkir,
-Dinas Perhubungan Kota Malang; nama legacy: `dishub2026` / SISPARMA).
-
+> Ini BUKAN readme proyek — readme proyek hanya satu, di
+> [`README.md`](../README.md) (root). Berkas ini murni daftar isi folder
+> `docs/`.
+>
 > AI dan developer baru WAJIB mulai dari [00-project-map.md](00-project-map.md):
 > peta lokasi proyek (folder ini = backend web + API; aplikasi Android ada di
 > folder terpisah). Lalu kembali ke indeks ini.
