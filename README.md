@@ -19,7 +19,7 @@ Sistem informasi pengelolaan retribusi parkir Dinas Perhubungan (Dishub) Kota Ma
 ## Tech stack
 
 - **Backend**: PHP `^8.1` (runtime dev: 8.2.x), CodeIgniter 4 (`system/` bundled).
-- **Database**: MySQL/MariaDB (`MySQLi`), default DB `dishub2026`.
+- **Database**: MySQL/MariaDB (`MySQLi`), nama DB mengikuti `.env` (lokal saat ini `sispargo`; legacy/deployment lain bisa `dishub2026`).
 - **Frontend**: Bootstrap 5, DataTables, Leaflet (peta), asset lokal/CDN.
 - **Integrasi**: Bank Jatim VA/SNAP, WhatsApp gateway, Cloudflare Turnstile, Dompdf, Endroid QR Code.
 - **Testing**: PHPUnit (`phpunit.xml.dist`).
@@ -56,11 +56,12 @@ vendor/           Dependency Composer
    - Salin `.env.example` menjadi `.env`.
    - Isi `app.baseURL`, koneksi `database.default.*`, dan kredensial integrasi yang dipakai.
 4. **Siapkan database**:
-   - Buat database (default: `dishub2026`).
+   - Buat database sesuai `.env` (contoh legacy: `dishub2026`; lokal bisa `sispargo`).
    - Jalankan migrasi:
      ```bash
      php spark migrate
      ```
+   - Jika memakai dump yang skemanya sudah ada, ikuti prosedur baseline migrasi di [docs/DATABASE.md](docs/DATABASE.md) — jangan jalankan `migrate` langsung.
    - Untuk data existing/produksi, gunakan dump/restore sesuai prosedur internal (jangan pakai data produksi di lokal tanpa sanitasi).
 5. **Jalankan aplikasi**:
    - Apache/XAMPP: arahkan DocumentRoot ke folder `public/`.

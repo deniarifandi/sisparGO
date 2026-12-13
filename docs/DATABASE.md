@@ -5,7 +5,7 @@ Ringkasan skema database untuk kebutuhan operasional/refactor. Sumber detail leg
 ## Koneksi
 
 - Driver: MySQLi
-- DB default: `dishub2026`
+- DB default: **lihat `.env`** (`database.default.*`). Lingkungan lokal saat ini (2026-12-13): `sispargo`. Deployment/legacy lain bisa memakai `dishub2026`; jangan hardcode nama DB di kode.
 - Konfigurasi: `.env` (`database.default.*`) dan `app/Config/Database.php`
 
 ## Tabel domain utama (as-is)
@@ -52,6 +52,55 @@ Jalankan:
 php spark migrate
 php spark migrate:status
 ```
+
+### Status migrasi & rekonsiliasi (2026-12-13)
+
+**Konteks:** `.env` lokal menunjuk DB `sispargo`. `migrations` di DB itu hanya mencatat 2 migrasi (batch 1), sehingga `php spark migrate:status` menampilkan **12 migrasi pending** (`2026-10-14-000003` s.d. `2026-10-27-000001`).
+
+**Hasil verifikasi read-only:** seluruh efek 12 migrasi tersebut **sudah ada** di DB `sispargo`:
+- kolom `dishub_titpar.titpar_jenis_kendaraan`, `dishub_titpar.titpar_surat_penunjukan`
+- tabel `pengajuan_pendaftaran_anggota` (+ kolom `diproses_oleh`, `diproses_at`, `anggota_id`)
+- tabel `pengajuan_pendaftaran_riwayat`
+- kolom/index `dishub_anggota.pendaftaran_id` (+ unique `uq_anggota_pendaftaran`), `must_change_password`, index `idx_anggota_nik`
+- tabel `legal_documents` (2 row, judul sudah “SISPARGO Kota Bogor”)
+- tabel `device_push_tokens`
+- row `retritype` = `Dikelola Dishub`
+- tidak ada password default plaintext `jukirmalang`
+
+**JANGAN langsung `php spark migrate` di DB ini.** Migrasi legacy tidak idempotent untuk kondisi “skema sudah ada”:
+- `addColumn`/`createTable` existing akan error (000003-000008).
+- `CreateLegalDocuments` memakai `createTable(..., true)` lalu **insert seed tanpa cek**, berisiko duplikasi dokumen.
+- `AddAdminUtamaRole` menggeser role `2->3` dan `3->4` setiap kali dijalankan (tidak idempotent), sehingga role user bisa berubah salah.
+- `HashLegacyDefaultPasswords` saat ini no-op (tidak ada plaintext default), tetapi tetap harus dianggap mutasi data.
+
+**Rekomendasi (butuh persetujuan sebelum eksekusi):**
+1. Backup DB (`mysqldump`) sebelum perubahan apa pun.
+2. Baseline riwayat migrasi: tandai 12 migrasi sebagai sudah applied **tanpa menjalankan DDL**, dengan `INSERT IGNORE` ke tabel `migrations` (batch 2/3 mengikuti sejarah di DB `dishub2026`).
+3. Jalankan `php spark migrate:status` dan pastikan tidak ada pending.
+4. Baru setelah itu `php spark migrate` aman menjadi no-op untuk DB ini.
+
+Contoh SQL baseline (sesuaikan nama DB; **review dulu**):
+```sql
+INSERT IGNORE INTO `migrations` (`version`,`class`,`group`,`namespace`,`time`,`batch`) VALUES
+('2026-10-14-000003','App\\Database\\Migrations\\AddJenisKendaraanToDishubTitpar','default','App',UNIX_TIMESTAMP(),2),
+('2026-10-19-000004','App\\Database\\Migrations\\AddSuratPenunjukanToDishubTitpar','default','App',UNIX_TIMESTAMP(),2),
+('2026-10-19-000005','App\\Database\\Migrations\\CreatePengajuanPendaftaranAnggota','default','App',UNIX_TIMESTAMP(),3),
+('2026-10-19-000006','App\\Database\\Migrations\\AddPendaftaranReviewAudit','default','App',UNIX_TIMESTAMP(),3),
+('2026-10-19-000007','App\\Database\\Migrations\\CreatePendaftaranHistory','default','App',UNIX_TIMESTAMP(),3),
+('2026-10-19-000008','App\\Database\\Migrations\\LinkApprovedRegistrationAccounts','default','App',UNIX_TIMESTAMP(),3),
+('2026-10-19-000009','App\\Database\\Migrations\\HashLegacyDefaultPasswords','default','App',UNIX_TIMESTAMP(),3),
+('2026-10-20-000001','App\\Database\\Migrations\\CreateLegalDocuments','default','App',UNIX_TIMESTAMP(),3),
+('2026-10-22-000002','App\\Database\\Migrations\\CreateDevicePushTokens','default','App',UNIX_TIMESTAMP(),3),
+('2026-10-23-000001','App\\Database\\Migrations\\AddDikelolaDishubRetritype','default','App',UNIX_TIMESTAMP(),3),
+('2026-10-24-000001','App\\Database\\Migrations\\AddAdminUtamaRole','default','App',UNIX_TIMESTAMP(),3),
+('2026-10-27-000001','App\\Database\\Migrations\\AdaptLegalDocumentsToSispargo','default','App',UNIX_TIMESTAMP(),3);
+```
+
+**Catatan lintas environment:**
+- DB `dishub2026` sudah mencatat 12 migrasi ini (batch 2/3), tetapi juga punya versi migrasi yang **tidak ada di repo** (`2026-11-01-000001`, `2026-11-25-000001`, `2026-12-12-*`) dan tabel `app_versions`, `official_letters`, `official_letter_recipients` yang tidak ada di `sispargo`. Jangan salin migrasi antar-environment tanpa menyelaraskan source code.
+- `AdaptLegalDocumentsToSispargo` tidak tercatat di `dishub2026`; di `sispargo` judul dokumen sudah teradaptasi. Migrasi ini idempotent (replace string), jadi aman ditandai applied.
+
+**Untuk instalasi baru/kosong:** jalankan migrasi normal dari awal; jangan pakai baseline SQL di atas.
 
 ## Catatan penting / inkonsistensi diketahui
 

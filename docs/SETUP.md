@@ -44,13 +44,14 @@ Konfigurasi opsional (isi bila modul dipakai):
 
 ## Database
 
-- DB default: `dishub2026` (lihat `.env` / `app/Config/Database.php`).
+- DB default: lihat `.env` (lokal 2026-12-13: `sispargo`; deployment lain bisa `dishub2026`). Konfigurasi: `.env` / `app/Config/Database.php`.
 - Migrations: `app/Database/Migrations/`.
 - Jalankan:
   ```bash
   php spark migrate
   php spark migrate:status
   ```
+- **Penting:** jika DB berasal dari dump yang skemanya sudah ter-migrasi tetapi tabel `migrations` kosong/parsial, jangan langsung `php spark migrate` (migrasi legacy tidak idempotent). Ikuti prosedur baseline di [DATABASE.md](DATABASE.md#status-migrasi--rekonsiliasi-2026-12-13).
 
 Catatan:
 - Project ini punya data existing besar; untuk staging/dev gunakan dump tersanitasi.
