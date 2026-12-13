@@ -26,13 +26,14 @@ Dokumen kerja untuk refactor `sisparGO` secara bertahap. Tujuan: meningkatkan ke
 - [x] README + docs operasional.
 - [ ] Freeze kontrak endpoint kritikal (webhook, mobile, pendaftaran).
 - [ ] Daftar route -> controller -> view/consumer.
-- [ ] Tambah smoke test/manual checklist untuk alur utama.
+- [x] Tambah smoke test/manual checklist untuk alur utama.
+- [x] Endpoint kritikal terdokumentasi (`BASELINE_CONTRACTS.md`).
 
 **DoD**: tim bisa setup lokal dari docs; endpoint kritikal terdokumentasi.
 
 ### Fase 1 — Keamanan & konfigurasi
 - [ ] Audit hardcoded secret; pastikan semua dari `.env`.
-- [ ] Review proteksi route kendala/admin/import/maintenance.
+- [~] Review proteksi route kendala/admin/import/maintenance. Kendala backoffice selesai (`authGuard` + `role:0,1,2,3`); route admin lain masih perlu audit.
 - [ ] Hardening webhook VA (signature, replay, idempotency, audit log).
 - [ ] Hardening upload dokumen/foto.
 - [ ] Review CSRF pada semua form mutasi.

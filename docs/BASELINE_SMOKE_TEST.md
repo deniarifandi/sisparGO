@@ -145,6 +145,9 @@ Bukti:
 - [x] `/kendalaindex` tanpa login -> redirect ke `login` (302). Dengan login -> halaman tampil.
 - [x] `/kendalaadmin` tanpa login -> redirect ke `login` (302).
 - [x] `POST /kendaladata`, `/kendala/approve`, `/kendala/reject`, `/kendala/updatePotongan`, `/kendalaadminsave` tanpa login -> redirect `login` (303).
+- [x] Role 4 (Pengawas) dengan sesi valid: `/kendalaindex` -> 200 (read-only), `/kendalaadmin` -> 302 ke `/`, `POST /kendala/approve` (XHR) -> 403 JSON "Akses ditolak untuk role Anda."
+- [x] Role 0 (Superadmin) dengan sesi valid: `/kendalaadmin` -> 200.
+- [x] Tombol approve/reject & select potongan disembunyikan untuk role 4 di view (`canManageKendala`).
 - [ ] Submit/upload kendala (endpoint app: `/kendala/upload`) - masih publik, catat consumer.
 - [ ] `POST /kendala/approve` (setelah login) mengubah status.
 - [ ] `POST /kendala/reject` (setelah login) mengubah status.
@@ -152,6 +155,8 @@ Bukti:
 - [ ] Konfirmasi konsumen endpoint app (`getvalist`, `getdata`, `history`, `upload`) dan siapkan token/identitas jukir.
 
 Bukti:
+- Role 4 diuji via sesi remember-me sementara (user uji dibuat lalu dihapus; token dibersihkan). Hasil: GET `/kendalaindex` 200; GET `/kendalaadmin` 302 `.../public/`; POST `/kendala/approve` 403 `{"status":"error","message":"Akses ditolak untuk role Anda."}`.
+- Tanpa login: GET 302, POST 303 ke `login` (lihat baris di atas).
 
 ### H. Pendaftaran publik / KTA
 
@@ -237,8 +242,8 @@ Simpan di tempat aman (jangan commit data real). Gunakan nilai dummy untuk NIK/H
 ## Known baseline issues
 
 - [ ] PHPUnit: `No tests executed!` (exit code 1) saat `composer test`.
-- [ ] 12 migration pending di environment baseline (lihat daftar).
-- [ ] Route kendala mutasi berada di luar `authGuard` (perlu keputusan akses).
+- [x] 12 migration pending di environment baseline — sudah di-baseline (backup + insert riwayat, lihat [DATABASE.md](DATABASE.md)).
+- [x] Route kendala mutasi berada di luar `authGuard` — sudah dipindah ke `authGuard` + `role:0,1,2,3`.
 - [ ] Webhook signature verification skip bila secret kosong.
 - [ ] Endpoint `/anggota/public` perlu review exposure data.
 - [ ] Ada duplikasi controller legacy (`Titpar*`, `Anggota*`, `*-Copy.php`).

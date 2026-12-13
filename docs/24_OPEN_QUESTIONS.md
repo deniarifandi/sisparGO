@@ -4,7 +4,7 @@ Daftar pertanyaan yang harus diputuskan sebelum/during refactor. Tandai status s
 
 ## Keamanan & akses
 
-1. **Route kendala publik vs admin** (`/kendala/*`): endpoint mana yang memang dipakai publik/mobile tanpa login? mana yang wajib `authGuard` + role? (Saat ini grup kendala ada di luar authGuard.)
+1. **Route kendala publik vs admin** (`/kendala/*`): endpoint mana yang memang dipakai publik/mobile tanpa login? mana yang wajib `authGuard` + role? **Sementara diputuskan:** backoffice/admin -> `authGuard`; mutasi/kelola -> `role:0,1,2,3`; endpoint app jukir tetap publik sampai skema token siap.
 2. **`/anggota/public`**: masih dipakai? jika ya, field apa saja yang boleh diekspos (hindari NIK/alamat/HP penuh).
 3. **Webhook Bank Jatim signature mode**: pakai Asymmetric (RSA) atau Symmetric (HMAC) sesuai kontrak production? source of truth spec?
 4. **Credential rotation**: apakah kredensial Bank Jatim/WA/FCM yang pernah ada di kode sudah dirotasi?
@@ -12,7 +12,7 @@ Daftar pertanyaan yang harus diputuskan sebelum/during refactor. Tandai status s
 ## Role & organisasi
 
 5. **Model role final**: kode saat ini 0-4 (Superadmin, Supervisor, Admin Utama, Admin, Pengawas). Apakah ini resmi? label mana yang dipakai bisnis?
-6. **Hak akses per role**: siapa boleh approve pendaftaran, approve kendala, ubah potensi, export, kelola user, akses command center?
+6. **Hak akses per role**: siapa boleh approve pendaftaran, approve kendala, ubah potensi, export, kelola user, akses command center? **Keputusan sementara kendala:** approve/reject/ubah potongan = role 0-3; role 4 (Pengawas) hanya melihat.
 
 ## Integrasi & kompatibilitas
 
@@ -42,3 +42,4 @@ Daftar pertanyaan yang harus diputuskan sebelum/during refactor. Tandai status s
 |---|---|---|---|
 | 2026-12-12 | Dokumentasi total | Dibuat ulang README + docs operasional; audit 01-24 dipertahankan sebagai referensi | Baseline refactor |
 | 2026-12-13 | 12 migrasi pending | **Selesai di-baseline** (backup dulu, insert riwayat `migrations`, tanpa DDL). `migrate:status` bersih; `migrate` no-op | Backup `work/baseline/sispargo_backup_20261213_073504.sql`; prosedur di [DATABASE.md](DATABASE.md) |
+| 2026-12-13 | Role approve kendala | Mutasi kendala dibatasi `role:0,1,2,3`; role 4 hanya lihat | Filter `app/Filters/RoleFilter.php`; bisa disesuaikan saat setup app final |

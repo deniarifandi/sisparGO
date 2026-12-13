@@ -8,7 +8,7 @@ Dokumen ini merangkum risiko keamanan yang relevan untuk refactor. Detail audit 
 |---|---|---|---|
 | P0 | Secret/kredensial di kode atau env tidak terkelola | Perlu audit menyeluruh | Pakai `.env`/secret manager, rotasi secret, hapus hardcode |
 | P0 | Webhook Bank Jatim tanpa verifikasi signature kuat | Risiko tinggi | Validasi signature/timestamp/idempotency + logging aman |
-| P0 | Route sensitif di luar proteksi auth/RBAC | Kendala admin sudah `authGuard`; role check & endpoint app belum | Pindahkan ke grup auth + role check |
+| P0 | Route sensitif di luar proteksi auth/RBAC | Kendala backoffice sudah `authGuard` + role 0-3; endpoint app belum | Lanjutkan role check ke route admin lain + token app |
 | P1 | Query raw/concatenation | Ada di beberapa area legacy | Query builder binding/prepared statement |
 | P1 | Upload file validation/path exposure | Perlu hardening | MIME+size+ext whitelist, random name, private storage |
 | P1 | Data pribadi di endpoint publik/log | Perlu review | Minimasi data, masking, audit log access |
@@ -18,13 +18,14 @@ Dokumen ini merangkum risiko keamanan yang relevan untuk refactor. Detail audit 
 
 - **Kredensial Bank Jatim pernah hardcoded** di codebase legacy (lihat audit 16). Pastikan tidak ada sisa secret aktif di source.
 - **Webhook VA**: `POST /api/v1.0/transfer-va/va-notify` dipetakan ke `Sisparma::va_notify` dan berada di grup API non-session. Harus diperlakukan sebagai endpoint publik dengan verifikasi kriptografis.
-- **Kendala**: endpoint backoffice/admin (`kendalaindex`, `kendaladata`, `kendalaadmin`, `kendalaadminsave`, `kendala/approve`, `kendala/reject`, `kendala/updatePotongan`) sudah dipindah ke grup `authGuard` (2026-12-13). Endpoint app jukir (`kendala/getvalist`, `kendala/upload`, `kendala/getdata`, `kendala/history`) masih publik tanpa token dan perlu diamankan saat setup app selesai. Role check approval belum diterapkan (baru auth).
+- **Kendala**: endpoint backoffice/admin (`kendalaindex`, `kendaladata`, `kendalaadmin`, `kendalaadminsave`, `kendala/approve`, `kendala/reject`, `kendala/updatePotongan`) sudah dipindah ke grup `authGuard` (2026-12-13). Mutasi/kelola (`kendalaadmin`, `kendalaadminsave`, `approve`, `reject`, `updatePotongan`) juga memakai filter `role:0,1,2,3`; role 4 (Pengawas) hanya bisa melihat. Endpoint app jukir (`kendala/getvalist`, `kendala/upload`, `kendala/getdata`, `kendala/history`) masih publik tanpa token dan perlu diamankan saat setup app selesai.
 - **Login throttle** sudah ada (`login.maxAttempts`/`login.lockoutMinutes`, tabel attempts) — pertahankan saat refactor.
 
 ## Checklist hardening
 
 ### Auth & akses
-- [ ] Semua endpoint admin mutasi data memakai `authGuard` + role/permission.
+- [x] Endpoint kendala backoffice memakai `authGuard` + filter role (`role:0,1,2,3`) untuk mutasi.
+- [ ] Semua endpoint admin mutasi data lain memakai `authGuard` + role/permission.
 - [ ] Session regenerate saat login; cookie secure/httponly/samesite sesuai deployment.
 - [ ] Password hash modern (`password_hash`/`password_verify`); migrasi password legacy bertahap.
 

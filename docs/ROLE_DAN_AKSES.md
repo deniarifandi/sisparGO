@@ -17,8 +17,7 @@ Sumber: `app/Controllers/Home.php`, `app/Views/user/form.php`, `app/Views/user/i
 ### Catatan penting
 - `docs/01_PROJECT_OVERVIEW.md` (audit lama) menyebut model 0-3; implementasi saat ini sudah memakai **0-4**. Ini contoh drift dokumen vs kode.
 - Guard saat ini campuran: filter `authGuard` (session) + pengecekan role manual di controller/view.
-- Beberapa endpoint sensitif perlu dicek ulang apakah sudah dibatasi role dengan benar (mis. kendala).
-- 2026-12-13: endpoint kendala backoffice/admin sudah di belakang `authGuard`, tetapi **role check approval belum diterapkan** (baru login). Endpoint app jukir masih publik tanpa token.
+- 2026-12-13: endpoint kendala backoffice/admin sudah di belakang `authGuard`. Mutasi/kelola kendala (`kendalaadmin`, `kendalaadminsave`, `kendala/approve`, `kendala/reject`, `kendala/updatePotongan`) memakai filter `role:0,1,2,3`, sehingga **Pengawas (4) hanya bisa melihat** dan tombol mutasi disembunyikan di UI. Endpoint app jukir masih publik tanpa token.
 
 ## Matriks akses (ringkas, as-is)
 
@@ -30,6 +29,8 @@ Sumber: `app/Controllers/Home.php`, `app/Views/user/form.php`, `app/Views/user/i
 | Master data parkir/anggota/VA | Ya | Ya | Ya | Ya (sebagian) | Terbatas | - |
 | Potensi/transaksi/tiket | Ya | Ya | Ya | Ya | Lihat/terbatas | - |
 | Verifikasi pendaftaran | Ya | Ya | Ya | Ya | Terbatas | - |
+| Kendala: lihat daftar | Ya | Ya | Ya | Ya | Ya | - |
+| Kendala: tambah/approve/reject/ubah potongan | Ya | Ya | Ya | Ya | Tidak | - |
 | Command center/dashboard internal | Ya | Ya | Ya | Ya | Ya | - |
 | Dashboard publik | - | - | - | - | - | Ya |
 | Pendaftaran publik | - | - | - | - | - | Ya |
@@ -40,7 +41,7 @@ Sumber: `app/Controllers/Home.php`, `app/Views/user/form.php`, `app/Views/user/i
 
 ## Gap saat ini
 
-- Tidak ada RBAC terpusat (policy/permission matrix di code).
+- Tidak ada RBAC terpusat penuh (policy/permission matrix di code); baru ada filter `role:<list>` sederhana untuk sebagian route.
 - Role numeric "magic number" tersebar di controller/view.
 - Tidak semua route sensitif punya cek role eksplisit.
 - Naming role di UI dan di dokumen lama tidak konsisten.
@@ -49,15 +50,16 @@ Sumber: `app/Controllers/Home.php`, `app/Views/user/form.php`, `app/Views/user/i
 
 1. Definisikan konstanta/enum role tunggal (mis. `UserRole::SUPERADMIN`).
 2. Buat matriks permission per modul (view/create/update/delete/approve/export).
-3. Terapkan filter/policy terpusat (`RoleFilter` / policy service).
+3. Terapkan filter/policy terpusat (`RoleFilter` / policy service). Filter dasar sudah ada di `app/Filters/RoleFilter.php` (argumen `role:0,1,2,3`).
 4. Audit semua route admin/kendala/maintenance/import.
 5. Tambah test akses (allow/deny) untuk endpoint kritikal.
 6. Migrasi data role hanya jika diperlukan; utamakan mapping backward-compatible.
 
 ## Checklist audit akses
 
-- [ ] Semua route mutasi data butuh auth.
-- [ ] Route approval/reject/delete butuh role sesuai.
+- [x] Route mutasi kendala backoffice butuh auth (`authGuard`).
+- [x] Route approval/reject/kelola kendala butuh role 0-3 (`role:0,1,2,3`).
+- [ ] Semua route mutasi data lain butuh auth + role.
 - [ ] Endpoint webhook tidak pakai session user, tapi pakai verifikasi signature.
 - [ ] Endpoint publik tidak mengekspos data pribadi berlebih.
 - [ ] Upload/download dokumen privat tidak bisa diakses langsung tanpa otorisasi.
