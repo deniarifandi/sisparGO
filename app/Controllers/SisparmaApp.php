@@ -1890,15 +1890,20 @@ public function kendaladata(){
 
     }
 
-    public function getdata(){
+    public function getdata($user_id){
           $db = db_connect();
+
+    if ((int) $user_id !== (int) session('user_id')) {
+        return $this->denyOwnership();
+    }
 
     $builder = $db->table('kendala')
         ->select('kecamatan_nama, kelurahan_nama,titpar_namatempat,titpar_lokasi,kendala_id, kendala_va, kendala_alasan, approval, kendala.created_at')
         ->join('va_owner','va_owner.va_owner_va = kendala.kendala_va')
         ->join('dishub_titpargrup','dishub_titpargrup.titpargrup_anggotaid = va_owner.va_owner_anggotaid')
         ->join('dishub_titpar','dishub_titpar.titpar_id = dishub_titpargrup.titpargrup_titparid')
-        ->join('kelurahan','kelurahan.id = dishub_titpar.titpar_klrhnid');
+        ->join('kelurahan','kelurahan.id = dishub_titpar.titpar_klrhnid')
+        ->where('va_owner.va_owner_anggotaid', (string) session('user_id'));
 
     // Columns that can be searched
     $columns = ['kendala_id', 'kendala_va', 'kendala_alasan'];
@@ -1990,8 +1995,44 @@ public function reject()
 }
 
 
+private function denyOwnership()
+{
+    return $this->response->setJSON([
+        'status' => false,
+        'message' => 'Akses ditolak.',
+    ])->setStatusCode(403);
+}
+
+private function memberOwnsVaOwner(int $vaOwnerId): bool
+{
+    if ($vaOwnerId <= 0) {
+        return false;
+    }
+
+    return db_connect()->table('va_owner')
+        ->where('va_owner_id', $vaOwnerId)
+        ->where('va_owner_anggotaid', (string) session('user_id'))
+        ->countAllResults() > 0;
+}
+
+private function memberOwnsVaNumber(string $va): bool
+{
+    if ($va === '') {
+        return false;
+    }
+
+    return db_connect()->table('va_owner')
+        ->where('va_owner_va', $va)
+        ->where('va_owner_anggotaid', (string) session('user_id'))
+        ->countAllResults() > 0;
+}
+
 public function getvalist($user_id)
 {
+    if ((int) $user_id !== (int) session('user_id')) {
+        return $this->denyOwnership();
+    }
+
     $db = db_connect();
 
     $builder = $db->table('va_owner')
@@ -2035,6 +2076,10 @@ public function upload()
             'status' => 'error',
             'message' => 'Missing required fields (title, va_id)',
         ])->setStatusCode(400);
+    }
+
+    if (!$this->memberOwnsVaOwner((int) $vaId)) {
+        return $this->denyOwnership();
     }
 
     // ✅ Tentukan kategori otomatis
@@ -2304,6 +2349,10 @@ public function uploadOLD()
 
 public function history($va)
 {
+    if (!$this->memberOwnsVaNumber((string) $va)) {
+        return $this->denyOwnership();
+    }
+
     $db = \Config\Database::connect();
     
     $history = $db->table('kendala')

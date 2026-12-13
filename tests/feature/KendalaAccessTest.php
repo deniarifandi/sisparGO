@@ -38,7 +38,10 @@ final class KendalaAccessTest extends CIUnitTestCase
         }
 
         $this->assertContains('authGuard', $routes->getFiltersForRoute('kendalaindex', 'GET'));
-        $this->assertSame([], $routes->getFiltersForRoute('kendala/getvalist/1', 'GET'));
+        $this->assertContains('authToken', $routes->getFiltersForRoute('kendala/getvalist/([0-9]+)', 'GET'));
+        $this->assertContains('authToken', $routes->getFiltersForRoute('kendala/history/([0-9]+)', 'GET'));
+        $this->assertContains('authToken', $routes->getFiltersForRoute('kendala/upload', 'POST'));
+        $this->assertContains('authToken', $routes->getFiltersForRoute('kendala/getdata/([0-9]+)', 'GET'));
     }
 
     public function testGuestCannotOpenBackofficeList(): void

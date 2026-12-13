@@ -160,14 +160,16 @@ class Anggota extends BaseController
          $data = $this->anggotaData();
          $data['anggota_newnoreg'] = $newNoreg;
          $data['anggota_status'] = 3;
-         // Manual accounts start with the legacy default, but it is never
-         // stored as plaintext in the database.
-         $data['password'] = password_hash('jukirmalang', PASSWORD_DEFAULT);
+         // Password awal acak; admin wajib menyampaikannya sekali dan anggota
+         // diminta mengganti saat login pertama.
+         $password = \App\Libraries\RegistrationAccount::temporaryPassword();
+         $data['password'] = password_hash($password, PASSWORD_DEFAULT);
+         $data['must_change_password'] = 1;
          if (($foto = $this->saveFoto()) !== null) $data['anggota_foto'] = $foto;
          foreach (['foto_ktp', 'foto_kk'] as $field) if (($file = $this->saveDocument($field)) !== null) $data[$field] = $file;
          $db->table('dishub_anggota')->insert($data);
 
-        return redirect()->to(base_url('anggota'))->with('success', 'Data anggota berhasil ditambahkan.');
+        return redirect()->to(base_url('anggota'))->with('success', 'Data anggota berhasil ditambahkan. Password awal: ' . $password . ' (minta anggota menggantinya saat login pertama).');
 
      }
 

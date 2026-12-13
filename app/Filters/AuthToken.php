@@ -18,25 +18,13 @@ class AuthToken implements FilterInterface
         }
         $token = trim($matches[1]);
 
-        // Temporary compatibility for released mobile versions using one shared token.
-        if (hash_equals('Q%IOr4V=01KdcuZ1%)ns9Vf', $token)) {
-            $clientId = $request->getPost('client_id');
-            if (!$clientId && preg_match('~/chat/(\d+)/messages$~', $request->getUri()->getPath(), $matches)) {
-                $clientId = $matches[1];
-            }
-            if (!$clientId && preg_match('~/chat/unread/(\d+)$~', $request->getUri()->getPath(), $matches)) {
-                $clientId = $matches[1];
-            }
-            if (!is_scalar($clientId) || !ctype_digit((string) $clientId) || (int) $clientId <= 0) {
-                return service('response')->setJSON([
-                    'status' => false,
-                    'message' => 'Unauthorized'
-                ])->setStatusCode(401);
-            }
-
-            // Legacy clients have no per-user token; controllers still validate room ownership.
-            session()->set('user_id', (int) $clientId);
-            return;
+        // Tolak token yang bentuknya tidak valid sebelum menyentuh database.
+        // Token per-user disimpan di tabel `api_tokens`.
+        if (!preg_match('/^[A-Za-z0-9._~+\/=-]{16,255}$/', $token)) {
+            return service('response')->setJSON([
+                'status' => false,
+                'message' => 'Unauthorized'
+            ])->setStatusCode(401);
         }
 
         $db = \Config\Database::connect();

@@ -18,6 +18,7 @@ final class FixtureDatabase
     public const TITPARGRUP_ID = 20;
     public const VA_OWNER_ID = 30;
     public const POTENSI_BULANAN = 2800000;
+    public const API_TOKEN = 'fixture-token-0123456789abcdef';
 
     public static function reset(BaseConnection $db): void
     {
@@ -42,6 +43,12 @@ final class FixtureDatabase
             ['user_id' => 2, 'username' => 'admin1', 'password' => 'x', 'nama' => 'Admin Satu', 'role' => 1],
             ['user_id' => 3, 'username' => 'admin2', 'password' => 'x', 'nama' => 'Admin Dua', 'role' => 2],
             ['user_id' => 4, 'username' => 'pengawas', 'password' => 'x', 'nama' => 'Pengawas', 'role' => 4],
+        ]);
+
+        $db->table('api_tokens')->insert([
+            'user_id' => self::ANGGOTA_ID,
+            'token' => self::API_TOKEN,
+            'created_at' => '2025-01-01 08:00:00',
         ]);
 
         $db->table('legal_documents')->insertBatch([

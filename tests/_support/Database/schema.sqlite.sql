@@ -113,6 +113,13 @@ CREATE TABLE {prefix}users (
     role INTEGER
 );
 
+CREATE TABLE IF NOT EXISTS {prefix}api_tokens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    token TEXT NOT NULL,
+    created_at TEXT
+);
+
 CREATE TABLE {prefix}legal_documents (
     legal_id INTEGER PRIMARY KEY AUTOINCREMENT,
     document_type TEXT NOT NULL,

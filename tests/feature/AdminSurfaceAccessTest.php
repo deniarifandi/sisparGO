@@ -93,7 +93,10 @@ final class AdminSurfaceAccessTest extends DatabaseTestCase
         $this->adminSession(2, 3)->post('user/userdelete/1')->assertRedirect();
         $this->assertNotNull($this->db->table('users')->where('user_id', 1)->get()->getRowArray());
 
-        $this->adminSession(4, 4)->post('user/userdelete/3')->assertRedirect();
+        $this->adminSession(4, 4)
+            ->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+            ->post('user/userdelete/3')
+            ->assertStatus(403);
         $this->assertNotNull($this->db->table('users')->where('user_id', 3)->get()->getRowArray());
     }
 
@@ -102,6 +105,40 @@ final class AdminSurfaceAccessTest extends DatabaseTestCase
         $this->adminSession(2, 3)->post('user/userdelete/4')->assertRedirect();
 
         $this->assertNull($this->db->table('users')->where('user_id', 4)->get()->getRowArray());
+    }
+
+    public function testOperationalMutationsRequireRoleUpToThree(): void
+    {
+        $routes = service('routes');
+        $routes->loadRoutes();
+
+        foreach ([
+            ['transaksi/store', 'POST'],
+            ['potensi/store/([0-9]+)', 'POST'],
+            ['anggota/store', 'POST'],
+            ['titpar/store', 'POST'],
+            ['titpargrup/store', 'POST'],
+            ['tiket/store', 'POST'],
+            ['va-owner/store', 'POST'],
+            ['kta/approve', 'POST'],
+        ] as [$path, $verb]) {
+            $filters = $routes->getFiltersForRoute($path, $verb);
+
+            $this->assertContains('authGuard', $filters, $path . ' harus memakai authGuard');
+            $this->assertContains('role:0,1,2,3', $filters, $path . ' harus memakai role:0,1,2,3');
+        }
+    }
+
+    public function testUserManagementMutationsRequireRoleUpToTwo(): void
+    {
+        $routes = service('routes');
+        $routes->loadRoutes();
+
+        foreach ([['user/store', 'POST'], ['user/update/([0-9]+)', 'POST'], ['user/userdelete/([0-9]+)', 'POST']] as [$path, $verb]) {
+            $filters = $routes->getFiltersForRoute($path, $verb);
+
+            $this->assertContains('role:0,1,2', $filters, $path . ' harus memakai role:0,1,2');
+        }
     }
 
     public function testLegacyPasswordMigrationIsPostOnlyAndSuperadminOnly(): void

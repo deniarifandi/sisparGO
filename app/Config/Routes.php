@@ -4,6 +4,12 @@ use CodeIgniter\Router\RouteCollection;
 
 /**
  * @var RouteCollection $routes
+ *
+ * Matriks filter (lihat docs/03-architecture.md):
+ * - baca backoffice  : authGuard (role 0-4)
+ * - tulis operasional: authGuard + role:0,1,2,3 (Pengawas/role 4 read-only)
+ * - kelola user      : role:0,1,2
+ * - maintenance      : role:0
  */
 
 // ============================================================
@@ -54,9 +60,10 @@ use CodeIgniter\Router\RouteCollection;
         });
     });
 
-    // Kendala: endpoint aplikasi jukir (mobile). Belum memakai token; sesuaikan
-    // saat setup aplikasi selesai. Endpoint backoffice/admin ada di grup authGuard.
-    $routes->group('kendala', function ($routes) {
+    // Kendala: endpoint aplikasi jukir (mobile). Wajib token per-user
+    // (api_tokens); controller memeriksa kepemilikan ID/VA.
+    // Endpoint backoffice/admin ada di grup authGuard.
+    $routes->group('kendala', ['filter' => 'authToken'], function ($routes) {
         $routes->get('getvalist/(:num)', 'SisparmaApp::getvalist/$1');
         $routes->post('upload', 'SisparmaApp::upload');
         $routes->get('getdata/(:num)', 'SisparmaApp::getdata/$1');
@@ -67,8 +74,12 @@ use CodeIgniter\Router\RouteCollection;
 // BACKOFFICE & PROTECTED ROUTES (REQUIRES AUTHGUARD)
 // ============================================================
 $routes->group('', ['filter' => 'authGuard'], function ($routes) {
-    
-    // HOME / DASHBOARD
+
+    $manage = ['filter' => 'role:0,1,2,3'];   // tulis operasional
+    $staff  = ['filter' => 'role:0,1,2'];     // kelola user
+    $root   = ['filter' => 'role:0'];         // maintenance
+
+    // HOME / DASHBOARD (baca: semua role)
     $routes->get('/', 'Home::index');
     $routes->get('commandcenter', 'Home::commandcenter');
     $routes->get('titpar/count', 'Home::titparCount');
@@ -78,73 +89,72 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
     $routes->get('getpotensicek', 'Home::getPotensiCek');
 
     // Maintenance: pull source code from the configured Git repository.
-    $routes->get('maintenance/git-pull', 'SystemMaintenance::gitPull');
-    $routes->post('maintenance/git-pull', 'SystemMaintenance::runGitPull', ['filter' => 'csrf']);
+    $routes->get('maintenance/git-pull', 'SystemMaintenance::gitPull', $root);
+    $routes->post('maintenance/git-pull', 'SystemMaintenance::runGitPull', ['filter' => ['csrf', 'role:0']]);
 
     // LEGAL DOCUMENTS (backoffice). Public consumers use api/legal-documents.
     $routes->get('legal-documents', 'LegalDocuments::index');
     $routes->post('legal-documents/save', 'LegalDocuments::save', ['filter' => ['csrf', 'role:0,1,2,3']]);
 
     // USER MANAGEMENT
-    $routes->group('user', function ($routes) {
+    $routes->group('user', function ($routes) use ($staff) {
         $routes->get('list', 'Home::userlist');
         $routes->post('data', 'Home::userdata');
         $routes->get('create', 'Home::usercreate');
-        $routes->post('store', 'Home::userstore');
+        $routes->post('store', 'Home::userstore', $staff);
         $routes->get('edit/(:num)', 'Home::useredit/$1');
-        $routes->post('update/(:num)', 'Home::userupdate/$1');
-        $routes->post('userdelete/(:num)', 'Home::userdelete/$1');
+        $routes->post('update/(:num)', 'Home::userupdate/$1', $staff);
+        $routes->post('userdelete/(:num)', 'Home::userdelete/$1', $staff);
         $routes->get('login-attempts', 'Home::loginAttempts');
-        $routes->post('login-attempts/reset', 'Home::resetLoginAttempts', ['filter' => 'csrf']);
+        $routes->post('login-attempts/reset', 'Home::resetLoginAttempts', ['filter' => ['csrf', 'role:0']]);
     });
 
     // VA OWNER
-    $routes->group('va-owner', function ($routes) {
+    $routes->group('va-owner', function ($routes) use ($manage) {
         $routes->get('/', 'VaOwnerController::index');
         $routes->get('create', 'VaOwnerController::create');
-        $routes->post('store', 'VaOwnerController::store');
+        $routes->post('store', 'VaOwnerController::store', $manage);
         $routes->get('edit/(:num)', 'VaOwnerController::edit/$1');
-        $routes->post('update/(:num)', 'VaOwnerController::update/$1');
-        $routes->get('delete/(:num)', 'VaOwnerController::delete/$1');
-        $routes->get('undelete/(:num)', 'VaOwnerController::undelete/$1');
+        $routes->post('update/(:num)', 'VaOwnerController::update/$1', $manage);
+        $routes->get('delete/(:num)', 'VaOwnerController::delete/$1', $manage);
+        $routes->get('undelete/(:num)', 'VaOwnerController::undelete/$1', $manage);
         $routes->post('data', 'VaOwnerController::data');
         $routes->get('getaccesstoken', 'VaOwnerController::getaccesstoken');
         $routes->get('get_titpar_anggota/(:num)', 'VaOwnerController::getTitparWithAnggota/$1');
         $routes->get('other-titpar/(:num)/(:num)','VaOwnerController::getOtherTitpar/$1/$2');
     });
 
-    $routes->get('updatingberita/(:num)', 'VaOwnerController::updatingberita/$1');
-    $routes->get('sendupdate/(:num)/(:num)', 'VaOwnerController::sendupdate/$1/$2');
+    $routes->get('updatingberita/(:num)', 'VaOwnerController::updatingberita/$1', $manage);
+    $routes->get('sendupdate/(:num)/(:num)', 'VaOwnerController::sendupdate/$1/$2', $manage);
 
     // TRANSAKSI
-    $routes->group('transaksi', function ($routes) {
+    $routes->group('transaksi', function ($routes) use ($manage) {
         $routes->get('/', 'Transaksi::index');
         $routes->get('create', 'Transaksi::create');
-        $routes->post('store', 'Transaksi::store');
+        $routes->post('store', 'Transaksi::store', $manage);
         $routes->get('edit/(:num)', 'Transaksi::edit/$1');
-        $routes->post('update/(:num)', 'Transaksi::update/$1');
-        $routes->get('delete/(:num)', 'Transaksi::delete/$1');
+        $routes->post('update/(:num)', 'Transaksi::update/$1', $manage);
+        $routes->get('delete/(:num)', 'Transaksi::delete/$1', $manage);
         $routes->post('data', 'Transaksi::data');
         $routes->get('gettransaksibulanan/(:num)/(:num)', 'Transaksi::getTransaksiBulanan/$1/$2');
-        $routes->get('send/(:any)', 'Transaksi::send_konfirmasi/$1');
+        $routes->get('send/(:any)', 'Transaksi::send_konfirmasi/$1', $manage);
         $routes->get('invoice/(:segment)', 'Transaksi::invoice/$1');
         $routes->get('va/(:any)','Transaksi::transaksiVa/$1');
-        // $routes->get('transaksi/va/(:any)','Transaksi::transaksiVa/$1');
     });
 
     // POTENSI & TAGIHAN
-    $routes->group('potensi', function ($routes) {
+    $routes->group('potensi', function ($routes) use ($manage) {
         $routes->get('/', 'Potensi::index');
         $routes->get('create/(:num)', 'Potensi::create/$1');
-        $routes->post('store/(:num)', 'Potensi::store/$1');
+        $routes->post('store/(:num)', 'Potensi::store/$1', $manage);
         $routes->get('edit/(:num)', 'Potensi::edit/$1');
-        $routes->post('update/(:num)', 'Potensi::update/$1');
+        $routes->post('update/(:num)', 'Potensi::update/$1', $manage);
         $routes->get('riwayat/edit/(:num)', 'Potensi::editRiwayat/$1');
-        $routes->post('riwayat/update/(:num)', 'Potensi::updateRiwayat/$1');
-        $routes->post('riwayat/delete/(:num)', 'Potensi::deleteRiwayat/$1');
-        $routes->get('delete/(:num)', 'Potensi::delete/$1');
+        $routes->post('riwayat/update/(:num)', 'Potensi::updateRiwayat/$1', $manage);
+        $routes->post('riwayat/delete/(:num)', 'Potensi::deleteRiwayat/$1', $manage);
+        $routes->get('delete/(:num)', 'Potensi::delete/$1', $manage);
         $routes->post('data', 'Potensi::data');
-        $routes->get('send/(:any)', 'Potensi::send_konfirmasi/$1');
+        $routes->get('send/(:any)', 'Potensi::send_konfirmasi/$1', $manage);
         $routes->get('invoice/(:segment)', 'Potensi::invoice/$1');
         $routes->get('realisasi', 'Potensi::realisasi');
         $routes->post('datatagihan', 'Potensi::datatagihan');
@@ -155,12 +165,12 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
     });
 
     // TIKET
-    $routes->group('tiket', function ($routes) {
+    $routes->group('tiket', function ($routes) use ($manage) {
         $routes->get('/', 'Tiket::index');
         $routes->post('data', 'Tiket::data');
         $routes->get('pesan/(:any)', 'Tiket::pesan/$1');
-        $routes->post('store', 'Tiket::store');
-        $routes->post('update/(:any)', 'Tiket::update/$1');
+        $routes->post('store', 'Tiket::store', $manage);
+        $routes->post('update/(:any)', 'Tiket::update/$1', $manage);
         $routes->get('histori', 'Tiket::histori');
         $routes->post('datahistori', 'Tiket::datahistori');
         $routes->get('edit/(:any)', 'Tiket::edit/$1');
@@ -168,182 +178,171 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
     });
 
     // ANGGOTA
-    $routes->group('anggota', function ($routes) {
+    $routes->group('anggota', function ($routes) use ($manage) {
         $routes->get('/', 'Anggota::index');
         $routes->get('detail/(:num)', 'Anggota::detail/$1');
         $routes->get('detail-data/(:num)', 'Anggota::detailData/$1');
         $routes->post('data', 'Anggota::data');
-        $routes->post('password/(:num)', 'Anggota::resetPassword/$1', ['filter' => 'csrf']);
+        $routes->post('password/(:num)', 'Anggota::resetPassword/$1', ['filter' => ['csrf', 'role:0,1,2,3']]);
         $routes->get('create', 'Anggota::create');
         $routes->get('wilayah/provinsi', 'Anggota::provinsi');
         $routes->get('wilayah/kabupaten/(:segment)', 'Anggota::kabupaten/$1');
         $routes->get('wilayah/kecamatan/(:segment)', 'Anggota::kecamatan/$1');
         $routes->get('wilayah/kelurahan/(:segment)', 'Anggota::kelurahan/$1');
-        $routes->post('store', 'Anggota::store');
+        $routes->post('store', 'Anggota::store', $manage);
         $routes->get('edit/(:num)', 'Anggota::edit/$1');
-        $routes->post('update/(:num)', 'Anggota::update/$1');
-        $routes->get('delete/(:num)', 'Anggota::delete/$1');
-        $routes->get('undelete/(:num)', 'Anggota::undelete/$1');
+        $routes->post('update/(:num)', 'Anggota::update/$1', $manage);
+        $routes->get('delete/(:num)', 'Anggota::delete/$1', $manage);
+        $routes->get('undelete/(:num)', 'Anggota::undelete/$1', $manage);
     });
 
     // TITPAR
-    $routes->group('titpar', function ($routes) {
+    $routes->group('titpar', function ($routes) use ($manage) {
         $routes->get('/', 'Titpar::index');
         $routes->post('data', 'Titpar::data');
         $routes->get('create', 'Titpar::create');
-        $routes->post('store', 'Titpar::store');
+        $routes->post('store', 'Titpar::store', $manage);
         $routes->get('edit/(:num)', 'Titpar::edit/$1');
-        $routes->post('update/(:num)', 'Titpar::update/$1');
-        $routes->get('delete/(:num)', 'Titpar::delete/$1');
-        $routes->get('undelete/(:num)', 'Titpar::undelete/$1');
+        $routes->post('update/(:num)', 'Titpar::update/$1', $manage);
+        $routes->get('delete/(:num)', 'Titpar::delete/$1', $manage);
+        $routes->get('undelete/(:num)', 'Titpar::undelete/$1', $manage);
 
         $routes->get('manage/(:num)', 'Titpar::manage/$1');
         $routes->get('print-penunjukan/(:num)', 'Titpar::printPenunjukan/$1');
-        $routes->post('upload-penunjukan/(:num)', 'Titpar::uploadPenunjukan/$1', ['filter' => 'csrf']);
+        $routes->post('upload-penunjukan/(:num)', 'Titpar::uploadPenunjukan/$1', ['filter' => ['csrf', 'role:0,1,2,3']]);
         $routes->get('surat-penunjukan/(:num)', 'Titpar::suratPenunjukan/$1');
         $routes->get('print-kta/(:num)', 'Titpar::printKta/$1');
-        $routes->post('update-masa-berlaku/(:num)', 'Titpar::updateMasaBerlaku/$1');
-        $routes->post('update-masa-berlaku-anggota/(:num)', 'Titpar::updateMasaBerlakuAnggota/$1');
+        $routes->post('update-masa-berlaku/(:num)', 'Titpar::updateMasaBerlaku/$1', $manage);
+        $routes->post('update-masa-berlaku-anggota/(:num)', 'Titpar::updateMasaBerlakuAnggota/$1', $manage);
 
-        $routes->post(
-            'add-koordinator/(:num)',
-            'Titpar::addKoordinator/$1'
-        );
-
-        $routes->post(
-            'add-anggota/(:num)',
-            'Titpar::addAnggota/$1'
-        );
+        $routes->post('add-koordinator/(:num)', 'Titpar::addKoordinator/$1', $manage);
+        $routes->post('add-anggota/(:num)', 'Titpar::addAnggota/$1', $manage);
 
         $routes->get('search-anggota/(:num)', 'Titpar::searchAnggota/$1');
         $routes->get('search-koordinator/(:num)', 'Titpar::searchKoordinator/$1');
-        $routes->post('remove-koordinator/(:num)','Titpar::removeKoordinator/$1');
-        $routes->post('remove-anggota/(:num)','Titpar::removeAnggota/$1');
+        $routes->post('remove-koordinator/(:num)','Titpar::removeKoordinator/$1', $manage);
+        $routes->post('remove-anggota/(:num)','Titpar::removeAnggota/$1', $manage);
 
-        $routes->post('assign-anggota/(:num)','Titpar::assignAnggota/$1');
-        $routes->post('change-coordinator/(:num)','Titpar::changeCoordinator/$1');
+        $routes->post('assign-anggota/(:num)','Titpar::assignAnggota/$1', $manage);
+        $routes->post('change-coordinator/(:num)','Titpar::changeCoordinator/$1', $manage);
 
-        $routes->post('replace-koordinator/(:num)','Titpar::replaceKoordinator/$1');
+        $routes->post('replace-koordinator/(:num)','Titpar::replaceKoordinator/$1', $manage);
 
         $routes->get('search-koordinator-replacement/(:num)','Titpar::searchKoordinatorReplacement/$1');
-        $routes->post('update-shift/(:num)', 'Titpar::updateShift/$1');
-         $routes->post(
-            'make-koordinator/(:num)',
-            'Titpar::makeKoordinator/$1'
-        );
+        $routes->post('update-shift/(:num)', 'Titpar::updateShift/$1', $manage);
+        $routes->post('make-koordinator/(:num)', 'Titpar::makeKoordinator/$1', $manage);
     });
 
     // TITPAR GRUP
-    $routes->group('titpargrup', function ($routes) {
+    $routes->group('titpargrup', function ($routes) use ($manage) {
         $routes->get('/', 'Titpargrup::index');
         $routes->post('data', 'Titpargrup::data');
         $routes->get('create', 'Titpargrup::create');
-        $routes->post('store', 'Titpargrup::store');
+        $routes->post('store', 'Titpargrup::store', $manage);
         $routes->get('edit/(:num)', 'Titpargrup::edit/$1');
-        $routes->post('update/(:num)', 'Titpargrup::update/$1');
-        $routes->get('delete/(:num)', 'Titpargrup::delete/$1');
+        $routes->post('update/(:num)', 'Titpargrup::update/$1', $manage);
+        $routes->get('delete/(:num)', 'Titpargrup::delete/$1', $manage);
     });
 
     // KENDALA (BACKOFFICE/ADMIN)
     $routes->get('kendalaindex', 'SisparmaApp::kendalaindex');
     $routes->post('kendaladata', 'SisparmaApp::kendaladata');
-    $routes->get('kendalaadmin', 'SisparmaApp::kendalaAdminForm', ['filter' => 'role:0,1,2,3']);
-    $routes->post('kendalaadminsave', 'SisparmaApp::kendalaAdminSave', ['filter' => 'role:0,1,2,3']);
-    $routes->group('kendala', function ($routes) {
-        $routes->post('approve', 'SisparmaApp::approve', ['filter' => 'role:0,1,2,3']);
-        $routes->post('reject', 'SisparmaApp::reject', ['filter' => 'role:0,1,2,3']);
-        $routes->post('updatePotongan', 'SisparmaApp::updatePotongan', ['filter' => 'role:0,1,2,3']);
+    $routes->get('kendalaadmin', 'SisparmaApp::kendalaAdminForm', $manage);
+    $routes->post('kendalaadminsave', 'SisparmaApp::kendalaAdminSave', $manage);
+    $routes->group('kendala', function ($routes) use ($manage) {
+        $routes->post('approve', 'SisparmaApp::approve', $manage);
+        $routes->post('reject', 'SisparmaApp::reject', $manage);
+        $routes->post('updatePotongan', 'SisparmaApp::updatePotongan', $manage);
     });
 
     // ADMIN PERIJINAN / KTA (NAMESPACE: Admin)
-    $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], function ($routes) {
+    $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], function ($routes) use ($manage) {
         $routes->post('maintenance/hash-legacy-passwords', 'MaintenanceController::hashLegacyPasswords', ['filter' => ['csrf', 'role:0']]);
         $routes->get('pendaftaran-anggota', 'PendaftaranAnggotaController::index');
-        $routes->post('pendaftaran-anggota/perbaikan/(:num)', 'PendaftaranAnggotaController::requestCorrection/$1', ['filter'=>'csrf']);
-        $routes->post('pendaftaran-anggota/approve/(:num)', 'PendaftaranAnggotaController::approve/$1', ['filter' => 'csrf']);
-        $routes->post('pendaftaran-anggota/reject/(:num)', 'PendaftaranAnggotaController::reject/$1', ['filter' => 'csrf']);
+        $routes->post('pendaftaran-anggota/perbaikan/(:num)', 'PendaftaranAnggotaController::requestCorrection/$1', ['filter' => ['csrf', 'role:0,1,2,3']]);
+        $routes->post('pendaftaran-anggota/approve/(:num)', 'PendaftaranAnggotaController::approve/$1', ['filter' => ['csrf', 'role:0,1,2,3']]);
+        $routes->post('pendaftaran-anggota/reject/(:num)', 'PendaftaranAnggotaController::reject/$1', ['filter' => ['csrf', 'role:0,1,2,3']]);
         $routes->get('pendaftaran-anggota/detail/(:num)', 'PendaftaranAnggotaController::detail/$1');
         $routes->get('pendaftaran-anggota/dokumen/(:num)/(:segment)', 'PendaftaranAnggotaController::document/$1/$2');
-        
-        $routes->group('register', function ($routes) {
+
+        $routes->group('register', function ($routes) use ($manage) {
             $routes->get('/', 'RegisterController::index');
             $routes->get('detail/(:num)', 'RegisterController::detail/$1');
-            $routes->post('update-informasi', 'RegisterController::updateInformasi');
-            $routes->post('update-foto', 'RegisterController::updateFoto');
-            $routes->post('approve', 'RegisterController::approveMember');
+            $routes->post('update-informasi', 'RegisterController::updateInformasi', $manage);
+            $routes->post('update-foto', 'RegisterController::updateFoto', $manage);
+            $routes->post('approve', 'RegisterController::approveMember', $manage);
             $routes->get('print-penunjukan/(:num)', 'RegisterController::printPenunjukan/$1');
         });
 
-        $routes->group('titpar', function ($routes) {
+        $routes->group('titpar', function ($routes) use ($manage) {
             $routes->get('detail/(:num)', 'TitparController::detail/$1');
-            $routes->post('update/(:num)', 'TitparController::update/$1');
-            $routes->post('kondisi/(:num)', 'TitparController::updateKondisi/$1');
-            $routes->post('potensi/(:num)', 'TitparController::updatePotensi/$1');
-            $routes->post('upload/(:num)', 'TitparController::updateFoto/$1');
+            $routes->post('update/(:num)', 'TitparController::update/$1', $manage);
+            $routes->post('kondisi/(:num)', 'TitparController::updateKondisi/$1', $manage);
+            $routes->post('potensi/(:num)', 'TitparController::updatePotensi/$1', $manage);
+            $routes->post('upload/(:num)', 'TitparController::updateFoto/$1', $manage);
             $routes->get('print/(:num)', 'TitparController::print/$1');
         });
 
-        $routes->group('anggota', function ($routes) {
+        $routes->group('anggota', function ($routes) use ($manage) {
             $routes->get('detail/(:num)', 'AnggotaController::detail/$1');
-            $routes->post('update/(:num)', 'AnggotaController::update/$1');
-            $routes->post('upload/(:num)', 'AnggotaController::updateFoto/$1');
+            $routes->post('update/(:num)', 'AnggotaController::update/$1', $manage);
+            $routes->post('upload/(:num)', 'AnggotaController::updateFoto/$1', $manage);
         });
-        $routes->group('anggota-perubahan', function ($routes) {
+        $routes->group('anggota-perubahan', function ($routes) use ($manage) {
             $routes->get('/', 'AnggotaPerubahanController::index');
-            $routes->post('approve/(:num)', 'AnggotaPerubahanController::approve/$1');
-            $routes->post('reject/(:num)', 'AnggotaPerubahanController::reject/$1');
-            $routes->post('rotate-file/(:segment)', 'AnggotaPerubahanController::rotateFile/$1');
+            $routes->post('approve/(:num)', 'AnggotaPerubahanController::approve/$1', $manage);
+            $routes->post('reject/(:num)', 'AnggotaPerubahanController::reject/$1', $manage);
+            $routes->post('rotate-file/(:segment)', 'AnggotaPerubahanController::rotateFile/$1', $manage);
         });
-        $routes->group('kta-perpanjangan', function ($routes) {
+        $routes->group('kta-perpanjangan', function ($routes) use ($manage) {
             $routes->get('/', 'KtaPerpanjanganController::index');
             $routes->post('data', 'KtaPerpanjanganController::data');
             $routes->get('members/(:num)', 'KtaPerpanjanganController::members/$1');
-            $routes->post('approve/(:num)', 'KtaPerpanjanganController::approve/$1');
-            $routes->post('reject/(:num)', 'KtaPerpanjanganController::reject/$1');
-            $routes->post('rotate/(:num)/(:segment)', 'KtaPerpanjanganController::rotate/$1/$2');
-            $routes->post('rotate-file/(:segment)', 'KtaPerpanjanganController::rotateFile/$1');
+            $routes->post('approve/(:num)', 'KtaPerpanjanganController::approve/$1', $manage);
+            $routes->post('reject/(:num)', 'KtaPerpanjanganController::reject/$1', $manage);
+            $routes->post('rotate/(:num)/(:segment)', 'KtaPerpanjanganController::rotate/$1/$2', $manage);
+            $routes->post('rotate-file/(:segment)', 'KtaPerpanjanganController::rotateFile/$1', $manage);
         });
     });
 
     // BACKOFFICE KTA
-    $routes->post('register/save-catatan', 'Admin\RegisterController::saveCatatan'); // Admin context fallback
+    $routes->post('register/save-catatan', 'Admin\RegisterController::saveCatatan', $manage); // Admin context fallback
     $routes->post('kta/data', 'Admin\RegisterController::data');
     $routes->group('perijinan', function ($routes) {
         $routes->get('/', 'RegisterController::admin');
     });
-    $routes->post('kta/registeranggota', 'KtaController::registerAnggota');
-    $routes->post('kta/approve', 'KtaController::approve');
-    $routes->post('kta/reject', 'KtaController::reject');
-    $routes->post('kta/penunjukan-upload', 'KtaUploadController::uploadPenunjukan');
-    $routes->get('preview/penunjukan/(:any)', 'PreviewController::penunjukan/$1');
+    $routes->post('kta/registeranggota', 'KtaController::registerAnggota', $manage);
+    $routes->post('kta/approve', 'KtaController::approve', $manage);
+    $routes->post('kta/reject', 'KtaController::reject', $manage);
+    $routes->post('kta/penunjukan-upload', 'KtaUploadController::uploadPenunjukan', $manage);
 
     // CHAT (BACKEND INTERFACE)
-    $routes->group('chat-room', function ($routes) {
+    $routes->group('chat-room', function ($routes) use ($manage) {
         $routes->get('/', 'ChatRoom::index');
         $routes->post('data', 'ChatRoom::data');
         $routes->get('(:num)', 'ChatMessage::index/$1');
         $routes->get('(:num)/messages', 'ChatMessage::fetch/$1');
-        $routes->post('send', 'ChatMessage::send');
+        $routes->post('send', 'ChatMessage::send', $manage);
         $routes->get('new', 'ChatRoom::new');
-        $routes->post('admin-start', 'ChatRoom::adminStart');
+        $routes->post('admin-start', 'ChatRoom::adminStart', $manage);
         $routes->get('search-client', 'ChatRoom::searchClient');
     });
 
     // IMPORT
     $routes->get('import', 'ImportController::import');
-    $routes->post('import-csv', 'ImportController::importCsv');
-    $routes->get('import/photos', 'ImportController::downloadAllPhotos');
-    $routes->get('import/sync-anggota-foto', 'ImportController::syncAnggotaFoto');
+    $routes->post('import-csv', 'ImportController::importCsv', $manage);
+    $routes->get('import/photos', 'ImportController::downloadAllPhotos', $manage);
+    $routes->get('import/sync-anggota-foto', 'ImportController::syncAnggotaFoto', $manage);
     $routes->match(['get', 'post'], 'import/anggota-foto-json', 'ImportController::importAnggotaFotoJson', ['filter' => ['csrf', 'role:0,1,2,3']]);
-    $routes->get('import/anggota-foto-json/hasil', 'ImportController::hasilImportAnggotaFotoJson', ['filter' => 'role:0,1,2,3']);
+    $routes->get('import/anggota-foto-json/hasil', 'ImportController::hasilImportAnggotaFotoJson', $manage);
 
     // BANK JATIM API INTEGRATION
-    $routes->group('api/jatim', function ($routes) {
-        $routes->get('getaccesstoken', 'JatimController::get_access_token');
-        $routes->get('signatureaccesstoken', 'JatimController::signature_access_token');
-        $routes->get('getsignature', 'Jatim::getSignature');
-        $routes->get('inquiry-va', 'Jatim::inquiryva');
-        $routes->get('create-va', 'Jatim::createva');
+    $routes->group('api/jatim', function ($routes) use ($manage) {
+        $routes->get('getaccesstoken', 'JatimController::get_access_token', $manage);
+        $routes->get('signatureaccesstoken', 'JatimController::signature_access_token', $manage);
+        $routes->get('getsignature', 'Jatim::getSignature', $manage);
+        $routes->get('inquiry-va', 'Jatim::inquiryva', $manage);
+        $routes->get('create-va', 'Jatim::createva', $manage);
     });
 });
 
