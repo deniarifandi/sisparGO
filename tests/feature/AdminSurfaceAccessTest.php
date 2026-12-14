@@ -60,8 +60,7 @@ final class AdminSurfaceAccessTest extends DatabaseTestCase
             'content' => 'Tidak boleh tersimpan.',
         ]);
 
-        $result->assertStatus(403);
-        $result->assertJSONFragment(['status' => 'error']);
+        $result->assertStatus(302);
 
         $row = $this->db->table('legal_documents')->where('legal_id', 1)->get()->getRowArray();
         $this->assertSame('Kebijakan Privasi Fixture', $row['title']);

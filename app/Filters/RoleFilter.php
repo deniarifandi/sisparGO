@@ -61,6 +61,12 @@ class RoleFilter implements FilterInterface
             return redirect()->to(base_url('/'))->with('error', $message);
         }
 
+        // Form POST biasa (bukan AJAX) tidak perlu JSON mentah.
+        $isApi = str_starts_with(ltrim($request->getUri()->getPath(), '/'), 'api/');
+        if (! $wantsJson && ! $isApi) {
+            return redirect()->to(base_url('/'))->with('error', $message);
+        }
+
         return service('response')
             ->setStatusCode($status)
             ->setJSON(['status' => 'error', 'message' => $message]);

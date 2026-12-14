@@ -16,10 +16,28 @@ final class WebhookNotifyDbTest extends DatabaseTestCase
     use FeatureTestTrait;
 
     private const PATH = 'api/v1.0/transfer-va/va-notify';
+    private const SECRET = 'test-webhook-secret';
+    private const TIMESTAMP = '2026-09-02T10:00:00+07:00';
+    private const BEARER = 'test-bearer';
+
+    private function postSigned(array $payload)
+    {
+        $body = json_encode($payload);
+        $minified = json_encode(json_decode($body));
+        $stringToSign = 'POST:/v1.0/transfer-va/va-notify:' . self::BEARER . ':'
+            . strtolower(hash('sha256', (string) $minified)) . ':' . self::TIMESTAMP;
+        $signature = base64_encode(hash_hmac('sha512', $stringToSign, self::SECRET, true));
+
+        return $this->withHeaders([
+            'X-SIGNATURE' => $signature,
+            'X-TIMESTAMP' => self::TIMESTAMP,
+            'Authorization' => 'Bearer ' . self::BEARER,
+        ])->withBody($body)->post(self::PATH);
+    }
 
     public function testValidPayloadIsStoredInTransaksi(): void
     {
-        $result = $this->withBody(json_encode($this->payload()))->post(self::PATH);
+        $result = $this->postSigned($this->payload());
 
         $result->assertStatus(200);
         $result->assertJSONFragment(['responseCode' => '2000000']);
@@ -38,10 +56,8 @@ final class WebhookNotifyDbTest extends DatabaseTestCase
 
     public function testDuplicateReferenceOnSameDateIsWrittenToDump(): void
     {
-        $body = json_encode($this->payload());
-
-        $this->withBody($body)->post(self::PATH)->assertStatus(200);
-        $this->withBody($body)->post(self::PATH)->assertStatus(200);
+        $this->postSigned($this->payload())->assertStatus(200);
+        $this->postSigned($this->payload())->assertStatus(200);
 
         $this->assertSame(1, $this->db->table('transaksi')->where('coreReferenceNo', 'FT260902ABCD1234')->countAllResults());
         $this->assertSame(1, $this->db->table('dump_transaksi')->where('coreReferenceNo', 'FT260902ABCD1234')->countAllResults());
@@ -56,8 +72,8 @@ final class WebhookNotifyDbTest extends DatabaseTestCase
         $second = $this->payload();
         $second['transactionDate'] = '2026-09-03T10:00:00+07:00';
 
-        $this->withBody(json_encode($first))->post(self::PATH)->assertStatus(200);
-        $this->withBody(json_encode($second))->post(self::PATH)->assertStatus(200);
+        $this->postSigned($first)->assertStatus(200);
+        $this->postSigned($second)->assertStatus(200);
 
         $this->assertSame(2, $this->db->table('transaksi')->where('coreReferenceNo', 'FT260902ABCD1234')->countAllResults());
         $this->assertSame(0, $this->db->table('dump_transaksi')->countAllResults());

@@ -18,6 +18,36 @@ final class WebhookNotifyTest extends CIUnitTestCase
     use FeatureTestTrait;
 
     private const PATH = 'api/v1.0/transfer-va/va-notify';
+    private const SECRET = 'test-webhook-secret';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $config = config('BankJatim');
+        $config->enabled = true;
+        $config->webhookSecret = self::SECRET;
+    }
+
+    protected function tearDown(): void
+    {
+        $config = config('BankJatim');
+        $config->enabled = false;
+        $config->webhookSecret = '';
+
+        parent::tearDown();
+    }
+
+    public function testDisabledIntegrationIsRejected(): void
+    {
+        $config = config('BankJatim');
+        $config->enabled = false;
+
+        $result = $this->postRaw(json_encode($this->validPayload()));
+
+        $result->assertStatus(503);
+        $result->assertJSONFragment(['responseCode' => '5030000']);
+    }
 
     private function postRaw(string $body)
     {

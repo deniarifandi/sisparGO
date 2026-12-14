@@ -56,8 +56,7 @@ final class KendalaManagementDbTest extends DatabaseTestCase
     {
         $result = $this->adminSession(4, 4)->post('kendala/approve', ['id' => 2]);
 
-        $result->assertStatus(403);
-        $result->assertJSONFragment(['status' => 'error']);
+        $result->assertStatus(302);
 
         $this->assertSame('0', (string) $this->kendala(2)['approval']);
     }

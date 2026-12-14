@@ -32,6 +32,22 @@ jobs:
       - name: Validasi composer.json
         run: composer validate --no-check-publish
 
+      - name: Cek key .env.example
+        shell: bash
+        run: |
+          keys="bankJatim.enabled bankJatim.webhookSecret FCM_PROJECT_ID FCM_SERVICE_ACCOUNT_PATH login.maxAttempts login.lockoutMinutes TURNSTILE_SITE_KEY"
+          fail=0
+          for key in $keys; do
+            if ! grep -qE "^#? *${key} *=" .env.example; then
+              echo "::error::.env.example tidak memuat key ${key}"
+              fail=1
+            fi
+          done
+          exit "$fail"
+
+      - name: Lint workflow YAML
+        run: docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:latest
+
       - name: Lint seluruh berkas PHP
         shell: bash
         run: |

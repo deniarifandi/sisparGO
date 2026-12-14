@@ -364,27 +364,29 @@ $routes->group('api', function ($routes) {
     $routes->get('wilayah/kelurahan/(:segment)', 'Anggota::kelurahan/$1');
 
     // App Authentication & Core Data
+    $memberApi = ['filter' => 'authToken'];
+
     $routes->post('loginapp', 'Home::loginApp');
     $routes->post('loginapp/ganti-password-awal', 'Home::changeInitialPassword');
-    $routes->get('listTransaksiApp/(:num)', 'SisparmaApp::listTransaksiApp/$1');
-    $routes->get('listTagihanApp/(:num)', 'SisparmaApp::listTagihanApp/$1');
-    $routes->get('detailVaApp/(:num)', 'SisparmaApp::detailVaApp/$1');
-    $routes->get('transaksi/va/(:num)/potensi-realisasi', 'PotensiRealisasiApi::bulanan/$1');
-    $routes->get('transaksi/va/(:num)/potensi-realisasi/tahunan', 'PotensiRealisasiApi::tahunan/$1');
-    $routes->get('detailAnggotaApp/(:num)', 'SisparmaApp::detailAnggotaApp/$1');
-    $routes->get('detailTitparApp/(:num)', 'SisparmaApp::detailTitparApp/$1');
-    $routes->get('targetSetoranApp/(:num)', 'SisparmaApp::targetSetoranApp/$1');
-    $routes->get('kekuranganTagihanApp/(:num)', 'SisparmaApp::kekuranganTagihanApp/$1');
-    $routes->get('profilApp/(:num)', 'SisparmaApp::profilApp/$1');
-    $routes->get('kta/perpanjangan/(:num)', 'SisparmaApp::listPerpanjanganKta/$1');
-    $routes->get('kta/perpanjangan/(:num)/members', 'SisparmaApp::anggotaPerpanjanganKta/$1');
-    $routes->get('anggotaAktifApp', 'SisparmaApp::anggotaAktifApp');
-    $routes->post('kta/perpanjangan/(:num)', 'SisparmaApp::ajukanPerpanjanganKta/$1');
-    $routes->get('kta/perpanjangan/(:num)/status', 'SisparmaApp::statusPerpanjanganKta/$1');
-    $routes->post('profilApp/(:num)/perubahan', 'SisparmaApp::ajukanPerubahanProfil/$1');
-    $routes->get('profilApp/(:num)/perubahan', 'SisparmaApp::statusPerubahanProfil/$1');
-    $routes->get('ktaAnggotaApp/(:num)', 'Titpar::ktaAnggotaApi/$1');
-    $routes->get('ktaProfilApp/(:num)', 'Titpar::ktaProfilApi/$1');
+    $routes->get('listTransaksiApp/(:num)', 'SisparmaApp::listTransaksiApp/$1', $memberApi);
+    $routes->get('listTagihanApp/(:num)', 'SisparmaApp::listTagihanApp/$1', $memberApi);
+    $routes->get('detailVaApp/(:num)', 'SisparmaApp::detailVaApp/$1', $memberApi);
+    $routes->get('transaksi/va/(:num)/potensi-realisasi', 'PotensiRealisasiApi::bulanan/$1', $memberApi);
+    $routes->get('transaksi/va/(:num)/potensi-realisasi/tahunan', 'PotensiRealisasiApi::tahunan/$1', $memberApi);
+    $routes->get('detailAnggotaApp/(:num)', 'SisparmaApp::detailAnggotaApp/$1', $memberApi);
+    $routes->get('detailTitparApp/(:num)', 'SisparmaApp::detailTitparApp/$1', $memberApi);
+    $routes->get('targetSetoranApp/(:num)', 'SisparmaApp::targetSetoranApp/$1', $memberApi);
+    $routes->get('kekuranganTagihanApp/(:num)', 'SisparmaApp::kekuranganTagihanApp/$1', $memberApi);
+    $routes->get('profilApp/(:num)', 'SisparmaApp::profilApp/$1', $memberApi);
+    $routes->get('kta/perpanjangan/(:num)', 'SisparmaApp::listPerpanjanganKta/$1', $memberApi);
+    $routes->get('kta/perpanjangan/(:num)/members', 'SisparmaApp::anggotaPerpanjanganKta/$1', $memberApi);
+    $routes->get('anggotaAktifApp', 'SisparmaApp::anggotaAktifApp', $memberApi);
+    $routes->post('kta/perpanjangan/(:num)', 'SisparmaApp::ajukanPerpanjanganKta/$1', $memberApi);
+    $routes->get('kta/perpanjangan/(:num)/status', 'SisparmaApp::statusPerpanjanganKta/$1', $memberApi);
+    $routes->post('profilApp/(:num)/perubahan', 'SisparmaApp::ajukanPerubahanProfil/$1', $memberApi);
+    $routes->get('profilApp/(:num)/perubahan', 'SisparmaApp::statusPerubahanProfil/$1', $memberApi);
+    $routes->get('ktaAnggotaApp/(:num)', 'Titpar::ktaAnggotaApi/$1', $memberApi);
+    $routes->get('ktaProfilApp/(:num)', 'Titpar::ktaProfilApi/$1', $memberApi);
 
     // KTA Upload API
     $routes->post('upload/(:segment)', 'KtaUploadController::upload/$1');

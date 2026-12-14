@@ -2,28 +2,39 @@
 
 namespace Tests\Feature;
 
-use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Database\FixtureDatabase;
+use Tests\Support\DatabaseTestCase;
 
 /**
- * Characterization tests for the potensi/realisasi API input contract.
- *
- * The `tahun` guard runs before any database access, so these tests are safe
- * without fixtures. Happy-path aggregation is covered by the manual test
- * tests/manual/realisasi_performance.php.
+ * Characterization tests for the potensi/realisasi API input contract and
+ * ownership guard. Requests use the fixture member token.
  */
-final class PotensiRealisasiApiTest extends CIUnitTestCase
+final class PotensiRealisasiApiTest extends DatabaseTestCase
 {
     use FeatureTestTrait;
+
+    private function apiGet(string $path)
+    {
+        return $this->withHeaders(['Authorization' => 'Bearer ' . FixtureDatabase::API_TOKEN])
+            ->get($path);
+    }
 
     #[DataProvider('invalidYearProvider')]
     public function testInvalidYearIsRejected(string $tahun): void
     {
-        $result = $this->get('api/transaksi/va/123/potensi-realisasi?tahun=' . rawurlencode($tahun));
+        $result = $this->apiGet('api/transaksi/va/' . FixtureDatabase::VA . '/potensi-realisasi?tahun=' . rawurlencode($tahun));
 
         $result->assertStatus(400);
         $result->assertJSONFragment(['status' => 'error']);
+    }
+
+    public function testForeignVaIsRejected(): void
+    {
+        $result = $this->apiGet('api/transaksi/va/9999999999999999/potensi-realisasi?tahun=2025');
+
+        $result->assertStatus(403);
     }
 
     public static function invalidYearProvider(): array
@@ -40,7 +51,7 @@ final class PotensiRealisasiApiTest extends CIUnitTestCase
 
     public function testInvalidYearIsRejectedForYearlyEndpoint(): void
     {
-        $result = $this->get('api/transaksi/va/123/potensi-realisasi/tahunan?tahun=abc');
+        $result = $this->apiGet('api/transaksi/va/' . FixtureDatabase::VA . '/potensi-realisasi/tahunan?tahun=abc');
 
         $result->assertStatus(400);
         $result->assertJSONFragment(['status' => 'error']);

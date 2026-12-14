@@ -15,17 +15,20 @@ abstract class DatabaseTestCase extends CIUnitTestCase
 
     private bool $hadWebhookSecret = false;
     private mixed $previousWebhookSecret = null;
+    private bool $hadBankEnabled = false;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        // Characterization tests exercise the transition mode: signature
-        // verification is skipped and only payload validation is asserted.
-        $this->hadWebhookSecret = array_key_exists('bankJatim.webhookSecret', $_ENV);
-        $this->previousWebhookSecret = $_ENV['bankJatim.webhookSecret'] ?? null;
-        $_ENV['bankJatim.webhookSecret'] = '';
-        $_SERVER['bankJatim.webhookSecret'] = '';
+        // Integrasi bank diuji dalam mode aktif dengan secret uji; webhook
+        // menolak request selama `enabled = false`.
+        $config = config('BankJatim');
+        $this->hadBankEnabled = $config->enabled;
+        $this->hadWebhookSecret = $config->webhookSecret !== '';
+        $this->previousWebhookSecret = $config->webhookSecret;
+        $config->enabled = true;
+        $config->webhookSecret = 'test-webhook-secret';
 
         $this->db = Database::connect('tests');
         FixtureDatabase::reset($this->db);
@@ -33,12 +36,9 @@ abstract class DatabaseTestCase extends CIUnitTestCase
 
     protected function tearDown(): void
     {
-        if ($this->hadWebhookSecret) {
-            $_ENV['bankJatim.webhookSecret'] = $this->previousWebhookSecret;
-        } else {
-            unset($_ENV['bankJatim.webhookSecret']);
-        }
-        unset($_SERVER['bankJatim.webhookSecret']);
+        $config = config('BankJatim');
+        $config->enabled = $this->hadBankEnabled;
+        $config->webhookSecret = $this->hadWebhookSecret ? (string) $this->previousWebhookSecret : '';
 
         parent::tearDown();
     }

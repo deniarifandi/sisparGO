@@ -71,17 +71,19 @@ final class PotensiRealisasiDbTest extends DatabaseTestCase
         $this->assertArrayHasKey('tahunan', $json['data']);
     }
 
-    public function testUnknownVaReturnsNotFound(): void
+    public function testUnknownVaReturnsForbidden(): void
     {
-        $result = $this->get('api/transaksi/va/99999999/potensi-realisasi?tahun=' . self::YEAR);
+        $result = $this->withHeaders(['Authorization' => 'Bearer ' . FixtureDatabase::API_TOKEN])
+            ->get('api/transaksi/va/99999999/potensi-realisasi?tahun=' . self::YEAR);
 
-        $result->assertStatus(404);
-        $result->assertJSONFragment(['status' => 'error']);
+        $result->assertStatus(403);
+        $result->assertJSONFragment(['status' => false]);
     }
 
     private function getJson(string $path): array
     {
-        $result = $this->get($path);
+        $result = $this->withHeaders(['Authorization' => 'Bearer ' . FixtureDatabase::API_TOKEN])
+            ->get($path);
         $result->assertStatus(200);
         $result->assertJSONFragment(['status' => 'success']);
 

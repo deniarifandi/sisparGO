@@ -21,7 +21,6 @@ application/logs/*
 .env
 php.ini
 /public/uploads/
-Dockerfile
 potensi_riwayat (1).sql
 potensi_riwayat.sql
 public/images/1. katia.docx

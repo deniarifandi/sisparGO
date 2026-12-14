@@ -20,6 +20,13 @@ class Sisparma extends BaseController
         // ====================================================================
         $rawBody = (string) $this->request->getBody();
                 $reqHeaders = function_exists('getallheaders') ? getallheaders() : [];
+                // Header dari objek request (tersedia juga di CLI/test).
+                foreach (['X-SIGNATURE', 'X-TIMESTAMP', 'Authorization', 'Url-Path'] as $headerName) {
+                    $value = $this->request->getHeaderLine($headerName);
+                    if ($value !== '') {
+                        $reqHeaders[$headerName] = $value;
+                    }
+                }
                 $clientIp  = $this->request->getIPAddress();
 
                 // Pastikan writable/logs/ ada (CI4 biasanya auto-create, tapi jaga-jaga)
@@ -47,15 +54,12 @@ class Sisparma extends BaseController
         ];
         log_message('info', '[VA-NOTIFY] ' . json_encode($logPayload));
 
-        // ====================================================================
-        // P0-Lapis B: Verifikasi signature SNAP (HMAC-SHA512)
-        // Secret dari .env bankJatim.webhookSecret.
-        // KOSONG  = skip verifikasi (mode transisi, log SKIPPED)
-        // TERISI  = signature salah -> 401, webhook asli bank tetap lolos
-        // Formula: HMAC-SHA512( "POST:<path>:<bearerToken>:<sha256(bodyMinified)>:<X-TIMESTAMP>" , secret )
-        // Path dicocokkan dengan header Url-Path dari bank, fallback kandidat standar.
-        // ====================================================================
-        $this->verifyBankSignature($rawBody, $reqHeaders, $clientIp);
+        $config = config('BankJatim');
+
+        if (!$config->enabled) {
+            log_message('warning', '[VA-NOTIFY] REJECTED integrasi bank belum aktif ip=' . $clientIp);
+            return $this->vaNotifyResponse(503, "5030000", "Bank integration is not enabled");
+        }
 
         // Read and decode JSON input
         $input = $rawBody;
@@ -76,6 +80,12 @@ class Sisparma extends BaseController
         if ($validationError !== null) {
             log_message('warning', '[VA-NOTIFY] Invalid payload value: ' . $validationError . ' ip=' . $clientIp . ' coreRef=' . ($data['coreReferenceNo'] ?? '-'));
             return $this->vaNotifyResponse(400, "4000002", "Invalid JSON structure");
+        }
+
+        // Verifikasi signature SNAP setelah payload lolos validasi.
+        $signatureResponse = $this->verifyBankSignature($rawBody, $reqHeaders, $clientIp);
+        if ($signatureResponse !== null) {
+            return $signatureResponse;
         }
 
     // Process the request (add your logic here)
@@ -249,13 +259,14 @@ class Sisparma extends BaseController
      * - Kosong -> SKIPPED (mode transisi)
      * - Secret terisi + signature tidak cocok -> 401 (stop eksekusi)
      */
-    private function verifyBankSignature(string $rawBody, array $headerBag, string $clientIp): void
+    private function verifyBankSignature(string $rawBody, array $headerBag, string $clientIp)
     {
-        $secret = env('bankJatim.webhookSecret', '');
+        $config = config('BankJatim');
+        $secret = trim((string) $config->webhookSecret);
 
-        if ($secret === null || trim((string) $secret) === '') {
-            log_message('info', '[VA-NOTIFY] SIGNATURE_CHECK=SKIPPED (bankJatim.webhookSecret kosong di .env)');
-            return;
+        if ($secret === '') {
+            log_message('error', '[VA-NOTIFY] SIGNATURE_CHECK=MISCONFIGURED webhookSecret kosong padahal integrasi aktif');
+            return $this->vaNotifyResponse(503, "5030001", "Bank webhook secret is not configured");
         }
 
         $sigReceived = $headerBag['X-SIGNATURE'] ?? ($headerBag['x-signature'] ?? '');
@@ -265,12 +276,7 @@ class Sisparma extends BaseController
 
         if ($sigReceived === '' || $timestamp === '') {
             log_message('warning', '[VA-NOTIFY] SIGNATURE_CHECK=FAILED missing-headers ip=' . $clientIp);
-            http_response_code(401);
-            echo json_encode([
-                "responseCode" => "4010000",
-                "responseMessage" => "Unauthorized. Missing signature headers."
-            ]);
-            exit;
+            return $this->vaNotifyResponse(401, "4010000", "Unauthorized. Missing signature headers.");
         }
 
         // Bearer token: header bank "Authorization: Bearer <jwt>"
@@ -309,15 +315,12 @@ class Sisparma extends BaseController
                 . ' paths_tried=' . implode('|', $triedSts)
                 . ' ts=' . $timestamp
                 . ' body_sha256=' . $bodyHash);
-            http_response_code(401);
-            echo json_encode([
-                "responseCode" => "4010000",
-                "responseMessage" => "Unauthorized. Signature verification failed."
-            ]);
-            exit;
+            return $this->vaNotifyResponse(401, "4010000", "Unauthorized. Signature verification failed.");
         }
 
         log_message('info', '[VA-NOTIFY] SIGNATURE_CHECK=PASSED path=' . $triedSts[0] . ' ip=' . $clientIp);
+
+        return null;
     }
 
 }

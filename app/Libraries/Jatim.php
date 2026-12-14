@@ -25,15 +25,17 @@ class Jatim
     private $value = null;
 
     function __construct(){
-        // Kredensial SNAP dari .env — TANPA fallback: jika .env hilang, request bank
-        // gagal terlihat jelas (bukan diam-diam pakai secret lama yang tersebar di Git).
-        $this->clientID_15088      = env('bankJatim.clientId_15088');
-        $this->clientSecret_15088  = env('bankJatim.clientSecret_15088');
-        $this->clientID_10325      = env('bankJatim.clientId_10325');
-        $this->clientSecret_10325  = env('bankJatim.clientSecret_10325');
-        $this->partnerID           = env('bankJatim.partnerId');
+        // Kredensial SNAP dari Config\BankJatim (diisi lewat .env). Proyek belum
+        // terhubung ke bank: nilai kosong sampai integrasi diaktifkan.
+        $config = config('BankJatim');
 
-        $this->service_url = "https://majapahit.bankjatim.co.id/snap/rest";
+        $this->clientID_15088      = $config->clientId15088;
+        $this->clientSecret_15088  = $config->clientSecret15088;
+        $this->clientID_10325      = $config->clientId10325;
+        $this->clientSecret_10325  = $config->clientSecret10325;
+        $this->partnerID           = $config->partnerId;
+
+        $this->service_url = $config->baseUrl;
         date_default_timezone_set("Asia/Bangkok");
 
         $this->getTimestamp();
