@@ -67,7 +67,7 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
     test) agar aplikasi Android punya kontrak resmi.
 16. **CI lanjutan.** Sudah berjalan di `.github/workflows/ci.yml`:
     `composer validate`, `php -l` untuk `app/**` dan `public/**`, serta
-    `vendor/bin/phpunit` (103 test). Sisa: cek key env yang dibaca kode
+    `vendor/bin/phpunit` (106 test). Sisa: cek key env yang dibaca kode
     (`grep bankJatim`, `FCM_*`, `login.*`, `TURNSTILE_*`) dan jalankan
     `tests/manual/` pada environment terjadiwal.
 17. **Seed demo + dump skema baseline** agar onboarding lokal tidak

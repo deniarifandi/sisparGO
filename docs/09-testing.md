@@ -4,7 +4,7 @@
 
 - Folder `tests/` **ada dan ter-version** (`.gitignore` tidak lagi mengabaikan
   `/tests`). Suite dipulihkan dari cabang `refactor/baseline-docs`.
-- `composer test` (alias `phpunit`) **lulus**: **103 test, 324 assertion**
+- `composer test` (alias `phpunit`) **lulus**: **106 test, 338 assertion**
   (PHPUnit 11.5, PHP 8.2).
 - Sebagian test memakai fixture SQLite (`tests/_support/Database/`), jadi tidak
   memerlukan database MySQL untuk berjalan.
@@ -19,6 +19,7 @@
 | Berkas | Cakupan |
 | --- | --- |
 | `tests/unit/RoleFilterTest.php` | normalisasi argumen `role:`, 401/403/302 |
+| `tests/unit/ApiTokenAuditTest.php` | pola token, deteksi token ganda/orphan, prune |
 | `tests/unit/SisparmaNotifyValidationTest.php` | validasi payload webhook VA |
 | `tests/feature/AdminSurfaceAccessTest.php` | filter route, legal-documents, impor foto, chat, kelola user, hash legacy |
 | `tests/feature/KendalaAccessTest.php` | kendala backoffice wajib login + role 0–3 |

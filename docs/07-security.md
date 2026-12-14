@@ -6,6 +6,9 @@
 - Password awal akun anggota baru (manual maupun hasil pendaftaran) dibuat acak
   (`RegistrationAccount::temporaryPassword`) dan wajib diganti saat login
   pertama (`must_change_password = 1`).
+- Token API mobile: dibuat acak 64 hex saat login, disimpan per anggota di
+  `api_tokens`; diperiksa dengan `php spark security:api-tokens`
+  (`--prune` untuk token tidak valid/tanpa anggota).
 - Throttle login: maks 5 percobaan / 15 menit (`login.maxAttempts`,
   `login.lockoutMinutes`); pesan error generik anti-enumerasi.
 - Session fixation: `session()->regenerate()` saat login dan saat restore

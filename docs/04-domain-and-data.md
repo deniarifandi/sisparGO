@@ -5,7 +5,7 @@
 | Entitas | Tabel/model | Keterangan |
 | --- | --- | --- |
 | User backoffice | `users` | `user_id`, `username`, `password` (hash), `role`, `nama`. **Tidak ada migrasi di repo**; skema berasal dari dump lama |
-| Token API mobile | `api_tokens` | `token` → `user_id`, dipakai `AuthToken`. **Tidak ada migrasi di repo**; buat manual sesuai skema yang dipakai |
+| Token API mobile | `api_tokens` | `token` → `user_id`, dipakai `AuthToken`; migrasi `2026-12-14-000001_CreateApiTokens`. Periksa dengan `php spark security:api-tokens` |
 | Remember token | `auth_remember_tokens` | `selector`, `token_hash` (SHA-256), `expires_at`, `user_id` |
 | Anggota/jukir | `dishub_anggota` (`DishubAnggotaModel`) | Master anggota; dipakai login app via `anggota_id` |
 | Titik parkir | `dishub_titpar` (`DishubTitparModel`) | Master titik; kolom `jenis_kendaraan`, `surat_penunjukan`, dst. |
@@ -17,7 +17,7 @@
 | Perangkat push | `device_push_tokens` | Token FCM per perangkat (didaftarkan aplikasi Android) |
 | Dokumen legal | `legal_documents` | Dokumen backoffice + API publik |
 
-## Migrasi (14 berkas, Sep–Okt 2026)
+## Migrasi (15 berkas, Sep–Des 2026)
 
 Lokasi: `app/Database/Migrations/`. Urutan kronologis (nama berkas persis):
 
@@ -35,6 +35,8 @@ Lokasi: `app/Database/Migrations/`. Urutan kronologis (nama berkas persis):
 12. `2026-10-23-000001_AddDikelolaDishubRetritype`.
 13. `2026-10-24-000001_AddAdminUtamaRole` — role 2.
 14. `2026-10-27-000001_AdaptLegalDocumentsToSispargo`.
+15. `2026-12-14-000001_CreateApiTokens` — token Bearer mobile (idempotent;
+    database lama yang sudah punya tabel tidak diubah).
 
 Folder `Seeds/` saat ini **hanya berisi `.gitkeep`** — belum ada seeder.
 
