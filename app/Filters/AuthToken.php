@@ -20,7 +20,7 @@ class AuthToken implements FilterInterface
 
         // Tolak token yang bentuknya tidak valid sebelum menyentuh database.
         // Token per-user disimpan di tabel `api_tokens`.
-        if (!preg_match('/^[A-Za-z0-9._~+\/=-]{16,255}$/', $token)) {
+        if (!\App\Libraries\ApiTokenAudit::isValidToken($token)) {
             return service('response')->setJSON([
                 'status' => false,
                 'message' => 'Unauthorized'

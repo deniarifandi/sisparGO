@@ -16,6 +16,7 @@ DROP TABLE IF EXISTS {prefix}dishub_anggota;
 DROP TABLE IF EXISTS {prefix}kelurahan;
 DROP TABLE IF EXISTS {prefix}retritype;
 DROP TABLE IF EXISTS {prefix}legal_documents;
+DROP TABLE IF EXISTS {prefix}api_tokens;
 DROP TABLE IF EXISTS {prefix}users;
 
 CREATE TABLE {prefix}transaksi (
@@ -113,7 +114,7 @@ CREATE TABLE {prefix}users (
     role INTEGER
 );
 
-CREATE TABLE IF NOT EXISTS {prefix}api_tokens (
+CREATE TABLE {prefix}api_tokens (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
     token TEXT NOT NULL,
