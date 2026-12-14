@@ -83,7 +83,7 @@ Proyek **belum terhubung ke bank**. Kredensial disiapkan di
 Route: `POST /api/v1.0/transfer-va/va-notify` → `Sisparma::va_notify`.
 Selama `bankJatim.enabled = false`, semua request ditolak `503` (`5030000`)
 sebelum payload diproses, sehingga tidak ada pembayaran palsu yang tersimpan.
-Inquiry/create VA (`api/jatim/*`) juga memerlukan kredensial yang sama.
+Akses token/signature bank (`api/jatim/getaccesstoken`, `api/jatim/signatureaccesstoken`) juga memerlukan kredensial yang sama.
 
 Saat integrasi diaktifkan (`bankJatim.enabled = true` + `webhookSecret` diisi):
 

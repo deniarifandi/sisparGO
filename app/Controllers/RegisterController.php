@@ -242,6 +242,11 @@ class RegisterController extends BaseController
         return redirect()->back()->with('success', 'Data berhasil diperbarui.');
     }
 
+    public function admin()
+    {
+        return view('register/admin');
+    }
+
     public function saveCatatan()
     {
         $id      = $this->request->getPost('id');

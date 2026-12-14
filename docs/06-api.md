@@ -43,11 +43,11 @@ mensyaratkan login.
 | `legal-documents` | `GET /legal-documents`, `POST save` (+csrf, `role:0,1,2,3`) | `LegalDocuments` |
 | `kendala` (admin) | `GET kendalaindex`, `POST kendaladata`, `GET kendalaadmin` + `POST kendalaadminsave` (`role:0,1,2,3`), `POST kendala/approve\|reject\|updatePotongan` (`role:0,1,2,3`) | `SisparmaApp` |
 | `admin/*` | `pendaftaran-anggota/*`, `register/*`, `titpar/*`, `anggota/*`, `anggota-perubahan/*`, `kta-perpanjangan/*` (`hash-legacy-passwords` sudah dihapus) | `Admin\*` (6 controller) |
-| KTA | `kta/data`, `kta/registeranggota`, `kta/approve`, `kta/reject`, `kta/penunjukan-upload` | `Admin\RegisterController`, `KtaController`, `KtaUploadController` |
+| KTA | `kta/data`, `kta/registeranggota`, `kta/approve`, `kta/reject` | `Admin\RegisterController`, `KtaController` |
 | `perijinan` | `/perijinan` | `RegisterController::admin` |
-| `chat-room/*` | `data`, `{id}`, `{id}/messages`, `send`, `new`, `admin-start`, `search-client` | `ChatRoom`, `ChatMessage` |
+| `chat-room/*` | `data`, `{id}`, `{id}/messages`, `send`, `admin-start`, `search-client` | `ChatRoom`, `ChatMessage` |
 | `import*` | `GET /import`, `POST import-csv`, `GET/POST import/anggota-foto-json`, `GET .../hasil` (`import/photos` dan `import/sync-anggota-foto` sudah dihapus) | `ImportController` — **nonaktif** (`feature.import=false`, semua 404) |
-| `api/jatim/*` | `getaccesstoken`, `signatureaccesstoken`, `getsignature`, `create-va`, `inquiry-va` | `JatimController`, `Jatim` — butuh kredensial bank (nonaktif) |
+| `api/jatim/*` | `getaccesstoken`, `signatureaccesstoken` | `JatimController` — butuh kredensial bank (nonaktif) |
 | `maintenance/git-pull` | GET form + POST run | `SystemMaintenance` (`role:0`; POST + csrf) |
 
 `updatingberita/{id}` dan `sendupdate/{id}/{tipe}` juga berada di backoffice
@@ -65,7 +65,7 @@ mensyaratkan login.
 | `GET/POST /api/profilApp/{id}/perubahan` | `SisparmaApp` | `authToken` + kepemilikan ID |
 | `GET /api/ktaAnggotaApp/{id}`, `GET /api/ktaProfilApp/{id}` | `Titpar` | `authToken` (+ keanggotaan titpar untuk `ktaAnggotaApp`) |
 | `POST /api/pendaftaran-anggota`, `/cek-nik`, `/status`, `/perbaikan`, `/perbaikan/data` | `PengajuanPendaftaran` | — |
-| `POST /api/upload/{jenis}`, `/api/upload/{kesanggupan,keberatan,denah,kk,berita_acara,penunjukan}` | `KtaUploadController` | — |
+| `POST /api/upload/{jenis}` (`foto_ktp`, `kesanggupan`, `keberatan`, `denah`, `kk`, `berita_acara`, `penunjukan`, `anggota_foto`) | `KtaUploadController::upload` | sesi admin role 0–3 atau sesi pendaftaran pemilik NIK |
 | `GET /api/wilayah/*` | `Anggota` | — (data referensi) |
 | `GET kendala/getvalist/{id}`, `getdata/{id}`, `history/{va}`, `POST kendala/upload` | `SisparmaApp` | `authToken` + kepemilikan ID/VA |
 | `GET /api/app/version`, `GET /api/legal-documents` | `AppVersion`, `LegalDocuments` | — |
@@ -105,7 +105,7 @@ Bentuk respons per endpoint (sudah diterapkan dan dikunci test):
 | `POST /api/device-token` | `api\DeviceToken::register` | `status` |
 | `POST /api/chat/*`, `GET /api/chat/*` | `ChatRoom`, `ChatMessage` | `status`, sesuai handler |
 | `GET /api/ktaAnggotaApp/{id}`, `GET /api/ktaProfilApp/{id}` | `Titpar::ktaAnggotaApi`, `ktaProfilApi` | `status`, `data`, `person` |
-| `/api/*` di `SisparmaApp` (`listTransaksiApp`, `profilApp`, `kta/perpanjangan`, `kendala/*`, dll.) | `SisparmaApp` | `status` boolean; sebagian besar handler sudah diganti, belum semua diuji ulang |
+| `/api/*` di `SisparmaApp` (`listTransaksiApp`, `profilApp`, `kta/perpanjangan`, `kendala/*`, dll.) | `SisparmaApp` | `status` boolean (termasuk `kendala/history` dan `kendala/getdata`) |
 | `GET /api/transaksi/va/{va}/potensi-realisasi*` | `PotensiRealisasiApi` | `status`, `data` |
 
 Endpoint yang belum masuk tabel (mis. `POST /api/v1.0/transfer-va/va-notify`,

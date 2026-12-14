@@ -166,7 +166,6 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
         $routes->get('realisasi', 'Potensi::realisasi');
         $routes->post('datatagihan', 'Potensi::datatagihan');
         $routes->get('realisasi/tahunan', 'Potensi::realisasitahunan');
-        $routes->post('datatagihan/tahunan', 'Potensi::datatagihantahunan');
         $routes->get('export', 'Potensi::export');
         $routes->get('export-resume', 'Potensi::exportResume');
     });
@@ -312,7 +311,6 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
     });
 
     // BACKOFFICE KTA
-    $routes->post('register/save-catatan', 'Admin\RegisterController::saveCatatan', $manage); // Admin context fallback
     $routes->post('kta/data', 'Admin\RegisterController::data');
     $routes->group('perijinan', function ($routes) {
         $routes->get('/', 'RegisterController::admin');
@@ -320,7 +318,6 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
     $routes->post('kta/registeranggota', 'KtaController::registerAnggota', $manage);
     $routes->post('kta/approve', 'KtaController::approve', $manage);
     $routes->post('kta/reject', 'KtaController::reject', $manage);
-    $routes->post('kta/penunjukan-upload', 'KtaUploadController::uploadPenunjukan', $manage);
 
     // CHAT (BACKEND INTERFACE)
     $routes->group('chat-room', function ($routes) use ($manage) {
@@ -329,7 +326,6 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
         $routes->get('(:num)', 'ChatMessage::index/$1');
         $routes->get('(:num)/messages', 'ChatMessage::fetch/$1');
         $routes->post('send', 'ChatMessage::send', $manage);
-        $routes->get('new', 'ChatRoom::new');
         $routes->post('admin-start', 'ChatRoom::adminStart', $manage);
         $routes->get('search-client', 'ChatRoom::searchClient');
     });
@@ -344,9 +340,6 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
     $routes->group('api/jatim', function ($routes) use ($manage) {
         $routes->get('getaccesstoken', 'JatimController::get_access_token', $manage);
         $routes->get('signatureaccesstoken', 'JatimController::signature_access_token', $manage);
-        $routes->get('getsignature', 'Jatim::getSignature', $manage);
-        $routes->get('inquiry-va', 'Jatim::inquiryva', $manage);
-        $routes->get('create-va', 'Jatim::createva', $manage);
     });
 });
 
@@ -394,14 +387,6 @@ $routes->group('api', function ($routes) {
 
     // KTA Upload API
     $routes->post('upload/(:segment)', 'KtaUploadController::upload/$1');
-    $routes->group('upload', function ($routes) {
-        $routes->post('kesanggupan', 'KtaUploadController::kesanggupan');
-        $routes->post('keberatan', 'KtaUploadController::keberatan');
-        $routes->post('denah', 'KtaUploadController::denah');
-        $routes->post('kk', 'KtaUploadController::kk');
-        $routes->post('berita_acara', 'KtaUploadController::uploadBeritaAcara');
-        $routes->post('penunjukan', 'KtaUploadController::uploadPenunjukan');
-    });
 
     // Internal Messenger API
     $routes->post('device-token', 'api\DeviceToken::register', ['filter' => 'authToken']);
