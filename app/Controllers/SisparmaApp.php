@@ -1160,10 +1160,12 @@ public function detailVaAppOLD($anggota_id,$bulan,$tahun)
     $db = \Config\Database::connect();
 
     // Subquery to filter titpar by anggota
+    // Status titik parkir ada di dishub_titpar, bukan dishub_titpargrup.
     $subquery = $db->table('dishub_titpargrup')
                    ->select('titpargrup_titparid')
+                   ->join('dishub_titpar', 'dishub_titpar.titpar_id = dishub_titpargrup.titpargrup_titparid')
                    ->where('titpargrup_anggotaid', $anggota_id)
-                   ->where('titpar_status',3)
+                   ->where('dishub_titpar.titpar_status', 3)
                    ->getCompiledSelect();
 
     // Main query
@@ -1202,7 +1204,8 @@ public function detailVaAppOLD($anggota_id,$bulan,$tahun)
     $builder->join('retritype','retritype.retritype_id = dishub_titpar.titpar_retritypeid');
     $builder->join('va_owner','va_owner.va_owner_titpargrupid = dishub_titpargrup.titpargrup_id','left');
     
-    $builder->where("dishub_titpar.titpar_id IN ($subquery)", NULL, FALSE);
+    $titparTable = $db->prefixTable('dishub_titpar');
+    $builder->where("$titparTable.titpar_id IN ($subquery)", NULL, FALSE);
 
     $query = $builder->get();
     $rows = $query->getResultArray();

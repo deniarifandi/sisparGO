@@ -105,6 +105,14 @@ final class ApiContractTest extends DatabaseTestCase
         $this->assertArrayHasKey('data', $json);
     }
 
+    public function testDetailTitparAppUsesStatusAndData(): void
+    {
+        $json = $this->apiGet('api/detailTitparApp/' . FixtureDatabase::ANGGOTA_ID);
+
+        $this->assertTrue($json['status']);
+        $this->assertArrayHasKey('data', $json);
+    }
+
     public function testAnggotaAktifAppUsesStatusAndData(): void
     {
         $json = $this->apiGet('api/anggotaAktifApp');

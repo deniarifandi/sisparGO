@@ -215,7 +215,11 @@ CREATE TABLE {prefix}dishub_titpargrup (
     titpargrup_masaberlakustart TEXT,
     titpargrup_masaberlakuend TEXT,
     titpargrup_status INTEGER DEFAULT 3,
-    titpargrup_staanggota TEXT DEFAULT 'ANGGOTA'
+    titpargrup_staanggota TEXT DEFAULT 'ANGGOTA',
+    titpargrup_namashift INTEGER,
+    titpargrup_shifthari TEXT,
+    titpargrup_shiftjammulai TEXT,
+    titpargrup_shiftjamselesai TEXT
 );
 
 CREATE TABLE {prefix}va_owner (
