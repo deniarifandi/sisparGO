@@ -51,6 +51,15 @@ saat development.
 - Database dari dump yang skemanya sudah ada → JANGAN `migrate` langsung;
   ikuti prosedur baseline (catat versi migrasi yang sudah tercakup dump),
   lalu lanjutkan migrasi berikutnya.
+  - Gejala bila dilewati: `Duplicate column name ...` / `Table ... already exists`
+    karena dump sudah memuat objek migrasi tetapi tabel `migrations` tidak
+    memuat catatannya.
+  - Prosedur: cek `php spark migrate:status`, pastikan objek tiap migrasi
+    tertunda benar-benar ada, lalu `INSERT` baris ke tabel `migrations`
+    (`version`, `class`, `group`, `namespace`, `time`, `batch`).
+  - Migrasi data jangan dijalankan ulang: `HashLegacyDefaultPasswords` (000009),
+    `AddAdminUtamaRole` (000013), `AdaptLegalDocumentsToSispargo` (000014).
+    Periksa dampaknya dulu (role pengguna, teks dokumen legal).
 - Jangan pakai data produksi di lokal tanpa sanitasi.
 
 ## Docker (opsional)
