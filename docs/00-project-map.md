@@ -29,9 +29,9 @@
 | Kebutuhan Android | Endpoint di folder ini | Auth |
 | --- | --- | --- |
 | Login + ganti password awal | `POST /api/loginapp`, `POST /api/loginapp/ganti-password-awal` | — |
-| Transaksi, tagihan, detail VA | `GET /api/listTransaksiApp/{id}\|listTagihanApp/{id}\|detailVaApp/{id}` | — (terbuka, lihat 07-security) |
-| Potensi vs realisasi | `GET /api/transaksi/va/{va}/potensi-realisasi[/tahunan]` (`{va}` angka) | — |
-| Profil, target, KTA, perpanjangan | `GET/POST /api/profilApp\|targetSetoranApp\|kta/perpanjangan/...` | — |
+| Transaksi, tagihan, detail VA | `GET /api/listTransaksiApp/{id}\|listTagihanApp/{id}\|detailVaApp/{id}` | `authToken` + kepemilikan ID |
+| Potensi vs realisasi | `GET /api/transaksi/va/{va}/potensi-realisasi[/tahunan]` (`{va}` angka) | `authToken` + kepemilikan VA |
+| Profil, target, KTA, perpanjangan | `GET/POST /api/profilApp\|targetSetoranApp\|kta/perpanjangan/...` | `authToken` + kepemilikan ID |
 | Pendaftaran anggota | `POST /api/pendaftaran-anggota*` | — |
 | Kendala lapangan | `GET kendala/getvalist\|getdata\|history/{id}`, `POST kendala/upload` | `authToken` + kepemilikan |
 | Upload dokumen | `POST /api/upload/{jenis}` | — |
