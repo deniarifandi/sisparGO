@@ -4,7 +4,7 @@
 
 - Folder `tests/` **ada dan ter-version** (`.gitignore` tidak lagi mengabaikan
   `/tests`). Suite dipulihkan dari cabang `refactor/baseline-docs`.
-- `composer test` (alias `phpunit`) **lulus**: **140 test, 429 assertion**
+- `composer test` (alias `phpunit`) **lulus**: **142 test, 438 assertion**
   (PHPUnit 11.5, PHP 8.2).
 - Sebagian test memakai fixture SQLite (`tests/_support/Database/`), jadi tidak
   memerlukan database MySQL untuk berjalan.
@@ -32,6 +32,7 @@
 | `tests/feature/KendalaApiAccessTest.php` | kendala mobile: `authToken`, penolakan token legacy, kepemilikan ID/VA |
 | `tests/feature/MobileApiAccessTest.php` | endpoint `/api/*` per-ID: `authToken` + kepemilikan data |
 | `tests/feature/ApiContractTest.php` | kontrak bentuk respons `/api/*` untuk Android (`status` boolean, ADR-008 di [99-decisions.md](99-decisions.md)) |
+| `tests/feature/KtaUploadContractTest.php` | amplop error `POST /api/upload/{jenis}` (`status:false`, `message`, `errors`) |
 | `tests/feature/ImportDisabledTest.php` | fitur import nonaktif: route 404 |
 | `tests/feature/WebhookNotifyTest.php` | webhook VA: struktur, format, signature |
 | `tests/feature/PotensiRealisasiApiTest.php` | kontrak `/api/transaksi/va/.../potensi-realisasi` |

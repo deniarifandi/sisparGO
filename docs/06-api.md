@@ -100,7 +100,7 @@ Bentuk respons per endpoint (sudah diterapkan dan dikunci test):
 | `POST /api/pendaftaran-anggota/cek-nik` | `PengajuanPendaftaran::checkNik` | `status`, `available`, `message` |
 | `POST /api/pendaftaran-anggota/status` | `PengajuanPendaftaran::status` | `status`, `data` |
 | `POST /api/pendaftaran-anggota/perbaikan` dan `/perbaikan/data` | `PengajuanPendaftaran` | `status`, `message`/`data` |
-| `POST /api/upload/{jenis}` | `KtaUploadController::upload` | `status`, `message`, `file`, `url` |
+| `POST /api/upload/{jenis}` | `KtaUploadController::upload` | sukses `status`, `message`, `file`, `url`; gagal `status:false`, `message`, `errors` |
 | `POST /api/device-token` | `api\DeviceToken::register` | `status` |
 | `POST /api/chat/*`, `GET /api/chat/*` | `ChatRoom`, `ChatMessage` | `status`, sesuai handler |
 | `GET /api/ktaAnggotaApp/{id}`, `GET /api/ktaProfilApp/{id}` | `Titpar::ktaAnggotaApi`, `ktaProfilApi` | `status`, `data`, `person` |
@@ -117,11 +117,10 @@ bank) belum diperiksa polanya dan tidak termasuk standar ini.
   `profilApp`, `listTransaksiApp`, `detailAnggotaApp`, `anggotaAktifApp`,
   `ktaProfilApp`, `ktaAnggotaApp`, dan `kta/perpanjangan/*/status`.
 
-- **Penyimpangan yang diketahui:** respons **error** `POST /api/upload/{jenis}`
-  masih memakai amplop bawaan CI4 `ResponseTrait::fail()`, yaitu
-  `{"status": <kode HTTP>, "error": ..., "messages": {...}}`. Nilai `status`
-  berupa angka, bukan boolean, dan tidak ada `message`. Belum diselaraskan
-  dengan ADR-008; usulan ada di [10-suggestions.md](10-suggestions.md).
+- Respons **error** `POST /api/upload/{jenis}` sudah memakai amplop ADR-008:
+  `{"status": false, "message": "...", "errors": {"field": "pesan"}}`.
+  Detail per field tetap tersedia di `errors` agar form Android bisa
+  menampilkannya. Dikunci oleh `tests/feature/KtaUploadContractTest.php`.
 - JSON error webhook bank: `{"responseCode":"...","responseMessage":"..."}`.
 - Error role: `RoleFilter` mengembalikan `403` JSON
   (`{"status":"error","message":"Akses ditolak untuk role Anda."}`) untuk

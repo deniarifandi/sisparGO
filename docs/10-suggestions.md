@@ -86,10 +86,9 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
     dan tautan, belum isi. Usulan: perintah yang membandingkan daftar route
     `Routes.php` dengan tabel di `06-api.md`. Ini membutuhkan kode baru di
     `app/Commands/` dan perlu disetujui dulu.
-22. **Selaraskan respons error `POST /api/upload/{jenis}` [Android, kontrak].**
-    Masih memakai amplop `ResponseTrait::fail()` (`status` = kode HTTP,
-    `error`, `messages`), bukan `{status:false, message}` seperti ADR-008.
-    Butuh persetujuan karena mengubah kontrak.
+22. ~~**Selaraskan respons error `POST /api/upload/{jenis}`.**~~ **Selesai**:
+    kini `{status: false, message, errors}` sesuai ADR-008, dikunci
+    `KtaUploadContractTest`.
 23. **Periksa `detailTitparApp`.** Kueri subquery memakai `titpar_status` pada
     tabel `dishub_titpargrup`; gagal di fixture SQLite. Cek apakah kolom itu
     ada di skema MySQL produksi sebelum menambah test pengunci.
