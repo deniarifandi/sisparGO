@@ -190,7 +190,8 @@ CREATE TABLE {prefix}dishub_titpargrup (
     titpargrup_anggotaid INTEGER NOT NULL DEFAULT 0,
     titpargrup_masaberlakustart TEXT,
     titpargrup_masaberlakuend TEXT,
-    titpargrup_status INTEGER DEFAULT 3
+    titpargrup_status INTEGER DEFAULT 3,
+    titpargrup_staanggota TEXT DEFAULT 'ANGGOTA'
 );
 
 CREATE TABLE {prefix}va_owner (
