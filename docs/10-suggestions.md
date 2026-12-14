@@ -9,13 +9,14 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
 
 ## P0 — Keamanan dan integritas (segera)
 
-1. **Wajibkan `bankJatim.webhookSecret` di produksi.** Mode skip bila kosong
-   hanya untuk transisi; tambahkan alarm/log menonjol tiap request yang lolos
-   tanpa verifikasi, lalu hapus jalur skip.
-2. **Amankan endpoint mobile tanpa token [Android].** Endpoint `kendala/*` sudah
-   memakai `authToken` + cek kepemilikan. Sisa: `GET /api/*` per-ID (transaksi,
-   tagihan, profil, KTA) masih terbuka. Terapkan `authToken` + cek kepemilikan
-   ID. Ini perubahan kontrak — update aplikasi Android bersamaan.
+1. ~~**Bank integration.**~~ **Selesai (nonaktif)**: kredensial dipindah ke
+   `app/Config/BankJatim.php`; `enabled = false` menolak webhook 503. Sisa untuk
+   aktivasi: isi `partnerId`, `webhookSecret`, `clientId/secret`, lalu uji
+   signature dengan bank.
+2. ~~**Amankan endpoint mobile tanpa token [Android].**~~ **Selesai**:
+   `kendala/*` dan endpoint `/api/*` per-ID (transaksi, tagihan, profil, KTA,
+   potensi-realisasi) memakai `authToken` + cek kepemilikan. Aplikasi Android
+   nanti harus mengirim token per-user sejak login.
 3. ~~**Pindahkan endpoint keputusan kendala ke `authGuard` + role admin.**~~
    **Selesai**: `kendala/approve|reject|updatePotongan`, `kendalaindex`,
    `kendaladata`, `kendalaadmin`, `kendalaadminsave` kini di dalam `authGuard`;
@@ -66,7 +67,7 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
     test) agar aplikasi Android punya kontrak resmi.
 16. **CI lanjutan.** Sudah berjalan di `.github/workflows/ci.yml`:
     `composer validate`, `php -l` untuk `app/**` dan `public/**`, serta
-    `vendor/bin/phpunit` (97 test). Sisa: cek key env yang dibaca kode
+    `vendor/bin/phpunit` (103 test). Sisa: cek key env yang dibaca kode
     (`grep bankJatim`, `FCM_*`, `login.*`, `TURNSTILE_*`) dan jalankan
     `tests/manual/` pada environment terjadiwal.
 17. **Seed demo + dump skema baseline** agar onboarding lokal tidak

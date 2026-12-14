@@ -6,8 +6,9 @@
    `mod_rewrite`/aturan rewrite, MySQL 8, Composer.
 2. `composer install --no-dev --optimize-autoloader` (produksi).
 3. Salin [`.env.example`](../.env.example) → `.env`; isi
-   `CI_ENVIRONMENT=production`, `app.baseURL` (HTTPS), DB, Turnstile, Bank
-   Jatim, FCM.
+   `CI_ENVIRONMENT=production`, `app.baseURL` (HTTPS), DB, Turnstile, FCM.
+   Integrasi bank dibiarkan `bankJatim.enabled = false` sampai kredensial dan
+   kontrak siap (lihat `app/Config/BankJatim.php`).
 4. Jalankan migrasi sesuai status DB (lihat [02-getting-started](02-getting-started.md)).
 5. Arahkan DocumentRoot ke `public/`; pastikan `writable/` dapat ditulis PHP.
 6. Smoke test: `GET /login` → login → dashboard → satu ekspor potensi.

@@ -35,7 +35,7 @@
 | Kendala lapangan | `GET kendala/getvalist\|getdata\|history/{id}`, `POST kendala/upload` | `authToken` + kepemilikan |
 | Upload dokumen | `POST /api/upload/{jenis}` | — |
 | Push + chat | `POST /api/device-token`, `/api/chat/*` | `authToken` |
-| Notifikasi bayar (bank, bukan Android) | `POST /api/v1.0/transfer-va/va-notify` | signature bank |
+| Integrasi bank (belum aktif) | `POST /api/v1.0/transfer-va/va-notify` | signature bank (ditolak 503 selama nonaktif) |
 
 Detail tiap alur: [05-flows.md](05-flows.md). Risiko endpoint terbuka:
 [07-security.md](07-security.md). Saran mengamankan: [10-suggestions.md](10-suggestions.md).

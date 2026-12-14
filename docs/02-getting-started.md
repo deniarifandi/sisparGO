@@ -37,7 +37,7 @@ disediakan. Kelompok penting:
 | DB | `database.default.*` | hostname, database, username, password, `MySQLi`, port |
 | CAPTCHA | `TURNSTILE_SITE_KEY` | Jika form publik memakai Turnstile |
 | Throttle | `login.maxAttempts=5`, `login.lockoutMinutes=15` | Batas percobaan login |
-| Bank | `bankJatim.partnerId`, `bankJatim.webhookSecret`, `bankJatim.clientId_15088/clientSecret_15088`, `bankJatim.clientId_10325/clientSecret_10325` | Kredensial VA/SNAP |
+| Bank | `bankJatim.enabled` (default `false`), `bankJatim.baseUrl`; `partnerId`/`webhookSecret`/`clientId_*`/`clientSecret_*` (commented, diisi saat integrasi aktif) | Integrasi bank **belum aktif** — lihat `app/Config/BankJatim.php` |
 | Push | `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_PATH` | File service-account harus di luar web root |
 
 `app.baseURL` inilah yang harus dipakai aplikasi Android sebagai alamat backend
@@ -70,8 +70,8 @@ saat development.
 
 1. Buka `GET /login` — halaman login tampil.
 2. Login dengan akun operasional — redirect ke `GET /` (dashboard).
-3. Jalankan suite uji (lihat [09-testing.md](09-testing.md)) — 97 test,
-   311 assertion; sebagian memakai SQLite fixture, jadi tidak butuh DB MySQL:
+3. Jalankan suite uji (lihat [09-testing.md](09-testing.md)) — 103 test,
+   324 assertion; sebagian memakai SQLite fixture, jadi tidak butuh DB MySQL:
 
 ```bash
 composer test

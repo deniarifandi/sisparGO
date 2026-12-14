@@ -93,7 +93,7 @@ Di luar scope : <hal yang sengaja tidak dikerjakan>
 | --- | --- | --- |
 | **L1 — lint** | `php -l <berkas yang diubah>` | Wajib untuk setiap berkas PHP yang disentuh; dijalankan juga oleh CI |
 | **L2 — metadata** | `composer validate --no-check-publish` | Wajib bila `composer.json`/lock berubah; dijalankan juga oleh CI |
-| **L3 — test** | `composer test` | 97 test, 311 assertion (SQLite fixture); dijalankan juga oleh CI |
+| **L3 — test** | `composer test` | 103 test, 324 assertion (SQLite fixture); dijalankan juga oleh CI |
 | **L4 — manual** | Buka route terkait, jalankan skenario | Sebut langkah persisnya di laporan |
 
 Aturan pelaporan verifikasi:
@@ -161,11 +161,11 @@ perubahan kosmetik.
 
 ## Batasan yang harus disadari AI
 
-- Suite test tersedia (`tests/`, 97 test) tetapi belum mencakup seluruh
+- Suite test tersedia (`tests/`, 103 test) tetapi belum mencakup seluruh
   `/api/*`; jangan menganggap "test hijau" berarti semua aman.
 - Isi database, data produksi, dan `public/uploads/` tidak tersedia di checkout.
 - Cek role inline masih tersisa di beberapa controller (lapisan kedua) di
   samping matriks `RoleFilter` (lihat `03-architecture.md`).
-- Endpoint `/api/*` per-ID (transaksi, tagihan, profil) masih terbuka; endpoint
-  `kendala/*` sudah memakai token — jangan menganggap route yang terdaftar
-  otomatis aman atau berfungsi.
+- Sebagian route backoffice masih hanya `authGuard`; endpoint `/api/*` per-ID
+  sudah memakai `authToken` + kepemilikan. Jangan menganggap route yang
+  terdaftar otomatis aman atau berfungsi.

@@ -74,21 +74,27 @@ S -> DB     : DishubAnggotaModel::getVaWithTransaksi(va, tahun)
 S <-- A     : {bulanan[], tahunan[]} dengan selisih = realisasi - potensi_setelah_kendala
 ```
 
-## 5.5 Pembayaran VA via webhook Bank Jatim
+## 5.5 Pembayaran VA via webhook Bank Jatim (belum aktif)
+
+Proyek **belum terhubung ke bank**. Kredensial disiapkan di
+`app/Config/BankJatim.php` (diisi lewat `.env`) untuk aktivasi nanti.
 
 Route: `POST /api/v1.0/transfer-va/va-notify` → `Sisparma::va_notify`.
-Sengaja TANPA session (trust boundary bank). Inquiry/create VA lewat helper
-`Libraries/Jatim.php` via `api/jatim/*`.
+Selama `bankJatim.enabled = false`, semua request ditolak `503` (`5030000`)
+sebelum payload diproses, sehingga tidak ada pembayaran palsu yang tersimpan.
+Inquiry/create VA (`api/jatim/*`) juga memerlukan kredensial yang sama.
+
+Saat integrasi diaktifkan (`bankJatim.enabled = true` + `webhookSecret` diisi):
 
 ```text
 B -> S : POST /api/v1.0/transfer-va/va-notify {latestTransactionStatus,
          transactionStatusDesc, virtualAccountNo, amount, coreReferenceNo,
          transactionDate} + header X-SIGNATURE/X-TIMESTAMP/dsb.
 S -> S : tulis audit log (header + body + IP) ke writable/logs/
-S -> S : verifyBankSignature: HMAC-SHA512("POST:path:token:sha256(body):ts",
-         bankJatim.webhookSecret); KOSONG = skip (mode transisi), SALAH = 401 (4010000)
-S -> S : validasi struktur + format: field wajib, VA 8-32 digit, coreRef <= 250,
-         transactionDate valid, amount >= 0, currency 3 huruf; gagal = 400 (4000002)
+S -> S : validasi struktur + format (VA 8-32 digit, coreRef <= 250,
+         tanggal valid, amount >= 0, currency 3 huruf); gagal = 400 (4000002)
+S -> S : verifyBankSignature: base64(HMAC-SHA512("POST:path:bearer:sha256(body):ts",
+         webhookSecret)); secret kosong = 503 (5030001), signature salah = 401 (4010000)
 S -> S : field dinormalisasi (tanggal -> Y-m-d H:i:s, amount -> string)
 S -> DB: store_payment(status, desc, va, amount, coreRef, date)
 S <-- B: 200 {"responseCode":"2000000", ...} / 400 {"responseCode":"4000002"}

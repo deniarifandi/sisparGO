@@ -57,19 +57,19 @@ mensyaratkan login.
 | Method + Path | Handler | Auth |
 | --- | --- | --- |
 | `POST /api/loginapp`, `POST /api/loginapp/ganti-password-awal` | `Home` | — |
-| `GET /api/listTransaksiApp/{id}`, `GET /api/listTagihanApp/{id}`, `GET /api/detailVaApp/{id}` | `SisparmaApp` | — (ID wajib numerik) |
-| `GET /api/transaksi/va/{va}/potensi-realisasi[/tahunan]` (`{va}` angka) | `PotensiRealisasiApi` | — |
-| `GET /api/detailAnggotaApp/{id}`, `detailTitparApp/{id}`, `targetSetoranApp/{id}`, `kekuranganTagihanApp/{id}`, `profilApp/{id}`, `anggotaAktifApp` | `SisparmaApp` | — |
-| `GET /api/kta/perpanjangan/{id}`, `GET .../{id}/members`, `GET .../{id}/status`, `POST /api/kta/perpanjangan/{id}` | `SisparmaApp` | — |
-| `GET/POST /api/profilApp/{id}/perubahan` | `SisparmaApp` | — |
-| `GET /api/ktaAnggotaApp/{id}`, `GET /api/ktaProfilApp/{id}` | `Titpar` | — |
+| `GET /api/listTransaksiApp/{id}`, `GET /api/listTagihanApp/{id}`, `GET /api/detailVaApp/{id}` | `SisparmaApp` | `authToken` + kepemilikan ID |
+| `GET /api/transaksi/va/{va}/potensi-realisasi[/tahunan]` (`{va}` angka) | `PotensiRealisasiApi` | `authToken` + kepemilikan VA |
+| `GET /api/detailAnggotaApp/{id}`, `detailTitparApp/{id}`, `targetSetoranApp/{id}`, `kekuranganTagihanApp/{id}`, `profilApp/{id}`, `anggotaAktifApp` | `SisparmaApp` | `authToken` + kepemilikan ID |
+| `GET /api/kta/perpanjangan/{id}`, `GET .../{id}/members`, `GET .../{id}/status`, `POST /api/kta/perpanjangan/{id}` | `SisparmaApp` | `authToken` + kepemilikan ID |
+| `GET/POST /api/profilApp/{id}/perubahan` | `SisparmaApp` | `authToken` + kepemilikan ID |
+| `GET /api/ktaAnggotaApp/{id}`, `GET /api/ktaProfilApp/{id}` | `Titpar` | `authToken` (+ keanggotaan titpar untuk `ktaAnggotaApp`) |
 | `POST /api/pendaftaran-anggota`, `/cek-nik`, `/status`, `/perbaikan`, `/perbaikan/data` | `PengajuanPendaftaran` | — |
 | `POST /api/upload/{jenis}`, `/api/upload/{kesanggupan,keberatan,denah,kk,berita_acara,penunjukan}` | `KtaUploadController` | — |
 | `GET /api/wilayah/*` | `Anggota` | — (data referensi) |
 | `GET kendala/getvalist/{id}`, `getdata/{id}`, `history/{va}`, `POST kendala/upload` | `SisparmaApp` | `authToken` + kepemilikan ID/VA |
 | `GET /api/app/version`, `GET /api/legal-documents` | `AppVersion`, `LegalDocuments` | — |
 | `POST /api/device-token`, `POST /api/chat/start`, `GET /api/chat/unread[/{id}]`, `GET /api/chat/{id}/messages`, `POST /api/chat/send` | `api\DeviceToken`, `api\ChatMessage`, `ChatRoom` | `authToken` |
-| `POST /api/v1.0/transfer-va/va-notify` | `Sisparma::va_notify` | signature bank |
+| `POST /api/v1.0/transfer-va/va-notify` | `Sisparma::va_notify` | signature bank — **nonaktif** selama `bankJatim.enabled=false` (503) |
 
 ## Konvensi respons
 

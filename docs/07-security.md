@@ -30,19 +30,23 @@
 - Cek inline tetap ada sebagai lapisan kedua di `Home` (hierarki user),
   `Potensi` (role ≤ 2), `SystemMaintenance` (role 0),
   `Anggota::resetPassword` (role ≥ 4 ditolak), dan `Admin\*` (role < 4).
-- Webhook bank: audit log tiap request + verifikasi HMAC-SHA512 bila
-  `bankJatim.webhookSecret` diisi; payload divalidasi struktur **dan format**
-  (VA 8–32 digit, coreReference ≤ 250, tanggal valid, amount ≥ 0, currency 3
-  huruf) sebelum disimpan.
+- **Integrasi bank belum aktif.** `bankJatim.enabled = false` (default);
+  webhook pembayaran menolak semua request `503` dan `api/jatim/*` butuh
+  kredensial. Placeholder ada di `app/Config/BankJatim.php`.
+- Webhook bank: audit log tiap request + verifikasi HMAC-SHA512 dengan
+  `webhookSecret`; payload divalidasi struktur **dan format** (VA 8–32 digit,
+  coreReference ≤ 250, tanggal valid, amount ≥ 0, currency 3 huruf) sebelum
+  disimpan. Secret kosong saat `enabled = true` dianggap salah konfigurasi
+  (`503`), signature salah `401`.
 
 ## Batasan trust (wajib dipahami)
 
 | Boundary | Status | Artinya |
 | --- | --- | --- |
-| `POST /api/v1.0/transfer-va/va-notify` | Tanpa session | Satu-satunya bukti keaslian adalah signature; JANGAN matikan verifikasi di produksi |
+| `POST /api/v1.0/transfer-va/va-notify` | Tanpa session; **nonaktif** default | Selama `bankJatim.enabled=false`, request ditolak 503. Saat aktif, bukti keaslian = signature HMAC |
 | `kendala/{getvalist,getdata,history,upload}` | `authToken` + kepemilikan ID/VA | Token per-user dari `api_tokens`; ID/VA di luar kepemilikan ditolak 403 |
 | `AuthToken` | Token per-user saja | Token bersama legacy sudah dihapus; token harus cocok di tabel `api_tokens` |
-| `POST /api/loginapp` dkk. | Tanpa `authToken` | Login dulu, lalu endpoint data per-ID masih terbuka (butuh token — lihat usulan P0) |
+| `POST /api/loginapp` dkk. | Tanpa `authToken` | Login dulu, lalu endpoint data per-ID memerlukan token per-user dari `api_tokens` |
 | `maintenance/git-pull` | `authGuard` + `role:0` | Tetap sensitif (RCE via pull); batasi IP bila perlu |
 
 ## Secret dan konfigurasi
@@ -55,8 +59,10 @@
 
 ## Risiko tercatat + mitigasi
 
-1. `webhookSecret` kosong = verifikasi dilewati (mode transisi). Mitigasi:
-   wajib isi di staging/produksi; alarm bila request lolos tanpa verifikasi.
+1. Integrasi bank belum aktif (`enabled = false`): webhook ditolak 503. Sebelum
+   mengaktifkan, wajib isi `webhookSecret`; secret kosong saat aktif = 503
+   (misconfig). Mitigasi: aktifkan hanya setelah kontrak bank siap dan alarm
+   untuk request yang gagal verifikasi.
 2. Upload publik (`register`, `kendala`, `kta/upload`) menyimpan ke
    `public/uploads/` yang langsung dapat diakses web. Mitigasi: validasi
    MIME/ekstensi + batas ukuran di `UploadService`, simpan di luar web root
@@ -65,9 +71,9 @@
    setelah coverage route dipetakan (lihat [10-suggestions](10-suggestions.md)).
 4. Data foto di `public/uploads/` dan salinan arsip proyek yang mungkin muncul
    lagi. Mitigasi: keluarkan dari VCS, backup terpisah, sanitasi data.
-5. Endpoint `/api/*` yang dikonsumsi Android mayoritas masih tanpa token —
-   siapa pun yang tahu ID bisa membaca data per-ID. Mitigasi prioritas: lihat
-   butir P0 di [10-suggestions.md](10-suggestions.md).
+5. ~~**Endpoint `/api/*` tanpa token.**~~ **Selesai**: endpoint per-ID memakai
+   `authToken` + cek kepemilikan. Sisa: `loginapp` dan endpoint referensi tetap
+   terbuka sesuai desain.
 6. Cek role inline masih tersisa di beberapa controller (lapisan kedua). Risiko:
    aturan tidak seragam bila route baru ditambah tanpa `role:`. Mitigasi:
    pindahkan seluruhnya ke `role:` dan tambah test per route.
