@@ -74,48 +74,45 @@ mensyaratkan login.
 ## Konvensi respons
 
 - Web: redirect + flashdata (`error`/sukses) atau view.
-- Bentuk JSON `/api/*` tidak seragam. Klien Android harus menangani pola-pola
-  berikut (diverifikasi dari kode):
-  - **Pola A — string** (`SisparmaApp`, `PotensiRealisasiApi`, `AppVersion`):
-    sukses `{"status":"success", ...}`, gagal `{"status":"error","message":"..."}`.
-  - **Pola B — boolean** (`loginapp`, `ChatRoom`, `ChatMessage`): sukses
-    `{"status":true, ...}`, gagal `{"status":false,"message":"..."}`.
-  - **Pola C — tanpa `status`**: hanya `message` (dan/atau `data`); klien
-    membedakan lewat kode HTTP. Dipakai `ganti-password-awal`, seluruh
-    dan `pendaftaran-anggota/*` (lihat tabel).
-  - **Pola D — array/objek mentah**: tanpa pembungkus; `wilayah/*` mengembalikan
-    array baris langsung.
+- Standar respons `/api/*` (keputusan ADR-008): setiap respons memakai field
+  `status` boolean. Sukses: `{"status": true, ...}`, biasanya dengan `data`.
+  Gagal: `{"status": false, "message": "..."}` dengan kode HTTP yang sesuai.
+  - Respons yang berisi `status` selalu boolean. `status` berupa string
+    (`"success"`/`"error"`) tidak lagi dipakai di `/api/*`.
+  - Respons tanpa `status` tidak ada di `/api/*` lagi, kecuali endpoint
+    bank (`transfer-va/va-notify`) yang memakai `responseCode`/`responseMessage`.
   - **Kode khusus login**: wajib ganti password mengembalikan `403` dengan
     `{"status":false,"code":"PASSWORD_CHANGE_REQUIRED"}`; login gagal `401`;
     dibatasi brute-force `429`; method selain POST `405`.
+  - Catatan: `RoleFilter` (backoffice AJAX) masih mengembalikan
+    `{"status":"error",...}` dan berada di luar standar `/api/*`.
 
-Pemetaan per endpoint (diverifikasi dari kode):
+Bentuk respons per endpoint (sudah diterapkan dan dikunci test):
 
-| Endpoint | Handler | Pola |
+| Endpoint | Handler | Bentuk sukses |
 | --- | --- | --- |
-| `POST /api/loginapp` | `Home::loginApp` | B |
-| `POST /api/loginapp/ganti-password-awal` | `Home` | C (`message`) |
-| `GET /api/app/version` | `AppVersion::index` | A |
-| `GET /api/legal-documents` | `LegalDocuments::apiIndex` | C (`data` saja) |
-| `GET /api/wilayah/*` | `Anggota` | D |
-| `POST /api/pendaftaran-anggota` | `PengajuanPendaftaran::store` | C (`message`, `data`) |
-| `POST /api/pendaftaran-anggota/cek-nik` | `PengajuanPendaftaran::checkNik` | C (`available`, `message`) |
-| `POST /api/pendaftaran-anggota/status` | `PengajuanPendaftaran::status` | C (`data`) |
-| `POST /api/pendaftaran-anggota/perbaikan` dan `/perbaikan/data` | `PengajuanPendaftaran` | C (`message`, `data`) |
-| `POST /api/upload/{jenis}` | `KtaUploadController::upload` | B (sukses); gagal mengikuti helper `fail()` CI4, belum diverifikasi bentuknya |
-| `POST /api/device-token` | `api\DeviceToken::register` | B |
-| `POST /api/chat/*`, `GET /api/chat/*` | `ChatRoom`, `ChatMessage` | B |
-| `GET /api/ktaAnggotaApp/{id}`, `GET /api/ktaProfilApp/{id}` | `Titpar::ktaAnggotaApi`, `ktaProfilApi` | A (`status`, `data`, `person`) |
-| `GET/POST /api/kta/perpanjangan/*`, `GET/POST profilApp/*`, dan endpoint `SisparmaApp` lainnya | `SisparmaApp` | A pada sebagian besar handler yang sudah dibaca (sukses `success`, gagal `error`); handler lain belum diverifikasi satu per satu |
-| `GET /api/transaksi/va/{va}/potensi-realisasi*` | `PotensiRealisasiApi` | A |
+| `POST /api/loginapp` | `Home::loginApp` | `status`, `message`, `user` |
+| `POST /api/loginapp/ganti-password-awal` | `Home` | `status`, `message` |
+| `GET /api/app/version` | `AppVersion::index` | `status`, `data` |
+| `GET /api/legal-documents` | `LegalDocuments::apiIndex` | `status`, `data` |
+| `GET /api/wilayah/*` | `Anggota::apiProvinsi`, `apiKabupaten`, `apiKecamatan`, `apiKelurahan` | `status`, `data` |
+| `POST /api/pendaftaran-anggota` | `PengajuanPendaftaran::store` | `status`, `message`, `data` |
+| `POST /api/pendaftaran-anggota/cek-nik` | `PengajuanPendaftaran::checkNik` | `status`, `available`, `message` |
+| `POST /api/pendaftaran-anggota/status` | `PengajuanPendaftaran::status` | `status`, `data` |
+| `POST /api/pendaftaran-anggota/perbaikan` dan `/perbaikan/data` | `PengajuanPendaftaran` | `status`, `message`/`data` |
+| `POST /api/upload/{jenis}` | `KtaUploadController::upload` | `status`, `message`, `file`, `url` |
+| `POST /api/device-token` | `api\DeviceToken::register` | `status` |
+| `POST /api/chat/*`, `GET /api/chat/*` | `ChatRoom`, `ChatMessage` | `status`, sesuai handler |
+| `GET /api/ktaAnggotaApp/{id}`, `GET /api/ktaProfilApp/{id}` | `Titpar::ktaAnggotaApi`, `ktaProfilApi` | `status`, `data`, `person` |
+| `/api/*` di `SisparmaApp` (`listTransaksiApp`, `profilApp`, `kta/perpanjangan`, `kendala/*`, dll.) | `SisparmaApp` | `status` boolean; sebagian besar handler sudah diganti, belum semua diuji ulang |
+| `GET /api/transaksi/va/{va}/potensi-realisasi*` | `PotensiRealisasiApi` | `status`, `data` |
 
-Endpoint yang belum masuk tabel di atas (mis. `POST /api/v1.0/transfer-va/va-notify`)
-belum diperiksa polanya; jangan mengasumsikan dari daftar ini.
-- Penyeragaman bentuk respons adalah perubahan kontrak dan membutuhkan
-  persetujuan, lihat [10-suggestions.md](10-suggestions.md).
-- Bentuk respons 8 endpoint di tabel di atas dikunci oleh
-  `tests/feature/ApiContractTest.php`. Mengubah bentuk salah satunya harus
-  disertai pembaruan dokumen ini dan test tersebut.
+Endpoint yang belum masuk tabel (mis. `POST /api/v1.0/transfer-va/va-notify`,
+bank) belum diperiksa polanya dan tidak termasuk standar ini.
+
+- Perubahan bentuk respons adalah perubahan kontrak. Wajib memperbarui
+  dokumen ini dan `tests/feature/ApiContractTest.php`.
+- `ApiContractTest` mengunci bentuk respons 8 endpoint di atas.
 - JSON error webhook bank: `{"responseCode":"...","responseMessage":"..."}`.
 - Error role: `RoleFilter` mengembalikan `403` JSON
   (`{"status":"error","message":"Akses ditolak untuk role Anda."}`) untuk

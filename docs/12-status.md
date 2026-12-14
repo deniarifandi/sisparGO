@@ -12,7 +12,7 @@ Diperbarui: 2026-12-14
 | Instansi | Dishub **Kota Bogor** (nama legacy `dishub2026` / SISPARMA) |
 | Stack | CodeIgniter 4.6.2, PHP 8.1+ (CI memakai 8.2) |
 | Database | MySQL; skema dari dump server (baseline migrasi sudah dilakukan) |
-| Test | 129 test / 392 assertion, `composer test` hijau |
+| Test | 130 test / 397 assertion, `composer test` hijau |
 | CI | lint + `docs:check` + PHPUnit (`.github/workflows/ci.yml`) |
 
 ## Fitur yang sengaja nonaktif

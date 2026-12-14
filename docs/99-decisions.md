@@ -65,3 +65,22 @@ resmi tersedia; URL integrasi lama belum diganti.
 `11-ai-workflow.md`; status di `12-status.md`; keputusan di `99-decisions.md`;
 `php spark docs:check` dijalankan lokal dan di CI.
 **Konsekuensi:** setiap perubahan perilaku wajib memperbarui dokumen terkait.
+
+## ADR-008 — Bentuk respons `/api/*` seragam (`status` boolean)
+
+**Konteks:** respons `/api/*` memakai tiga pola (`"success"`/`"error"`,
+boolean, dan tanpa `status`). Klien Android akan membutuhkan satu parser.
+**Keputusan:** setiap respons `/api/*` berisi `status` boolean. Sukses:
+`{"status": true, ...}` dengan `data` bila perlu. Gagal:
+`{"status": false, "message": "..."}` dengan kode HTTP yang sesuai. Endpoint
+`wilayah/*` memakai method API terpisah (`Anggota::apiProvinsi` dan kawan-
+kawannya) agar dropdown backoffice tetap menerima array mentah. Diputuskan
+oleh pemilik proyek pada 2026-12-14.
+**Konsekuensi:**
+- Respons `SisparmaApp` ikut berubah, termasuk handler kendala backoffice
+  yang berada di controller yang sama. Web JS memeriksa `res.status` secara
+  truthy, sehingga boolean lebih benar daripada string sebelumnya.
+- `RoleFilter` untuk AJAX backoffice masih `"status":"error"` dan belum ikut
+  diubah (di luar `/api/*`).
+- Setiap perubahan bentuk di masa depan wajib memperbarui `06-api.md` dan
+  `ApiContractTest`.

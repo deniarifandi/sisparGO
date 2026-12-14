@@ -83,8 +83,8 @@ saat development.
 
 1. Buka `GET /login` — halaman login tampil.
 2. Login dengan akun operasional — redirect ke `GET /` (dashboard).
-3. Jalankan suite uji (lihat [09-testing.md](09-testing.md)) — 129 test,
-   368 assertion; sebagian memakai SQLite fixture, jadi tidak butuh DB MySQL:
+3. Jalankan suite uji (lihat [09-testing.md](09-testing.md)) — 130 test,
+   397 assertion; sebagian memakai SQLite fixture, jadi tidak butuh DB MySQL:
 
 ```bash
 composer test

@@ -16,7 +16,7 @@ Aplikasi Android belum dibuat; nanti ia menjadi client `/api/*`.
    (Rendah/Sedang/Tinggi/Kritis), dan rencana singkat.
 3. **Jangan menulis kode sebelum rencana ditampilkan** (kecuali typo/tautan
    satu baris).
-4. **Verifikasi**: `php -l` berkas yang diubah, `composer test` (129 test),
+4. **Verifikasi**: `php -l` berkas yang diubah, `composer test` (130 test),
    `php spark docs:check` bila dokumentasi berubah.
 5. **Laporkan** perubahan, hasil verifikasi, "Belum terverifikasi", dan
    perbarui `docs/12-status.md` bila status berubah.
@@ -34,7 +34,7 @@ dokumen. Bila berbeda, perbarui dokumennya. Daftar dokumen: `docs/00-indeks.md`.
 ```bash
 php spark ai:brief         # konteks ringkas: route, test, flag, migrasi
 php spark docs:check       # berkas wajib, indeks, tautan
-composer test              # 129 test
+composer test              # 130 test
 php spark migrate:status   # status migrasi
 ```
 
