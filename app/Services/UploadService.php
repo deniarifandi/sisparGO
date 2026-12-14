@@ -17,6 +17,39 @@ class UploadService
     // Default max size (3 MB)
     private int $maxSize = 3 * 1024 * 1024;
 
+    /**
+     * Ekstensi yang dipakai saat menyimpan berkas, dipetakan dari MIME hasil
+     * deteksi isi. Ekstensi kiriman klien tidak pernah dipakai: berkas bernama
+     * `foto.php` yang isinya gambar tetap tersimpan sebagai `*.jpg`.
+     */
+    public const MIME_EXTENSION = [
+        'image/jpeg'      => 'jpg',
+        'image/jpg'       => 'jpg',
+        'image/png'       => 'png',
+        'image/webp'      => 'webp',
+        'application/pdf' => 'pdf',
+    ];
+
+    public static function extensionForMime(?string $mime): ?string
+    {
+        return self::MIME_EXTENSION[strtolower((string) $mime)] ?? null;
+    }
+
+    /**
+     * Nama berkas acak dengan ekstensi dari MIME.
+     * Null bila MIME tidak dikenal, agar pemanggil menolak berkas tersebut.
+     */
+    public static function safeName(?UploadedFile $file): ?string
+    {
+        $extension = self::extensionForMime($file?->getMimeType());
+
+        if ($extension === null) {
+            return null;
+        }
+
+        return date('YmdHis') . '_' . bin2hex(random_bytes(10)) . '.' . $extension;
+    }
+
     // -------------------------------------------------------
     // Configuration (chainable)
     // -------------------------------------------------------
@@ -85,8 +118,11 @@ class UploadService
             @unlink($path . $oldFilename);
         }
 
-        // Move new file
-        $newName = $file->getRandomName();
+        // Move new file (ekstensi dari MIME, bukan dari nama kiriman klien)
+        $newName = self::safeName($file);
+        if ($newName === null) {
+            return $this->fail('Format file tidak didukung.');
+        }
         $file->move($path, $newName);
 
         return $this->ok($newName);

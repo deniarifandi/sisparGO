@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Services\UploadService;
 use DB;
 
 
@@ -309,7 +310,8 @@ class Anggota extends BaseController
     {
         $foto = $this->request->getFile('anggota_foto');
         if ($foto === null || $foto->getError() === UPLOAD_ERR_NO_FILE) return null;
-        $namaFoto = $foto->getRandomName();
+        $namaFoto = UploadService::safeName($foto);
+        if ($namaFoto === null) return null;
         $foto->move(FCPATH . 'uploads/anggota_foto', $namaFoto);
         return $namaFoto;
     }
@@ -321,7 +323,8 @@ class Anggota extends BaseController
         if (!in_array($file->getMimeType(), ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'], true)) return null;
         $folder = FCPATH . 'uploads/' . $field;
         if (!is_dir($folder)) mkdir($folder, 0775, true);
-        $name = $file->getRandomName();
+        $name = UploadService::safeName($file);
+        if ($name === null) return null;
         $file->move($folder, $name);
         return $name;
     }

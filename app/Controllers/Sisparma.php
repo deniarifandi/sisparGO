@@ -41,7 +41,6 @@ class Sisparma extends BaseController
             'method'  => $this->request->getMethod(),
             'uri'     => $this->request->getUri()->getPath(),
             'headers' => [
-                'X-SIGNATURE' => $this->request->getHeaderLine('X-SIGNATURE'),
                 'X-TIMESTAMP' => $this->request->getHeaderLine('X-TIMESTAMP'),
                 'X-PARTNER-ID'=> $this->request->getHeaderLine('X-PARTNER-ID'),
                 'X-CLIENT-KEY'=> $this->request->getHeaderLine('X-CLIENT-KEY'),
@@ -49,8 +48,11 @@ class Sisparma extends BaseController
                 'X-EXTERNAL-ID'=>$this->request->getHeaderLine('X-EXTERNAL-ID'),
                 'Content-Type'=> $this->request->getHeaderLine('Content-Type'),
             ],
-            'body_raw' => $rawBody,
-            'all_headers_raw' => $reqHeaders,
+            // Signature dan body transaksi tidak dicatat mentah. Simpan penanda
+            // dan sidik jari agar masih bisa dikorelasikan tanpa membocorkan data.
+            'signature_present' => $this->request->getHeaderLine('X-SIGNATURE') !== '',
+            'body_bytes'        => strlen($rawBody),
+            'body_sha256'       => hash('sha256', $rawBody),
         ];
         log_message('info', '[VA-NOTIFY] ' . json_encode($logPayload));
 

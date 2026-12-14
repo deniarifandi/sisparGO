@@ -1,0 +1,24 @@
+# Folder unggahan: hanya boleh menyajikan berkas, tidak boleh mengeksekusi skrip.
+# Berlaku untuk Apache. Deployment nginx wajib memakai aturan setara di server.
+
+Options -Indexes
+
+# Matikan mesin PHP bila server memakai mod_php.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+# Lepas handler/tipe skrip agar berkas tidak dijalankan sebagai program.
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .pht .cgi .pl .py .sh
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .pht
+
+# Tolak akses langsung ke berkas skrip apa pun.
+<FilesMatch "\.(php[0-9]?|phtml|phar|pht|cgi|pl|py|sh|exe|bat|cmd)$">
+    Require all denied
+</FilesMatch>

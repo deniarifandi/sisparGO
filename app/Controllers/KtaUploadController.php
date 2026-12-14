@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
+use App\Services\UploadService;
 use CodeIgniter\API\ResponseTrait;
 
 class KtaUploadController extends BaseController
@@ -136,8 +137,11 @@ class KtaUploadController extends BaseController
             mkdir($targetDir, 0777, true);
         }
 
-        // UPLOAD FILE
-        $newName = $file->getRandomName();
+        // UPLOAD FILE (ekstensi dari MIME, bukan dari nama kiriman klien)
+        $newName = UploadService::safeName($file);
+        if ($newName === null) {
+            return $this->fail([$field => 'Format tidak diizinkan'], 400);
+        }
 
         try {
             $file->move($targetDir, $newName);

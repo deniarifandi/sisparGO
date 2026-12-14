@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\DataTable;
+use App\Services\UploadService;
 
 use DB;
 use CodeIgniter\API\ResponseTrait;
@@ -237,7 +238,13 @@ public function detail($id)
             }
         }
 
-        $newName = $file->getRandomName();
+        // Ekstensi dari MIME, bukan dari nama kiriman klien.
+        $newName = UploadService::safeName($file);
+        if ($newName === null) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', "Format file {$field} harus JPG, PNG, atau PDF.");
+        }
         $file->move($path, $newName);
 
         $data[$field] = $newName;
@@ -302,9 +309,13 @@ public function saveAnggota()
     $ktp  = $this->request->getFile('ktp');
     $kk   = $this->request->getFile('kk');
 
-    $namaFoto = $foto->getRandomName();
-    $namaKtp  = $ktp->getRandomName();
-    $namaKK   = $kk->getRandomName();
+    $namaFoto = UploadService::safeName($foto);
+    $namaKtp  = UploadService::safeName($ktp);
+    $namaKK   = UploadService::safeName($kk);
+
+    if ($namaFoto === null || $namaKtp === null || $namaKK === null) {
+        return redirect()->back()->withInput()->with('error', 'Format berkas harus JPG, PNG, atau PDF.');
+    }
 
     $foto->move('uploads/anggota_foto', $namaFoto);
     $ktp->move('uploads/anggota_ktp', $namaKtp);
@@ -750,9 +761,13 @@ public function data()
     $fotoKtp    = $this->request->getFile('foto_ktp');
     $fotoKK  = $this->request->getFile('kk');
 
-    $namaSelfie = $fotoSelfie->getRandomName();
-    $namaKtp    = $fotoKtp->getRandomName();
-    $namaKK     = $fotoKK->getRandomName();
+    $namaSelfie = UploadService::safeName($fotoSelfie);
+    $namaKtp    = UploadService::safeName($fotoKtp);
+    $namaKK     = UploadService::safeName($fotoKK);
+
+    if ($namaSelfie === null || $namaKtp === null || $namaKK === null) {
+        return redirect()->back()->withInput()->with('error', 'Format berkas harus JPG, PNG, atau PDF.');
+    }
 
     $fotoSelfie->move('uploads/anggota_foto', $namaSelfie);
     $fotoKtp->move('uploads/foto_ktp', $namaKtp);
@@ -899,8 +914,11 @@ public function update()
         $file = $this->request->getFile($fieldName);
         
         if ($file && $file->isValid() && !$file->hasMoved()) {
-            $newName = $file->getRandomName();
-            
+            $newName = UploadService::safeName($file);
+            if ($newName === null) {
+                continue;
+            }
+
             // Move to: public/uploads/{fieldname}/filename.jpg
             $file->move(FCPATH . 'uploads/' . $fieldName . '/', $newName); 
             
@@ -938,7 +956,10 @@ public function updateOld()
         $file = $this->request->getFile($fieldName);
         
         if ($file && $file->isValid() && !$file->hasMoved()) {
-            $newName = $file->getRandomName();
+            $newName = UploadService::safeName($file);
+            if ($newName === null) {
+                continue;
+            }
             // Move to public/uploads/documents/ for better organization
             $file->move(FCPATH . 'uploads/$fileFields/', $newName); 
             $data[$fieldName] = $newName;
@@ -1009,8 +1030,15 @@ public function new()
     $fotoSelfieFile = $this->request->getFile('anggota_foto');
     $fotoKtpFile    = $this->request->getFile('foto_ktp');
 
-    $fotoSelfieName = $fotoSelfieFile->getRandomName();
-    $fotoKtpName    = $fotoKtpFile->getRandomName();
+    $fotoSelfieName = UploadService::safeName($fotoSelfieFile);
+    $fotoKtpName    = UploadService::safeName($fotoKtpFile);
+
+    if ($fotoSelfieName === null || $fotoKtpName === null) {
+        return $this->respond([
+            'status' => false,
+            'message' => 'Format berkas tidak didukung.',
+        ], 400);
+    }
 
     $fotoSelfieFile->move(ROOTPATH . 'public/uploads/anggota_foto', $fotoSelfieName);
     $fotoKtpFile->move(ROOTPATH . 'public/uploads/foto_ktp', $fotoKtpName);
@@ -1166,8 +1194,15 @@ public function checkStatus()
         $fotoSelfie = $this->request->getFile('anggota_foto');
         $fotoKtp    = $this->request->getFile('foto_ktp');
 
-        $selfieName = $fotoSelfie->getRandomName();
-        $ktpName    = $fotoKtp->getRandomName();
+        $selfieName = UploadService::safeName($fotoSelfie);
+        $ktpName    = UploadService::safeName($fotoKtp);
+
+        if ($selfieName === null || $ktpName === null) {
+            return $this->respond([
+                'status' => false,
+                'message' => 'Format berkas tidak didukung.',
+            ], 400);
+        }
 
         $fotoSelfie->move(ROOTPATH . 'public/uploads/anggota_foto/', $selfieName);
         $fotoKtp->move(ROOTPATH . 'public/uploads/foto_ktp/', $ktpName);

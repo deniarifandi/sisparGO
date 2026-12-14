@@ -20,7 +20,9 @@ application/logs/*
 /build/
 .env
 php.ini
-/public/uploads/
+# Abaikan isi unggahan, tetapi pertahankan .htaccess pengaman.
+/public/uploads/*
+!/public/uploads/.htaccess
 potensi_riwayat (1).sql
 potensi_riwayat.sql
 public/images/1. katia.docx

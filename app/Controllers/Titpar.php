@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\DataTable;
+use App\Services\UploadService;
 
 use DB;
 use Dompdf\Dompdf;
@@ -399,7 +400,10 @@ public function update($id)
         }
         $folder = FCPATH . 'uploads/denah';
         if (!is_dir($folder)) mkdir($folder, 0775, true);
-        $filename = $denah->getRandomName();
+        $filename = UploadService::safeName($denah);
+        if ($filename === null) {
+            return redirect()->back()->withInput()->with('error', 'Denah harus berupa JPG, PNG, atau WEBP dengan ukuran maksimal 5 MB.');
+        }
         $denah->move($folder, $filename);
         $update['titpar_denah'] = $filename;
     }

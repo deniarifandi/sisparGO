@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\DataTable;
+use App\Services\UploadService;
 use DB;
 use DateTime;
 
@@ -2126,7 +2127,13 @@ public function upload()
         ->get()
         ->getRow();
 
-    $newName = $file->getRandomName();
+    $newName = UploadService::safeName($file);
+    if ($newName === null) {
+        return $this->response->setStatusCode(400)->setJSON([
+            'status' => false,
+            'message' => 'Format foto tidak didukung.',
+        ]);
+    }
     $file->move($uploadPath, $newName);
 
     \Config\Services::image()
@@ -2295,7 +2302,13 @@ public function uploadOLD()
         ->getRow();
 
     // ✅ Upload file baru
-    $newName = $file->getRandomName();
+    $newName = UploadService::safeName($file);
+    if ($newName === null) {
+        return $this->response->setStatusCode(400)->setJSON([
+            'status' => false,
+            'message' => 'Format foto tidak didukung.',
+        ]);
+    }
     $file->move($uploadPath, $newName);
 
     // ✅ Resize / compress
@@ -2585,8 +2598,12 @@ public function history($va)
         foreach (['foto_selfie', 'foto_ktp', 'foto_kk', 'dokumen_pendukung'] as $field) {
             $file = $this->request->getFile($field);
             if ($file && $file->isValid() && !$file->hasMoved()) {
-                $files[$field] = $file->getRandomName();
-                $file->move($dir, $files[$field]);
+                $name = UploadService::safeName($file);
+                if ($name === null) {
+                    continue;
+                }
+                $files[$field] = $name;
+                $file->move($dir, $name);
             }
         }
 
@@ -2658,7 +2675,14 @@ public function history($va)
         $files = [];
         foreach (['foto_selfie','foto_ktp','foto_kk'] as $field) {
             $file = $this->request->getFile($field);
-            if ($file && $file->isValid() && !$file->hasMoved()) { $name = $file->getRandomName(); $file->move($dir, $name); $files[$field] = $name; }
+            if ($file && $file->isValid() && !$file->hasMoved()) {
+                $name = UploadService::safeName($file);
+                if ($name === null) {
+                    continue;
+                }
+                $file->move($dir, $name);
+                $files[$field] = $name;
+            }
         }
         foreach (['foto_selfie' => 'anggota_foto', 'foto_ktp' => 'foto_ktp', 'foto_kk' => 'kk'] as $upload => $column) {
             if (!array_key_exists($upload, $clean) && !empty($old[$column])) $clean[$upload] = $old[$column];
