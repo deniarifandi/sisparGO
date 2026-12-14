@@ -6,13 +6,31 @@ use App\Controllers\BaseController;
 
 class ImportController extends BaseController
 {
+    private function importDisabled()
+    {
+        if (config('Features')->importEnabled) {
+            return null;
+        }
+
+        return $this->response
+            ->setStatusCode(404)
+            ->setBody('Fitur import dinonaktifkan.');
+    }
 
     public function import(){
+        if (($disabled = $this->importDisabled()) !== null) {
+            return $disabled;
+        }
+
         return view('import.php');
     }
 
 public function importCsv()
 {
+    if (($disabled = $this->importDisabled()) !== null) {
+        return $disabled;
+    }
+
     $file = $this->request->getFile('csv');
 
     if (!$file || !$file->isValid()) {
@@ -564,6 +582,10 @@ private function readXlsxRows(string $path): array
 
 public function downloadAllPhotos()
 {
+    if (($disabled = $this->importDisabled()) !== null) {
+        return $disabled;
+    }
+
     $db = \Config\Database::connect();
 
     // Sesuaikan nama tabel dan kolom
@@ -700,6 +722,10 @@ public function downloadAllPhotos()
  */
 public function syncAnggotaFoto()
 {
+    if (($disabled = $this->importDisabled()) !== null) {
+        return $disabled;
+    }
+
     $apiUrl = 'https://sisparma.malangkota.go.id/api/dishub_dynamic_api_fortified.php'
         . '?table=dishub_anggota&parameter=anggota_id,anggota_foto,anggota_nama'
         . '&order=anggota_id&ad=asc&limit=10000';
@@ -798,6 +824,10 @@ public function syncAnggotaFoto()
  */
 public function importAnggotaFotoJson()
 {
+    if (($disabled = $this->importDisabled()) !== null) {
+        return $disabled;
+    }
+
     if (strtolower($this->request->getMethod()) !== 'post') {
         return '<!doctype html><html lang="id"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -988,6 +1018,10 @@ public function importAnggotaFotoJson()
 /** Menampilkan hasil import pada halaman terpisah. */
 public function hasilImportAnggotaFotoJson()
 {
+    if (($disabled = $this->importDisabled()) !== null) {
+        return $disabled;
+    }
+
     $resultHtml = session()->get('import_anggota_foto_result');
     if (!$resultHtml) {
         return redirect()->to(base_url('import/anggota-foto-json'));

@@ -74,9 +74,11 @@ foreach ($wilayahKecamatanRows as $wilayah) $wilayahKecamatanMap[$wilayah['kecam
       <small class="text-muted d-none d-md-block">Riwayat transaksi pembayaran juru parkir</small>
     </div>
     <div class="d-flex align-items-center gap-2">
+      <?php if (config('Features')->importEnabled): ?>
       <a href="<?= base_url('import') ?>" class="btn btn-outline-primary btn-sm">
         <i class="fa fa-file-import me-1"></i> Import Data
       </a>
+      <?php endif; ?>
       <button type="button" class="btn btn-outline-secondary btn-sm filter-toggle-btn" id="btnToggleFilter">
         <i class="fa fa-sliders-h me-1"></i> Filter
       </button>
