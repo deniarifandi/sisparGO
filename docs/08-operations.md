@@ -56,10 +56,23 @@ php spark logs:prune --days=14             # hapus
 ```
 
 Batasi `writable/` sehingga hanya user proses PHP yang dapat menulis, dan
-berkas log tidak dapat dibaca user lain (contoh Linux, user PHP `www-data`):
+berkas log tidak dapat dibaca user lain. Cari dulu user proses PHP di server
+(`www-data` hanya contoh Debian/Ubuntu; Rocky/Alma/CentOS bisa `apache` atau
+`nginx`, hosting/cPanel bisa user akun):
 
 ```bash
-chown -R www-data:www-data writable
+ps -eo user,comm,args | grep -E 'php-fpm|php-cgi|httpd|apache|nginx' | grep -v grep
+ls -ld writable writable/logs
+```
+
+Di cPanel dengan PHP-FPM, user PHP adalah **user akun hosting** (bukan
+`www-data`/`nobody`). Di server cPanel + Apache, `public/uploads/.htaccess`
+berlaku; `deploy/nginx-uploads.conf` hanya untuk server nginx.
+
+Ganti `<user>` dengan user yang ditemukan:
+
+```bash
+chown -R <user>:<user> writable
 find writable -type d -exec chmod 750 {} \;
 find writable -type f -exec chmod 640 {} \;
 ```
