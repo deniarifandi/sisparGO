@@ -54,6 +54,8 @@ memuat tingkat risiko, bukti verifikasi, dan daftar dokumen yang diperbarui
 - `admin/maintenance/hash-legacy-passwords`: `POST` + CSRF, hanya role 0;
   hash ulang password legacy `jukirmalang` (akun baru sudah memakai password
   acak).
+- `migrate:baseline`: catat migrasi yang sudah tercakup dump (tanpa eksekusi).
+  `--dry-run` untuk pratinjau, `--exclude=` untuk melewati versi tertentu.
 - `security:api-tokens`: periksa tabel `api_tokens` (format token, duplikat,
   token tanpa anggota, token > 90 hari) tanpa menampilkan token utuh. Opsi
   `--prune` menghapus token tidak valid/tanpa anggota; pengguna harus login

@@ -55,12 +55,15 @@ saat development.
   - Gejala bila dilewati: `Duplicate column name ...` / `Table ... already exists`
     karena dump sudah memuat objek migrasi tetapi tabel `migrations` tidak
     memuat catatannya.
-  - Prosedur: cek `php spark migrate:status`, pastikan objek tiap migrasi
-    tertunda benar-benar ada, lalu `INSERT` baris ke tabel `migrations`
-    (`version`, `class`, `group`, `namespace`, `time`, `batch`).
+  - Prosedur: cek `php spark migrate:status`, lalu jalankan
+    `php spark migrate:baseline --dry-run` untuk melihat migrasi tertunda.
+    Setelah yakin objeknya ada, jalankan `php spark migrate:baseline`
+    (meminta konfirmasi; `--exclude=versi1,versi2` untuk melewati versi
+    tertentu). Perintah ini hanya mencatat, tidak menjalankan migrasi.
   - Migrasi data jangan dijalankan ulang: `HashLegacyDefaultPasswords` (000009),
     `AddAdminUtamaRole` (000013), `AdaptLegalDocumentsToSispargo` (000014).
-    Periksa dampaknya dulu (role pengguna, teks dokumen legal).
+    Periksa dampaknya dulu (role pengguna, teks dokumen legal); perintah
+    baseline memberi peringatan khusus untuk ketiganya.
 - Jangan pakai data produksi di lokal tanpa sanitasi.
 
 ## Docker (opsional)
@@ -80,8 +83,8 @@ saat development.
 
 1. Buka `GET /login` — halaman login tampil.
 2. Login dengan akun operasional — redirect ke `GET /` (dashboard).
-3. Jalankan suite uji (lihat [09-testing.md](09-testing.md)) — 109 test,
-   343 assertion; sebagian memakai SQLite fixture, jadi tidak butuh DB MySQL:
+3. Jalankan suite uji (lihat [09-testing.md](09-testing.md)) — 113 test,
+   353 assertion; sebagian memakai SQLite fixture, jadi tidak butuh DB MySQL:
 
 ```bash
 composer test
