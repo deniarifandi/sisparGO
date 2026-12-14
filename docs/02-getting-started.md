@@ -37,6 +37,7 @@ disediakan. Kelompok penting:
 | DB | `database.default.*` | hostname, database, username, password, `MySQLi`, port |
 | CAPTCHA | `TURNSTILE_SITE_KEY` | Jika form publik memakai Turnstile |
 | Throttle | `login.maxAttempts=5`, `login.lockoutMinutes=15` | Batas percobaan login |
+| Fitur | `feature.import` | `false` = fitur import (CSV/foto) dinonaktifkan, route 404 |
 | Bank | `bankJatim.enabled` (default `false`), `bankJatim.baseUrl`; `partnerId`/`webhookSecret`/`clientId_*`/`clientSecret_*` (commented, diisi saat integrasi aktif) | Integrasi bank **belum aktif** — lihat `app/Config/BankJatim.php` |
 | Push | `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_PATH` | File service-account harus di luar web root |
 
@@ -79,8 +80,8 @@ saat development.
 
 1. Buka `GET /login` — halaman login tampil.
 2. Login dengan akun operasional — redirect ke `GET /` (dashboard).
-3. Jalankan suite uji (lihat [09-testing.md](09-testing.md)) — 106 test,
-   338 assertion; sebagian memakai SQLite fixture, jadi tidak butuh DB MySQL:
+3. Jalankan suite uji (lihat [09-testing.md](09-testing.md)) — 109 test,
+   343 assertion; sebagian memakai SQLite fixture, jadi tidak butuh DB MySQL:
 
 ```bash
 composer test

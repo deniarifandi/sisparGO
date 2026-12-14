@@ -45,7 +45,7 @@ mensyaratkan login.
 | KTA | `kta/data`, `kta/registeranggota`, `kta/approve`, `kta/reject`, `kta/penunjukan-upload` | `Admin\RegisterController`, `KtaController`, `KtaUploadController` |
 | `perijinan` | `/perijinan` | `RegisterController::admin` |
 | `chat-room/*` | `data`, `{id}`, `{id}/messages`, `send`, `new`, `admin-start`, `search-client` | `ChatRoom`, `ChatMessage` |
-| `import*` | `GET /import`, `POST import-csv`, `GET import/photos`, `GET import/sync-anggota-foto`, `GET/POST import/anggota-foto-json` (+csrf, `role:0,1,2,3`), `GET import/anggota-foto-json/hasil` (`role:0,1,2,3`) | `ImportController` |
+| `import*` | `GET /import`, `POST import-csv`, `GET import/photos`, `GET import/sync-anggota-foto`, `GET/POST import/anggota-foto-json`, `GET .../hasil` | `ImportController` — **nonaktif** (`feature.import=false`, semua 404) |
 | `api/jatim/*` | `getaccesstoken`, `signatureaccesstoken`, `getsignature`, `create-va`, `inquiry-va` | `JatimController`, `Jatim` |
 | `maintenance/git-pull` | GET form + POST run (+ csrf) | `SystemMaintenance` (cek role 0) |
 

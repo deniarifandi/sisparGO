@@ -58,4 +58,6 @@ memuat tingkat risiko, bukti verifikasi, dan daftar dokumen yang diperbarui
   token tanpa anggota, token > 90 hari) tanpa menampilkan token utuh. Opsi
   `--prune` menghapus token tidak valid/tanpa anggota; pengguna harus login
   ulang.
-- `import/*`: impor CSV anggota, unduh/sinkron foto (`ImportController`).
+- `import/*`: **dinonaktifkan** (`feature.import = false`); semua route
+  mengembalikan 404. Aktifkan lewat `.env` hanya bila endpoint sumber sudah
+  diarahkan ke server yang benar (kode masih menunjuk server lama).

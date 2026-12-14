@@ -74,7 +74,7 @@ memanggil sisi HTTP (`/api/*`). Lihat [00-project-map.md](00-project-map.md).
 | Pembayaran bank | `Sisparma::va_notify`, `JatimController`, `Jatim` | Webhook + inquiry/create VA |
 | Mobile API | `SisparmaApp::*App`, `PotensiRealisasiApi`, `PengajuanPendaftaran`, `KtaUploadController` | JSON untuk aplikasi Android |
 | Chat | `ChatRoom`, `ChatMessage`, `api/ChatMessage`, `api/DeviceToken` | Web + mobile + push |
-| Utilitas | `ImportController`, `LegalDocuments`, `SystemMaintenance`, `AppVersion`, `PublicApi` | Impor, dokumen, maintenance |
+| Utilitas | `ImportController`, `LegalDocuments`, `SystemMaintenance`, `AppVersion`, `PublicApi` | Impor (nonaktif), dokumen, maintenance |
 
 Catatan duplikasi: beberapa nama controller tumpang tindih (`Anggota` vs
 `AnggotaController`, `Chat` vs `ChatController`, `Titpar` vs
