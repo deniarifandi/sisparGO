@@ -25,6 +25,14 @@ final class FixtureDatabase
         $schema = (string) file_get_contents(TESTPATH . '_support/Database/schema.sqlite.sql');
         $schema = str_replace('{prefix}', $db->getPrefix(), $schema);
 
+        // Koneksi SQLite test dapat dipakai ulang antar-test; drop dulu agar
+        // reset selalu menghasilkan baseline yang sama.
+        if (preg_match_all('/CREATE TABLE\s+(?:IF NOT EXISTS\s+)?([A-Za-z0-9_]+)/i', $schema, $tables)) {
+            foreach (array_unique($tables[1]) as $table) {
+                $db->query('DROP TABLE IF EXISTS ' . $table);
+            }
+        }
+
         foreach (explode(';', $schema) as $statement) {
             $statement = trim($statement);
             if ($statement === '') {

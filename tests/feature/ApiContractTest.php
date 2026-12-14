@@ -97,6 +97,30 @@ final class ApiContractTest extends DatabaseTestCase
         $this->assertArrayHasKey('person', $json);
     }
 
+    public function testDetailAnggotaAppUsesStatusAndData(): void
+    {
+        $json = $this->apiGet('api/detailAnggotaApp/' . FixtureDatabase::ANGGOTA_ID);
+
+        $this->assertTrue($json['status']);
+        $this->assertArrayHasKey('data', $json);
+    }
+
+    public function testAnggotaAktifAppUsesStatusAndData(): void
+    {
+        $json = $this->apiGet('api/anggotaAktifApp');
+
+        $this->assertTrue($json['status']);
+        $this->assertArrayHasKey('data', $json);
+    }
+
+    public function testKtaPerpanjanganStatusUsesStatusAndData(): void
+    {
+        $json = $this->apiGet('api/kta/perpanjangan/' . FixtureDatabase::ANGGOTA_ID . '/status');
+
+        $this->assertTrue($json['status']);
+        $this->assertArrayHasKey('data', $json);
+    }
+
     public function testKtaAnggotaAppRequiresPersonIds(): void
     {
         $result = $this->withHeaders(['Authorization' => 'Bearer ' . FixtureDatabase::API_TOKEN])

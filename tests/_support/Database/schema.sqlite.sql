@@ -132,6 +132,23 @@ CREATE TABLE {prefix}api_tokens (
     created_at TEXT
 );
 
+CREATE TABLE {prefix}kta_perpanjangan (
+    perpanjangan_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    anggota_id INTEGER NOT NULL,
+    titpargrup_id INTEGER,
+    nomor_kta TEXT,
+    masa_berlaku_lama TEXT,
+    masa_berlaku_baru TEXT,
+    status TEXT DEFAULT 'menunggu',
+    alasan_penolakan TEXT,
+    anggota_ids TEXT,
+    dokumen TEXT,
+    diproses_oleh INTEGER,
+    diproses_at TEXT,
+    created_at TEXT,
+    updated_at TEXT
+);
+
 CREATE TABLE {prefix}legal_documents (
     legal_id INTEGER PRIMARY KEY AUTOINCREMENT,
     document_type TEXT NOT NULL,
@@ -179,8 +196,15 @@ CREATE TABLE {prefix}dishub_titpar (
     titpar_newnoreg TEXT,
     titpar_namatempat TEXT,
     titpar_lokasi TEXT,
+    titpar_pmlknama TEXT,
     titpar_klrhnid TEXT,
     titpar_retritypeid INTEGER,
+    titpar_longitude TEXT,
+    titpar_latitude TEXT,
+    titpar_alihfungsi INTEGER,
+    zona_id INTEGER,
+    titpar_denah TEXT,
+    titpar_jenis_kendaraan TEXT,
     titpar_status INTEGER DEFAULT 3
 );
 
