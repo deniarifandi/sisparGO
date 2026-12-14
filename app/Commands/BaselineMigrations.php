@@ -35,7 +35,8 @@ class BaselineMigrations extends BaseCommand
 
     public function run(array $params)
     {
-        $baseline = new MigrationBaseline(db_connect());
+        $db       = db_connect();
+        $baseline = new MigrationBaseline($db);
 
         if (!$baseline->hasTable()) {
             CLI::error('Tabel migrations belum ada. Jalankan `php spark migrate` pada database kosong lebih dulu.');
@@ -49,6 +50,16 @@ class BaselineMigrations extends BaseCommand
             CLI::write('Tidak ada migrasi tertunda. Tidak ada yang perlu di-baseline.', 'green');
 
             return EXIT_SUCCESS;
+        }
+
+        // Jangan baseline pembuatan tabel yang memang belum ada.
+        if (in_array('2026-12-14-000001', array_column($pending, 'version'), true)
+            && !$db->tableExists('api_tokens')) {
+            $pending = array_values(array_filter(
+                $pending,
+                static fn (array $m): bool => $m['version'] !== '2026-12-14-000001'
+            ));
+            CLI::write('Tabel api_tokens belum ada; CreateApiTokens dibiarkan agar dibuat oleh `php spark migrate`.', 'yellow');
         }
 
         $excluded = array_filter(array_map('trim', explode(',', (string) CLI::getOption('exclude'))));
