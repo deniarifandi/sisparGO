@@ -14,7 +14,7 @@
 
 ## Aplikasi Android = belum dibuat (direncanakan, folder terpisah)
 
-- Status (2026-12-13): aplikasi Android **belum ada**. Saat dibangun nanti,
+- Status (2026-12-14): aplikasi Android **belum ada**. Saat dibangun nanti,
   ia tinggal di folder/repo LAIN — bukan di `sisparGO/`. Tulis path-nya di
   sini setelah dibuat: **`[PATH FOLDER ANDROID — belum ada]`**.
 - Cara kerja samanya kelak: Android hanya berkomunikasi dengan folder ini
@@ -37,6 +37,10 @@
 | Upload dokumen | `POST /api/upload/{jenis}` | — |
 | Push + chat | `POST /api/device-token`, `/api/chat/*` | `authToken` |
 | Integrasi bank (belum aktif) | `POST /api/v1.0/transfer-va/va-notify` | signature bank (ditolak 503 selama nonaktif) |
+
+Tabel di atas hanya ringkasan. Kontrak lengkap (path, auth, bentuk respons)
+ada di [06-api.md](06-api.md); bila keduanya berbeda, periksa kode lalu perbarui
+`06-api.md`.
 
 Detail tiap alur: [05-flows.md](05-flows.md). Risiko endpoint terbuka:
 [07-security.md](07-security.md). Saran mengamankan: [10-suggestions.md](10-suggestions.md).

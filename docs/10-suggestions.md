@@ -68,7 +68,7 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
     test) agar aplikasi Android punya kontrak resmi.
 16. **CI lanjutan.** Sudah berjalan di `.github/workflows/ci.yml`:
     `composer validate`, `php -l` untuk `app/**` dan `public/**`,
-    `vendor/bin/phpunit` (121 test), cek key `.env.example`, dan `actionlint`.
+    `vendor/bin/phpunit` (129 test), cek key `.env.example`, dan `actionlint`.
     Sisa: jalankan `tests/manual/` pada environment terjadwal dan tambah cache
     Composer bila waktu CI mulai lama.
 17. **Seed demo + dump skema baseline** agar onboarding lokal tidak
@@ -77,3 +77,11 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
 19. **Isi path folder Android di [00-project-map.md](00-project-map.md).**
     Berkas pointer AI `AGENTS.md` sudah ada di root dan menunjuk ke `docs/`;
     pertahankan agar tetap sinkron.
+20. **Seragamkan bentuk respons `/api/*` [Android, kontrak].** Saat ini ada
+    tiga pola (lihat [06-api.md](06-api.md) § Konvensi respons). Penyeragaman
+    adalah perubahan kontrak: butuh persetujuan dan koordinasi dengan klien
+    Android sebelum dikerjakan.
+21. **Pemeriksa drift dokumen.** `php spark docs:check` hanya memeriksa berkas
+    dan tautan, belum isi. Usulan: perintah yang membandingkan daftar route
+    `Routes.php` dengan tabel di `06-api.md`. Ini membutuhkan kode baru di
+    `app/Commands/` dan perlu disetujui dulu.

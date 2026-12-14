@@ -3,8 +3,8 @@
 Sumber: `app/Config/Routes.php`. `authGuard` = wajib login web;
 `authToken` = token Bearer aplikasi mobile; `csrf` = token CSRF;
 `role:` = `RoleFilter` dengan daftar role yang diizinkan.
-Kolom "Dipakai Android" menandai kontrak integrasi dengan aplikasi Android
-(lihat [00-project-map.md](00-project-map.md)).
+Seluruh tabel "Mobile / pihak ketiga" di bawah adalah kontrak integrasi dengan
+aplikasi Android (lihat [00-project-map.md](00-project-map.md)).
 
 ## Publik (tanpa login)
 
@@ -74,8 +74,48 @@ mensyaratkan login.
 ## Konvensi respons
 
 - Web: redirect + flashdata (`error`/sukses) atau view.
-- JSON sukses API: `{"status":"success","data":{...}}` (rekap potensi) atau
-  `{"status":true/false,...}` (login app).
+- Bentuk JSON `/api/*` tidak seragam. Klien Android harus menangani pola-pola
+  berikut (diverifikasi dari kode):
+  - **Pola A — string** (`SisparmaApp`, `PotensiRealisasiApi`, `AppVersion`):
+    sukses `{"status":"success", ...}`, gagal `{"status":"error","message":"..."}`.
+  - **Pola B — boolean** (`loginapp`, `ChatRoom`, `ChatMessage`): sukses
+    `{"status":true, ...}`, gagal `{"status":false,"message":"..."}`.
+  - **Pola C — tanpa `status`**: hanya `message` (dan/atau `data`); klien
+    membedakan lewat kode HTTP. Dipakai `ganti-password-awal`, seluruh
+    dan `pendaftaran-anggota/*` (lihat tabel).
+  - **Pola D — array/objek mentah**: tanpa pembungkus; `wilayah/*` mengembalikan
+    array baris langsung.
+  - **Kode khusus login**: wajib ganti password mengembalikan `403` dengan
+    `{"status":false,"code":"PASSWORD_CHANGE_REQUIRED"}`; login gagal `401`;
+    dibatasi brute-force `429`; method selain POST `405`.
+
+Pemetaan per endpoint (diverifikasi dari kode):
+
+| Endpoint | Handler | Pola |
+| --- | --- | --- |
+| `POST /api/loginapp` | `Home::loginApp` | B |
+| `POST /api/loginapp/ganti-password-awal` | `Home` | C (`message`) |
+| `GET /api/app/version` | `AppVersion::index` | A |
+| `GET /api/legal-documents` | `LegalDocuments::apiIndex` | C (`data` saja) |
+| `GET /api/wilayah/*` | `Anggota` | D |
+| `POST /api/pendaftaran-anggota` | `PengajuanPendaftaran::store` | C (`message`, `data`) |
+| `POST /api/pendaftaran-anggota/cek-nik` | `PengajuanPendaftaran::checkNik` | C (`available`, `message`) |
+| `POST /api/pendaftaran-anggota/status` | `PengajuanPendaftaran::status` | C (`data`) |
+| `POST /api/pendaftaran-anggota/perbaikan` dan `/perbaikan/data` | `PengajuanPendaftaran` | C (`message`, `data`) |
+| `POST /api/upload/{jenis}` | `KtaUploadController::upload` | B (sukses); gagal mengikuti helper `fail()` CI4, belum diverifikasi bentuknya |
+| `POST /api/device-token` | `api\DeviceToken::register` | B |
+| `POST /api/chat/*`, `GET /api/chat/*` | `ChatRoom`, `ChatMessage` | B |
+| `GET /api/ktaAnggotaApp/{id}`, `GET /api/ktaProfilApp/{id}` | `Titpar::ktaAnggotaApi`, `ktaProfilApi` | A (`status`, `data`, `person`) |
+| `GET/POST /api/kta/perpanjangan/*`, `GET/POST profilApp/*`, dan endpoint `SisparmaApp` lainnya | `SisparmaApp` | A pada sebagian besar handler yang sudah dibaca (sukses `success`, gagal `error`); handler lain belum diverifikasi satu per satu |
+| `GET /api/transaksi/va/{va}/potensi-realisasi*` | `PotensiRealisasiApi` | A |
+
+Endpoint yang belum masuk tabel di atas (mis. `POST /api/v1.0/transfer-va/va-notify`)
+belum diperiksa polanya; jangan mengasumsikan dari daftar ini.
+- Penyeragaman bentuk respons adalah perubahan kontrak dan membutuhkan
+  persetujuan, lihat [10-suggestions.md](10-suggestions.md).
+- Bentuk respons 8 endpoint di tabel di atas dikunci oleh
+  `tests/feature/ApiContractTest.php`. Mengubah bentuk salah satunya harus
+  disertai pembaruan dokumen ini dan test tersebut.
 - JSON error webhook bank: `{"responseCode":"...","responseMessage":"..."}`.
 - Error role: `RoleFilter` mengembalikan `403` JSON
   (`{"status":"error","message":"Akses ditolak untuk role Anda."}`) untuk
