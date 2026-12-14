@@ -84,3 +84,15 @@ oleh pemilik proyek pada 2026-12-14.
   diubah (di luar `/api/*`).
 - Setiap perubahan bentuk di masa depan wajib memperbarui `06-api.md` dan
   `ApiContractTest`.
+
+## ADR-009 — Unggahan: ekstensi dari MIME dan tolak eksekusi
+
+**Konteks:** berkas disimpan di `public/uploads/` dengan nama dari
+`getRandomName()`, yang memakai ekstensi kiriman klien. Berkas gambar yang
+dinamai `*.php` akan tersimpan sebagai `.php` dan dapat dieksekusi Apache.
+**Keputusan:** ekstensi selalu diambil dari MIME hasil deteksi isi
+(`UploadService::safeName()`); `public/uploads/.htaccess` menonaktifkan
+eksekusi skrip. `.gitignore` mengecualikan `.htaccess` dari aturan abaikan.
+**Konsekuensi:** jalur upload baru wajib memakai `UploadService::safeName()`,
+bukan `getRandomName()`. Aturan `.htaccess` hanya berlaku di Apache; nginx
+butuh konfigurasi setara di server.

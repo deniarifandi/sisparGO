@@ -26,7 +26,7 @@ push ke `main` dan setiap pull request:
 | Job | Isi |
 | --- | --- |
 | `lint` | `composer validate --no-check-publish` + `php -l` untuk semua berkas `app/**` dan `public/**` |
-| `tests` | `composer install`, lalu `vendor/bin/phpunit` (130 test) |
+| `tests` | `composer install`, lalu `vendor/bin/phpunit` (137 test) |
 
 Pull request memakai
 [`.github/pull_request_template.md`](../.github/pull_request_template.md) yang
@@ -36,9 +36,28 @@ memuat tingkat risiko, bukti verifikasi, dan daftar dokumen yang diperbarui
 ## Logging
 
 - Webhook VA: tiap request dicatat (`[VA-NOTIFY]`) dengan header penting, IP,
-  dan body mentah ke `writable/logs/`. dipakai untuk benchmarking signature.
+  `signature_present`, ukuran body, dan `body_sha256`. Body transaksi dan
+  `X-SIGNATURE` **tidak** dicatat mentah.
 - Penolakan role: `[ROLE-FILTER] denied role=... uri=...` (level warning).
 - Log umum CI4 mengikuti `app/Config/Logger.php`.
+
+### Retensi log
+
+Log harian dihapus otomatis setelah 14 hari (dapat diubah):
+
+```bash
+php spark logs:prune --days=14 --dry-run   # lihat kandidat
+php spark logs:prune --days=14             # hapus
+```
+
+Jadwalkan harian (contoh cron Linux):
+
+```cron
+15 1 * * * cd /path/ke/sisparGO && php spark logs:prune --days=14 >> writable/logs/prune.log 2>&1
+```
+
+Pastikan `writable/` hanya dapat dibaca proses PHP dan tidak masuk backup
+publik.
 
 ## Backup
 

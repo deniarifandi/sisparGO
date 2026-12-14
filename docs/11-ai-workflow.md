@@ -95,7 +95,7 @@ Di luar scope : <hal yang sengaja tidak dikerjakan>
 | **L0 — dokumen** | `php spark docs:check` | Wajib bila menyentuh `docs/` atau `AGENTS.md` |
 | **L1 — lint** | `php -l <berkas yang diubah>` | Wajib untuk setiap berkas PHP yang disentuh; dijalankan juga oleh CI |
 | **L2 — metadata** | `composer validate --no-check-publish` | Wajib bila `composer.json`/lock berubah; dijalankan juga oleh CI |
-| **L3 — test** | `composer test` | 130 test, 397 assertion (SQLite fixture); dijalankan juga oleh CI |
+| **L3 — test** | `composer test` | 137 test, 420 assertion (SQLite fixture); dijalankan juga oleh CI |
 | **L4 — manual** | Buka route terkait, jalankan skenario | Sebut langkah persisnya di laporan |
 
 Aturan pelaporan verifikasi:
@@ -164,7 +164,7 @@ perubahan kosmetik.
 
 ## Batasan yang harus disadari AI
 
-- Suite test tersedia (`tests/`, 130 test) tetapi belum mencakup seluruh
+- Suite test tersedia (`tests/`, 137 test) tetapi belum mencakup seluruh
   `/api/*`; jangan menganggap "test hijau" berarti semua aman.
 - Isi database, data produksi, dan `public/uploads/` tidak tersedia di checkout.
 - Cek role inline masih tersisa di beberapa controller (lapisan kedua) di

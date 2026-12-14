@@ -4,7 +4,7 @@ Usulan diurut prioritas: keamanan dulu, lalu kerapian kode, lalu DX.
 Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
 — sinkronkan kedua sisi (lihat [00-project-map.md](00-project-map.md)).
 
-> Status 2026-12-14: butir 1 (integrasi bank nonaktif), 2, 3, 5, 8, 9, 12
+> Status 2026-12-14: butir 1 (integrasi bank nonaktif), 2, 3, 4, 5, 8, 9, 12
 > (sebagian), dan 16 (sebagian) sudah dikerjakan. Fitur import dinonaktifkan
 > lewat `feature.import`. Butir yang tersisa ditandai di bawah.
 
@@ -22,9 +22,10 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
    **Selesai**: `kendala/approve|reject|updatePotongan`, `kendalaindex`,
    `kendaladata`, `kendalaadmin`, `kendalaadminsave` kini di dalam `authGuard`;
    endpoint keputusan memakai `role:0,1,2,3`.
-4. **Kunci upload publik.** Validasi MIME/ekstensi + batas ukuran terpusat di
-   `UploadService`; simpan di luar web root (atau deny via server); acak nama
-   berkas; nonaktifkan eksekusi PHP di folder upload.
+4. ~~**Kunci upload publik.**~~ **Selesai sebagian (2026-12-14)**:
+   `public/uploads/.htaccess` memblokir eksekusi skrip, dan semua jalur upload
+   memakai `UploadService::safeName()` (ekstensi dari MIME, bukan dari klien).
+   Sisa: memindahkan `uploads/` ke luar web root dan aturan setara untuk nginx.
 5. ~~**Hapus token bersama hardcoded di `AuthToken`.**~~ **Selesai**: jalur
    `Q%IOr4V=...` dihapus; token wajib ada di tabel `api_tokens` dan formatnya
    divalidasi sebelum query.
@@ -68,7 +69,7 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
     test) agar aplikasi Android punya kontrak resmi.
 16. **CI lanjutan.** Sudah berjalan di `.github/workflows/ci.yml`:
     `composer validate`, `php -l` untuk `app/**` dan `public/**`,
-    `vendor/bin/phpunit` (130 test), cek key `.env.example`, dan `actionlint`.
+    `vendor/bin/phpunit` (137 test), cek key `.env.example`, dan `actionlint`.
     Sisa: jalankan `tests/manual/` pada environment terjadwal dan tambah cache
     Composer bila waktu CI mulai lama.
 17. **Seed demo + dump skema baseline** agar onboarding lokal tidak

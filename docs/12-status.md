@@ -12,7 +12,7 @@ Diperbarui: 2026-12-14
 | Instansi | Dishub **Kota Bogor** (nama legacy `dishub2026` / SISPARMA) |
 | Stack | CodeIgniter 4.6.2, PHP 8.1+ (CI memakai 8.2) |
 | Database | MySQL; skema dari dump server (baseline migrasi sudah dilakukan) |
-| Test | 130 test / 397 assertion, `composer test` hijau |
+| Test | 137 test / 420 assertion, `composer test` hijau |
 | CI | lint + `docs:check` + PHPUnit (`.github/workflows/ci.yml`) |
 
 ## Fitur yang sengaja nonaktif
@@ -30,11 +30,17 @@ Diperbarui: 2026-12-14
   bersama sudah dihapus.
 - Webhook bank: validasi payload sebelum signature; tidak ada mode "skip".
 - Password awal akun baru acak (`must_change_password`).
+- Upload: `public/uploads/.htaccess` menolak eksekusi skrip; nama berkas memakai
+  ekstensi dari MIME (`UploadService::safeName()`), bukan ekstensi kiriman klien.
+- Log: body transaksi dan `X-SIGNATURE` tidak dicatat mentah; retensi lewat
+  `php spark logs:prune`.
 
 ## Pekerjaan terbuka (prioritas)
 
-1. Kunci `public/uploads/` (deny eksekusi PHP, validasi MIME terpusat).
-2. Batasi retensi/permission `writable/logs/` (log webhook berisi transaksi).
+1. Aturan setara `.htaccess` untuk nginx, dan pertimbangkan memindahkan
+   `public/uploads/` keluar web root.
+2. Jadwalkan `php spark logs:prune --days=14` di server (cron) dan batasi
+   permission `writable/` untuk proses PHP saja.
 3. Hapus `jukirmalang` dari kode migrasi setelah semua akun legacy termigrasi.
 4. Pindahkan sisa cek role inline ke `role:`.
 5. Test kontrak bentuk respons `/api/*` + OpenAPI untuk Android. Sebagian

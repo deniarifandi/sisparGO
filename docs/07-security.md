@@ -67,10 +67,17 @@
    mengaktifkan, wajib isi `webhookSecret`; secret kosong saat aktif = 503
    (misconfig). Mitigasi: aktifkan hanya setelah kontrak bank siap dan alarm
    untuk request yang gagal verifikasi.
-2. Upload publik (`register`, `kendala`, `kta/upload`) menyimpan ke
-   `public/uploads/` yang langsung dapat diakses web. Mitigasi: validasi
-   MIME/ekstensi + batas ukuran di `UploadService`, simpan di luar web root
-   atau beri `.htaccess`/deny, dan acak nama berkas.
+2. **Upload publik — sudah dimitigasi (2026-12-14).** `register`, `kendala`,
+   dan `kta/upload` menyimpan ke `public/uploads/`.
+   - `public/uploads/.htaccess` menonaktifkan eksekusi skrip (`RemoveHandler`,
+     `RemoveType`, `FilesMatch` deny, `php_flag engine off` bila mod_php).
+   - Nama berkas dibuat `UploadService::safeName()`: ekstensi diambil dari MIME
+     hasil deteksi isi, bukan ekstensi kiriman klien. Semua jalur upload yang
+     menyimpan ke `public/uploads/` memakainya.
+   - MIME dan ukuran maksimum tetap divalidasi per jalur.
+   - Sisa risiko: `.htaccess` hanya berlaku di Apache; deployment nginx wajib
+     memakai aturan setara di server. Memindahkan `uploads/` keluar web root
+     masih usulan (lihat [10-suggestions](10-suggestions.md)).
 3. Duplikasi controller memperlebar permukaan audit. Mitigasi: hapus kode mati
    setelah coverage route dipetakan (lihat [10-suggestions](10-suggestions.md)).
 4. Data foto di `public/uploads/` dan salinan arsip proyek yang mungkin muncul
@@ -84,7 +91,8 @@
 7. `Admin\MaintenanceController::hashLegacyPasswords` sudah `POST` + CSRF +
    `role:0`, tetapi password legacy `jukirmalang` masih hardcoded di kode
    migrasi. Mitigasi: hapus setelah semua akun legacy termigrasi.
-8. Log webhook VA (`[VA-NOTIFY]`) menyimpan body mentah dan header
-   `X-SIGNATURE` ke `writable/logs/`. Body berisi data transaksi, sehingga log
-   perlu dibatasi aksesnya dan dirotasi. Mitigasi: kurangi field yang dicatat
-   dan atur retensi log.
+8. **Log webhook VA — sudah dimitigasi (2026-12-14).** `[VA-NOTIFY]` tidak
+   lagi mencatat body mentah atau `X-SIGNATURE`; yang dicatat hanya
+   `signature_present`, `body_bytes`, dan `body_sha256` untuk korelasi.
+   Retensi dibatasi lewat `php spark logs:prune --days=14` (lihat
+   [08-operations](08-operations.md)). `writable/` berada di luar web root.
