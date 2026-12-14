@@ -26,7 +26,7 @@ push ke `main` dan setiap pull request:
 | Job | Isi |
 | --- | --- |
 | `lint` | `composer validate --no-check-publish` + `php -l` untuk semua berkas `app/**` dan `public/**` |
-| `tests` | `composer install`, lalu `vendor/bin/phpunit` (118 test) |
+| `tests` | `composer install`, lalu `vendor/bin/phpunit` (121 test) |
 
 Pull request memakai
 [`.github/pull_request_template.md`](../.github/pull_request_template.md) yang
@@ -47,6 +47,17 @@ memuat tingkat risiko, bukti verifikasi, dan daftar dokumen yang diperbarui
 - Kode + `docs/` berversion di Git; JANGAN masukkan `.env`, `writable/*`
   runtime, `uploads/*`, `sisparGO.zip`, `build/` ke repo bersih.
 
+## Git hook (opsional, disarankan)
+
+Aktifkan sekali per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+`.githooks/pre-commit` menjalankan `php -l` untuk berkas PHP yang di-stage dan
+`php spark docs:check` bila ada perubahan `docs/`, `AGENTS.md`, atau `README.md`.
+
 ## Maintenance di aplikasi
 
 - `maintenance/git-pull`: pull source dari repo Git yang dikonfigurasi
@@ -57,6 +68,8 @@ memuat tingkat risiko, bukti verifikasi, dan daftar dokumen yang diperbarui
 - `admin/maintenance/hash-legacy-passwords`: `POST` + CSRF, hanya role 0;
   hash ulang password legacy `jukirmalang` (akun baru sudah memakai password
   acak).
+- `ai:brief`: konteks ringkas untuk sesi AI (route, test, feature flag,
+  migrasi tertunda).
 - `docs:check`: periksa berkas wajib `docs/`, keterdaftaran di `00-indeks.md`,
   dan tautan relatif. Dijalankan juga di CI.
 - `migrate:baseline`: catat migrasi yang sudah tercakup dump (tanpa eksekusi).

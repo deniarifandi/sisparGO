@@ -30,6 +30,8 @@ menjalankan aplikasi.
 | [09-testing.md](09-testing.md) | Strategi uji, suite, cara menjalankan | Panduan |
 | [10-suggestions.md](10-suggestions.md) | Saran refactor, keamanan, dan DX lanjutan | Usulan |
 | [11-ai-workflow.md](11-ai-workflow.md) | Alur kerja AI, klasifikasi risiko, verifikasi, DoD | Wajib baca |
+| [12-status.md](12-status.md) | Kondisi terkini, fitur nonaktif, pekerjaan terbuka | Wajib baca |
+| [99-decisions.md](99-decisions.md) | Keputusan teknis final (ADR ringan) | Referensi |
 
 Sumber kebenaran untuk perilaku adalah kode di `app/`, `public/`, dan
 `app/Config/Routes.php`. Jika dokumen dan kode berbeda, kode yang menang —

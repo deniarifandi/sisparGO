@@ -1,0 +1,67 @@
+# 99 — Keputusan Teknis (ADR ringan)
+
+Catatan keputusan yang sudah final agar sesi berikutnya tidak mengulang
+perdebatan atau "memperbaiki" hal yang memang disengaja. Format: konteks →
+keputusan → konsekuensi.
+
+## ADR-001 — Otorisasi role per-route, bukan inline
+
+**Konteks:** cek role tersebar di controller dan tidak seragam.
+**Keputusan:** `RoleFilter` dengan argumen `role:0,1,2,3`; matriks: baca
+backoffice 0–4, tulis operasional 0–3, kelola user 0–2, maintenance 0.
+**Konsekuensi:** route baru wajib memasang filter; cek inline yang tersisa
+adalah lapisan kedua dan perlu dipindahkan bertahap.
+
+## ADR-002 — Token API per anggota, tanpa token bersama
+
+**Konteks:** ada token bersama hardcoded untuk client lama.
+**Keputusan:** token `bin2hex(random_bytes(32))` disimpan di `api_tokens`,
+dirotasi setiap login; filter memeriksa format lalu kecocokan DB; kepemilikan
+ID/VA diperiksa di `AuthToken`.
+**Konsekuensi:** client wajib login untuk mendapat token; token harus lolos
+`^[A-Za-z0-9._~+/=-]{16,255}$`. Audit: `php spark security:api-tokens`.
+
+## ADR-003 — Integrasi bank nonaktif secara default
+
+**Konteks:** proyek belum terhubung ke bank; kode lama menerima webhook tanpa
+verifikasi bila secret kosong.
+**Keputusan:** `Config\BankJatim` dengan `enabled=false`; webhook menolak 503;
+signature wajib saat aktif; kredensial hanya dari `.env`.
+**Konsekuensi:** aktivasi harus lewat environment deploy, bukan `.env` lokal.
+Jangan mengembalikan mode "skip signature".
+
+## ADR-004 — Fitur import dinonaktifkan
+
+**Konteks:** `ImportController` mengarah ke `sisparma.malangkota.go.id` dan
+tidak dipakai.
+**Keputusan:** `feature.import=false`; controller mengembalikan 404; tombol
+disembunyikan.
+**Konsekuensi:** jangan hapus kode tanpa mengganti endpoint; aktifkan hanya
+setelah URL sumber benar.
+
+## ADR-005 — Baseline migrasi untuk database hasil dump
+
+**Konteks:** dump server memuat skema tetapi `migrations` hanya sebagian,
+sehingga `spark migrate` gagal `Duplicate column`.
+**Keputusan:** `php spark migrate:baseline` mencatat versi yang sudah tercakup
+tanpa mengeksekusi; migrasi data `000009`, `000013`, `000014` tidak dijalankan
+ulang.
+**Konsekuensi:** setiap restore dump baru wajib baseline; sertakan tabel
+`migrations` saat membuat dump.
+
+## ADR-006 — Identitas instansi Kota Bogor
+
+**Konteks:** view/dokumen masih memakai branding Malang.
+**Keputusan:** dokumen dan tampilan memakai Kota Bogor; lambang
+`logobogor.png`, logo Dishub `dishub_bogor.png`; alamat Jl. Raya Tajur No. 54;
+pejabat Kepala Dinas Dr. H. Sujatmiko Baliarto, ATD., M.M.
+**Konsekuensi:** rujukan Perda dihapus sementara (placeholder `-`) sampai nomor
+resmi tersedia; URL integrasi lama belum diganti.
+
+## ADR-007 — Struktur dokumentasi dan verifikasi
+
+**Konteks:** dokumen mudah basi dan AI sesi baru tidak konsisten.
+**Keputusan:** `AGENTS.md` ringkas + protokol sesi; detail di
+`11-ai-workflow.md`; status di `12-status.md`; keputusan di `99-decisions.md`;
+`php spark docs:check` dijalankan lokal dan di CI.
+**Konsekuensi:** setiap perubahan perilaku wajib memperbarui dokumen terkait.

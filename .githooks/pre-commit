@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Hook pre-commit: lint PHP yang di-stage + cek dokumentasi.
+# Aktifkan sekali: git config core.hooksPath .githooks
+set -u
+
+root=$(git rev-parse --show-toplevel) || exit 0
+cd "$root" || exit 0
+
+php_bin="${PHP_BINARY:-php}"
+if ! command -v "$php_bin" >/dev/null 2>&1; then
+    echo "[pre-commit] PHP tidak ditemukan, hook dilewati."
+    exit 0
+fi
+
+fail=0
+
+while IFS= read -r -d '' file; do
+    [ -f "$file" ] || continue
+    if ! "$php_bin" -l "$file" >/dev/null 2>&1; then
+        echo "[pre-commit] sintaks PHP gagal: $file"
+        "$php_bin" -l "$file" || true
+        fail=1
+    fi
+done < <(git diff --cached --name-only -z --diff-filter=ACM -- '*.php')
+
+if git diff --cached --name-only | grep -qE '^(docs/|AGENTS\.md|README\.md)'; then
+    "$php_bin" spark docs:check || fail=1
+fi
+
+if [ "$fail" -ne 0 ]; then
+    echo "[pre-commit] perbaiki masalah di atas sebelum commit."
+    exit 1
+fi
+
+exit 0

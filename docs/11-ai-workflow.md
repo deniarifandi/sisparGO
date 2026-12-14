@@ -38,7 +38,8 @@ pada pesan sebelumnya.
 
 | Jenis tugas | Dokumen minimal yang dibaca |
 | --- | --- |
-| Semua tugas | `00-project-map.md`, `11-ai-workflow.md` (berkas ini) |
+| Semua tugas | `00-project-map.md`, `11-ai-workflow.md` (berkas ini), `12-status.md` |
+| Keputusan/arsitektur | `99-decisions.md` |
 | Menyentuh route/endpoint | `06-api.md`, `03-architecture.md`, `app/Config/Routes.php` |
 | Menyentuh auth/filter/role | `07-security.md`, `03-architecture.md` (§ Peran) |
 | Menyentuh data/skema | `04-domain-and-data.md`, `app/Database/Migrations/` |
@@ -94,7 +95,7 @@ Di luar scope : <hal yang sengaja tidak dikerjakan>
 | **L0 — dokumen** | `php spark docs:check` | Wajib bila menyentuh `docs/` atau `AGENTS.md` |
 | **L1 — lint** | `php -l <berkas yang diubah>` | Wajib untuk setiap berkas PHP yang disentuh; dijalankan juga oleh CI |
 | **L2 — metadata** | `composer validate --no-check-publish` | Wajib bila `composer.json`/lock berubah; dijalankan juga oleh CI |
-| **L3 — test** | `composer test` | 118 test, 361 assertion (SQLite fixture); dijalankan juga oleh CI |
+| **L3 — test** | `composer test` | 121 test, 368 assertion (SQLite fixture); dijalankan juga oleh CI |
 | **L4 — manual** | Buka route terkait, jalankan skenario | Sebut langkah persisnya di laporan |
 
 Aturan pelaporan verifikasi:
@@ -163,7 +164,7 @@ perubahan kosmetik.
 
 ## Batasan yang harus disadari AI
 
-- Suite test tersedia (`tests/`, 118 test) tetapi belum mencakup seluruh
+- Suite test tersedia (`tests/`, 121 test) tetapi belum mencakup seluruh
   `/api/*`; jangan menganggap "test hijau" berarti semua aman.
 - Isi database, data produksi, dan `public/uploads/` tidak tersedia di checkout.
 - Cek role inline masih tersisa di beberapa controller (lapisan kedua) di
