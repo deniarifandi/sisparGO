@@ -89,6 +89,7 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
 22. ~~**Selaraskan respons error `POST /api/upload/{jenis}`.**~~ **Selesai**:
     kini `{status: false, message, errors}` sesuai ADR-008, dikunci
     `KtaUploadContractTest`.
-23. **Periksa `detailTitparApp`.** Kueri subquery memakai `titpar_status` pada
-    tabel `dishub_titpargrup`; gagal di fixture SQLite. Cek apakah kolom itu
-    ada di skema MySQL produksi sebelum menambah test pengunci.
+23. ~~**Periksa `detailTitparApp`.**~~ **Selesai**: subquery keliru memakai
+    `titpar_status` pada `dishub_titpargrup` (kolom tidak ada di skema
+    produksi). Diperbaiki dengan join ke `dishub_titpar`, dan kini dikunci
+    `ApiContractTest`.

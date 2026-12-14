@@ -12,7 +12,7 @@ Diperbarui: 2026-12-14
 | Instansi | Dishub **Kota Bogor** (nama legacy `dishub2026` / SISPARMA) |
 | Stack | CodeIgniter 4.6.2, PHP 8.1+ (CI memakai 8.2) |
 | Database | MySQL; skema dari dump server (baseline migrasi sudah dilakukan) |
-| Test | 142 test / 438 assertion, `composer test` hijau |
+| Test | 143 test / 441 assertion, `composer test` hijau |
 | CI | lint + `docs:check` + PHPUnit (`.github/workflows/ci.yml`) |
 
 ## Fitur yang sengaja nonaktif
@@ -44,8 +44,8 @@ Diperbarui: 2026-12-14
 3. Hapus `jukirmalang` dari kode migrasi setelah semua akun legacy termigrasi.
 4. Pindahkan sisa cek role inline ke `role:`.
 5. Test kontrak bentuk respons `/api/*` + OpenAPI untuk Android. Sebagian
-   sudah ada (`ApiContractTest` 11 endpoint + `KtaUploadContractTest`);
-   OpenAPI dan `detailTitparApp` belum.
+   sudah ada (`ApiContractTest` 12 endpoint + `KtaUploadContractTest`);
+   OpenAPI belum.
 6. Ganti URL integrasi `sisparma.malangkota.go.id` sebelum import/bank dipakai.
 7. Data legal documents sudah Bogor; tambahkan nomor Perda resmi saat tersedia.
 

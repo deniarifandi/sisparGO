@@ -112,10 +112,11 @@ bank) belum diperiksa polanya dan tidak termasuk standar ini.
 
 - Perubahan bentuk respons adalah perubahan kontrak. Wajib memperbarui
   dokumen ini dan `tests/feature/ApiContractTest.php`.
-- `ApiContractTest` mengunci bentuk respons 11 endpoint di atas: `app/version`,
+- `ApiContractTest` mengunci bentuk respons 12 endpoint di atas: `app/version`,
   `legal-documents`, `wilayah/*`, `pendaftaran-anggota/cek-nik`,
-  `profilApp`, `listTransaksiApp`, `detailAnggotaApp`, `anggotaAktifApp`,
-  `ktaProfilApp`, `ktaAnggotaApp`, dan `kta/perpanjangan/*/status`.
+  `profilApp`, `listTransaksiApp`, `detailAnggotaApp`, `detailTitparApp`,
+  `anggotaAktifApp`, `ktaProfilApp`, `ktaAnggotaApp`, dan
+  `kta/perpanjangan/*/status`.
 
 - Respons **error** `POST /api/upload/{jenis}` sudah memakai amplop ADR-008:
   `{"status": false, "message": "...", "errors": {"field": "pesan"}}`.

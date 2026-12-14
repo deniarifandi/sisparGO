@@ -4,7 +4,7 @@
 
 - Folder `tests/` **ada dan ter-version** (`.gitignore` tidak lagi mengabaikan
   `/tests`). Suite dipulihkan dari cabang `refactor/baseline-docs`.
-- `composer test` (alias `phpunit`) **lulus**: **142 test, 438 assertion**
+- `composer test` (alias `phpunit`) **lulus**: **143 test, 441 assertion**
   (PHPUnit 11.5, PHP 8.2).
 - Sebagian test memakai fixture SQLite (`tests/_support/Database/`), jadi tidak
   memerlukan database MySQL untuk berjalan.
@@ -65,7 +65,7 @@ php -l <berkas yang diubah>
 ## Gap yang diketahui
 
 - Endpoint `/api/*` per-ID sudah memakai `authToken`. `ApiContractTest` baru
-  mengunci bentuk respons 11 endpoint (lihat tabel di atas); endpoint lain
+  mengunci bentuk respons 12 endpoint (lihat tabel di atas); endpoint lain
   (mis. `SisparmaApp` lainnya, `KtaUploadController`, `va-notify`) belum
   terkunci.
 - Alur `register` publik minim test karakterisasi; fitur import dinonaktifkan
