@@ -1,6 +1,6 @@
 # sisparGO
 
-Sistem informasi pengelolaan retribusi parkir Dinas Perhubungan Kota Malang
+Sistem informasi pengelolaan retribusi parkir Dinas Perhubungan Kota Bogor
 (nama legacy: `dishub2026` / SISPARMA). Backend web CodeIgniter 4 + JSON API
 untuk aplikasi mobile (Android: direncanakan, folder terpisah).
 

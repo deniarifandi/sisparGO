@@ -2,7 +2,7 @@
 
 ## Visi
 
-Satu sistem untuk mengelola retribusi parkir Dishub Kota Malang: backoffice
+Satu sistem untuk mengelola retribusi parkir Dishub Kota Bogor: backoffice
 admin, pendaftaran publik jukir, penagihan berbasis potensi, pembayaran via
 Virtual Account Bank Jatim, dan aplikasi lapangan/mobile.
 

@@ -5,7 +5,8 @@
 
 ## Folder ini = backend web + API (bukan aplikasi Android)
 
-- Lokasi: `C:\xampp\htdocs\sisparGO` (nama legacy: `dishub2026` / SISPARMA).
+- Lokasi: `C:\xampp\htdocs\sisparGO` — Dishub **Kota Bogor** (nama legacy:
+  `dishub2026` / SISPARMA).
 - Isi: aplikasi web CodeIgniter 4 — backoffice admin Dishub, portal
   pendaftaran publik, dan **JSON API yang dikonsumsi aplikasi Android**.
 - Kode sumber kebenaran: `app/Config/Routes.php` (semua route),

@@ -3,7 +3,7 @@
 ## Proyek apa ini
 
 Backend web CodeIgniter 4 + JSON API di `C:\xampp\htdocs\sisparGO`
-(sisparGO / Dishub Kota Malang; nama legacy: `dishub2026`, SISPARMA).
+(sisparGO / Dishub Kota Bogor; nama legacy: `dishub2026`, SISPARMA).
 Aplikasi Android **belum dibuat** — saat dibangun nanti, ia menjadi client
 dari `/api/*` milik repo ini.
 
