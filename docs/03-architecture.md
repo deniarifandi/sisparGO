@@ -113,18 +113,16 @@ di `Routes.php`, bukan nama file. Lihat rencana perapian di
 | 4 | Pengawas | Pengawasan |
 
 Penegakan: `authGuard` memastikan sudah login; `RoleFilter` membatasi role per
-route. Sebagian pengecekan masih inline di controller:
+route. Cek inline yang tersisa hanya untuk aturan data/hierarki, bukan akses
+rute:
 
 | Lokasi | Aturan |
 | --- | --- |
-| `Home::resetLoginAttempts`, `Home::loginAttempts` | hanya role 0 (Superadmin) |
-| `Home` (kelola user) | daftar user hanya menampilkan role dengan angka lebih besar dari role sendiri; membuat/mengubah user hanya untuk role ≤ 2, dan role yang dipilih tidak boleh lebih tinggi dari role sendiri; akun role 0 hanya bisa diubah oleh role 0 |
-| `Potensi` | ubah potensi hanya role ≤ 2 (inline) |
-| `SystemMaintenance::gitPull` | hanya role 0 (inline) |
-| `Anggota::resetPassword` | ditolak untuk role ≥ 4 |
-| `Admin\PendaftaranAnggotaController` | role < 4 (inline + route) |
-| `Admin\MaintenanceController` | role 0 (inline + `role:0`) |
+| `Home::userdata` | daftar user hanya menampilkan role lebih tinggi dari role sendiri + diri sendiri |
+| `Home::canManageUser`, `allowedUserRoles` | user hanya boleh mengelola role di bawahnya; akun role 0 hanya oleh role 0; semua role boleh membuka profil sendiri |
+| `KtaUploadController::mayUploadFor` | admin role 0–3 **atau** pemilik sesi pendaftaran |
 
-Route yang memakai `role:` mengikuti matriks: tulis operasional
-`role:0,1,2,3`, kelola user `role:0,1,2`, dan maintenance `role:0`. Baca
-backoffice tetap hanya `authGuard` (role 0–4).
+Akses rute memakai `role:` mengikuti matriks: tulis operasional
+`role:0,1,2,3`, kelola user `role:0,1,2`, perubahan potensi `role:0,1,2`,
+maintenance `role:0`. Baca backoffice tetap `authGuard` (role 0–4), kecuali
+halaman yang memang terbatas role.

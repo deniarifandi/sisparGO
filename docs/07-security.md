@@ -27,13 +27,17 @@
   - tulis operasional (`transaksi`, `potensi`, `tiket`, `anggota`, `titpar`,
     `titpargrup`, `va-owner`, `kta`, `admin/*`, kendala admin, impor,
     `api/jatim`) → `role:0,1,2,3`;
-  - kelola user (`user/store|update|userdelete`) → `role:0,1,2`;
+  - kelola user (`user/list|data|create|store|update|userdelete`) →
+    `role:0,1,2`; `user/login-attempts[/reset]` → `role:0`;
+  - perubahan potensi (`create|store|edit|update|riwayat/*|delete`) →
+    `role:0,1,2`;
+  - `admin/pendaftaran-anggota[/detail|/dokumen]` → `role:0,1,2,3`;
   - `maintenance/git-pull` dan `admin/maintenance/hash-legacy-passwords` →
     `role:0`;
-  - baca backoffice tetap `authGuard` (role 0–4).
-- Cek inline tetap ada sebagai lapisan kedua di `Home` (hierarki user),
-  `Potensi` (role ≤ 2), `SystemMaintenance` (role 0),
-  `Anggota::resetPassword` (role ≥ 4 ditolak), dan `Admin\*` (role < 4).
+  - baca backoffice tetap `authGuard` (role 0–4), kecuali halaman di atas.
+- Cek inline yang tersisa hanya aturan data/hierarki: `Home::userdata`,
+  `Home::canManageUser`, dan `KtaUploadController::mayUploadFor` (admin atau
+  pemilik sesi pendaftaran).
 - **Integrasi bank belum aktif.** `bankJatim.enabled = false` (default);
   webhook pembayaran menolak semua request `503` dan `api/jatim/*` butuh
   kredensial. Placeholder ada di `app/Config/BankJatim.php`.
@@ -85,9 +89,12 @@
 5. ~~**Endpoint `/api/*` tanpa token.**~~ **Selesai**: endpoint per-ID memakai
    `authToken` + cek kepemilikan. Sisa: `loginapp` dan endpoint referensi tetap
    terbuka sesuai desain.
-6. Cek role inline masih tersisa di beberapa controller (lapisan kedua). Risiko:
-   aturan tidak seragam bila route baru ditambah tanpa `role:`. Mitigasi:
-   pindahkan seluruhnya ke `role:` dan tambah test per route.
+6. ~~**Cek role inline tersebar.**~~ **Selesai (2026-12-14)**: akses rute kini
+   memakai `role:` (user, potensi, admin pendaftaran, maintenance, reset
+   password). Cek inline yang tersisa hanya aturan data/hierarki
+   (`Home::userdata`, `Home::canManageUser`) dan dual-path upload
+   (`KtaUploadController::mayUploadFor`). Risiko sisa: route baru tetap harus
+   memasang `role:`; `AdminSurfaceAccessTest` mengunci rute utama.
 7. `Admin\MaintenanceController::hashLegacyPasswords` sudah `POST` + CSRF +
    `role:0`, tetapi password legacy `jukirmalang` masih hardcoded di kode
    migrasi. Mitigasi: hapus setelah semua akun legacy termigrasi.

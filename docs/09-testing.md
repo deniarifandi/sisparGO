@@ -4,7 +4,7 @@
 
 - Folder `tests/` **ada dan ter-version** (`.gitignore` tidak lagi mengabaikan
   `/tests`). Suite dipulihkan dari cabang `refactor/baseline-docs`.
-- `composer test` (alias `phpunit`) **lulus**: **143 test, 441 assertion**
+- `composer test` (alias `phpunit`) **lulus**: **147 test, 460 assertion**
   (PHPUnit 11.5, PHP 8.2).
 - Sebagian test memakai fixture SQLite (`tests/_support/Database/`), jadi tidak
   memerlukan database MySQL untuk berjalan.
@@ -70,8 +70,8 @@ php -l <berkas yang diubah>
   terkunci.
 - Alur `register` publik minim test karakterisasi; fitur import dinonaktifkan
   (`feature.import=false`) sehingga tidak menjadi prioritas test.
-- Matriks role sudah terkunci untuk route tulis utama; route baca dan cek
-  inline (user, potensi, maintenance) belum diuji per role.
+- Matriks role terkunci lewat `AdminSurfaceAccessTest` untuk user, potensi,
+  admin pendaftaran, dan maintenance. Route baca lain belum diuji per role.
 - Bila kontrak `/api/*` berubah untuk aplikasi Android, tambah/ubah test
   pengunci kontrak agar kedua sisi tidak diam-diam tidak sinkron.
 - Rencana: tambah test karakterisasi tiap kali logika dipindah ke service

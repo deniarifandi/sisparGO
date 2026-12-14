@@ -31,7 +31,7 @@ mensyaratkan login.
 | Grup | Contoh path | Handler |
 | --- | --- | --- |
 | `/` | `/`, `/commandcenter`, `/titpar/count`, `/pendapatanhariini`, `/targetsetoran*`, `/getpotensicek` | `Home` |
-| `user/*` | `list`, `data`, `create`, `store`, `edit/{id}`, `update/{id}`, `userdelete/{id}`, `login-attempts`, `login-attempts/reset` (+csrf) | `Home` (cek role inline) |
+| `user/*` | `list`, `data`, `create`, `store`, `edit/{id}`, `update/{id}`, `userdelete/{id}` (`role:0,1,2`), `login-attempts[/reset]` (`role:0`; `edit` terbuka untuk profil sendiri) | `Home` (+ hierarki inline) |
 | `va-owner/*` | CRUD + `data`, `getaccesstoken`, `get_titpar_anggota`, `other-titpar` | `VaOwnerController` |
 | `transaksi/*` | CRUD + `data`, `invoice`, `send`, `va`, `gettransaksibulanan` | `Transaksi` |
 | `potensi/*` | CRUD + `riwayat/*`, `datatagihan`, `realisasi`, `export*` | `Potensi` (ubah = role ≤ 2) |
@@ -47,7 +47,7 @@ mensyaratkan login.
 | `chat-room/*` | `data`, `{id}`, `{id}/messages`, `send`, `new`, `admin-start`, `search-client` | `ChatRoom`, `ChatMessage` |
 | `import*` | `GET /import`, `POST import-csv`, `GET import/photos`, `GET import/sync-anggota-foto`, `GET/POST import/anggota-foto-json`, `GET .../hasil` | `ImportController` — **nonaktif** (`feature.import=false`, semua 404) |
 | `api/jatim/*` | `getaccesstoken`, `signatureaccesstoken`, `getsignature`, `create-va`, `inquiry-va` | `JatimController`, `Jatim` — butuh kredensial bank (nonaktif) |
-| `maintenance/git-pull` | GET form + POST run (+ csrf) | `SystemMaintenance` (cek role 0) |
+| `maintenance/git-pull` | GET form + POST run | `SystemMaintenance` (`role:0`; POST + csrf) |
 
 `updatingberita/{id}` dan `sendupdate/{id}/{tipe}` juga berada di backoffice
 (`VaOwnerController`).

@@ -12,7 +12,7 @@ Diperbarui: 2026-12-14
 | Instansi | Dishub **Kota Bogor** (nama legacy `dishub2026` / SISPARMA) |
 | Stack | CodeIgniter 4.6.2, PHP 8.1+ (CI memakai 8.2) |
 | Database | MySQL; skema dari dump server (baseline migrasi sudah dilakukan) |
-| Test | 143 test / 441 assertion, `composer test` hijau |
+| Test | 147 test / 460 assertion, `composer test` hijau |
 | CI | lint + `docs:check` + PHPUnit (`.github/workflows/ci.yml`) |
 
 ## Fitur yang sengaja nonaktif
@@ -42,7 +42,9 @@ Diperbarui: 2026-12-14
 2. Jadwalkan `php spark logs:prune --days=14` di server (cron) dan batasi
    permission `writable/` untuk proses PHP saja.
 3. Hapus `jukirmalang` dari kode migrasi setelah semua akun legacy termigrasi.
-4. Pindahkan sisa cek role inline ke `role:`.
+4. Selaraskan alur edit profil: role 4 boleh membuka `user/edit/{id}` sendiri,
+   tetapi `user/update/{id}` memakai `role:0,1,2` sehingga submit-nya ditolak.
+   Perlu keputusan apakah update profil sendiri dibuka untuk semua role.
 5. Test kontrak bentuk respons `/api/*` + OpenAPI untuk Android. Sebagian
    sudah ada (`ApiContractTest` 12 endpoint + `KtaUploadContractTest`);
    OpenAPI belum.

@@ -52,10 +52,10 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
     (`MemberService`, `UploadService`, `FcmPushService`, `ChatSendLimiter`,
     `RegistrationAccount`, `PendaftaranHistory`, `DbLock`) — lanjutkan untuk
     potensi/tagihan dan pembayaran, tiap pindahan ditemani test karakterisasi.
-12. **Rapikan matriks role.** `RoleFilter` sudah dipasang: tulis operasional
-    `role:0,1,2,3`, kelola user `role:0,1,2`, maintenance `role:0`; baca
-    backoffice `authGuard`. Sisa: pindahkan cek inline yang tersisa (`Home`,
-    `Potensi`, `SystemMaintenance`, `Anggota`) dan tambah test per route baca.
+12. ~~**Rapikan matriks role.**~~ **Selesai (2026-12-14)**: akses rute memakai
+    `role:` (tulis operasional 0–3, kelola user 0–2, potensi 0–2, maintenance
+    0). Cek inline tinggal aturan hierarki data dan dual-path upload. Sisa:
+    tambah test per route baca bila daftar rute bertambah.
 13. **Standarkan respons API [Android].** Satu envelope JSON + kode error
     konsisten untuk `/api/*` (contoh sudah ada di `PotensiRealisasiApi` dan
     webhook) agar client Android punya kontrak stabil.
