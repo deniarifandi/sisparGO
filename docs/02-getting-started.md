@@ -24,6 +24,10 @@ Akses:
 - Web: `http://localhost/sisparGO/public/` (XAMPP) atau URL dari `php spark serve`.
 - Login backoffice: `GET /login`.
 
+Akhir baris dinormalisasi ke LF oleh `.gitattributes` (`* text=auto eol=lf`),
+jadi checkout di Windows tidak menimbulkan peringatan CRLF. Jangan ubah
+`core.autocrlf` per mesin; aturan repo yang berlaku.
+
 ## Konfigurasi `.env`
 
 Salin dari template [`.env.example`](../.env.example) — jangan commit `.env` berisi

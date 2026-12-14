@@ -1,0 +1,16 @@
+# Normalisasi akhir baris: simpan LF di repo dan di working tree.
+# Menghindari peringatan "LF will be replaced by CRLF" pada checkout Windows.
+* text=auto eol=lf
+
+# Berkas biner tidak boleh dinormalisasi.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.pdf  binary
+*.zip  binary
+*.woff binary
+*.woff2 binary
+*.ttf  binary
