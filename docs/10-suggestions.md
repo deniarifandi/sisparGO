@@ -4,9 +4,10 @@ Usulan diurut prioritas: keamanan dulu, lalu kerapian kode, lalu DX.
 Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
 — sinkronkan kedua sisi (lihat [00-project-map.md](00-project-map.md)).
 
-> Status 2026-12-14: butir 1 (integrasi bank nonaktif), 2, 3, 4, 5, 8, 9, 12
-> (sebagian), dan 16 (sebagian) sudah dikerjakan. Fitur import dinonaktifkan
-> lewat `feature.import`. Butir yang tersisa ditandai di bawah.
+> Status 2026-12-15: butir 1 (integrasi bank nonaktif), 2, 3, 4 (sebagian),
+> 5, 8, 9, 12, 13, 15, 16 (sebagian), 20, 22, dan 23 sudah dikerjakan. Fitur
+> import dinonaktifkan lewat `feature.import`. Butir yang tersisa ditandai di
+> bawah.
 
 ## P0 — Keamanan dan integritas (segera)
 
@@ -25,12 +26,14 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
 4. ~~**Kunci upload publik.**~~ **Selesai sebagian (2026-12-14)**:
    `public/uploads/.htaccess` memblokir eksekusi skrip, dan semua jalur upload
    memakai `UploadService::safeName()` (ekstensi dari MIME, bukan dari klien).
-   Sisa: memindahkan `uploads/` ke luar web root dan aturan setara untuk nginx.
+   Contoh aturan nginx tersedia di `deploy/nginx-uploads.conf`. Sisa:
+   memasangnya di server nginx dan memindahkan `uploads/` ke luar web root.
 5. ~~**Hapus token bersama hardcoded di `AuthToken`.**~~ **Selesai**: jalur
    `Q%IOr4V=...` dihapus; token wajib ada di tabel `api_tokens` dan formatnya
    divalidasi sebelum query.
-6. **Batasi `maintenance/git-pull`.** Role 0 sudah dicek inline; tambahkan
-   batas IP admin dan audit tiap eksekusi (route tetap sensitif — RCE via pull).
+6. **Batasi `maintenance/git-pull`.** Route sudah `role:0` + CSRF untuk POST;
+   tambahkan batas IP admin dan audit tiap eksekusi (route tetap sensitif —
+   RCE via pull).
 7. **Bersihkan repo.** Pastikan `sisparGO.zip` (bila muncul kembali),
    `public/uploads/*`, `writable/*` runtime, dan `.env` tidak masuk VCS; simpan
    uploads/backup di luar repo. `.env.example` sudah tersedia dan sinkron dengan
@@ -56,20 +59,20 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
     `role:` (tulis operasional 0–3, kelola user 0–2, potensi 0–2, maintenance
     0). Cek inline tinggal aturan hierarki data dan dual-path upload. Sisa:
     tambah test per route baca bila daftar rute bertambah.
-13. **Standarkan respons API [Android].** Satu envelope JSON + kode error
-    konsisten untuk `/api/*` (contoh sudah ada di `PotensiRealisasiApi` dan
-    webhook) agar client Android punya kontrak stabil.
+13. ~~**Standarkan respons API [Android].**~~ **Selesai** (ADR-008): envelope
+    `{status: boolean, message?, data?}` + `errors` untuk validasi upload,
+    dikunci test kontrak.
 
 ## P2 — DX dan dokumentasi
 
 14. **Rawat folder `docs/` ini sebagai living doc.** Tiap PR yang mengubah
     perilaku wajib menyentuh berkas docs terkait; ketidakcocokan =
     docs diperbarui, bukan diabaikan.
-15. **Tambah OpenAPI untuk `/api/*` [Android]** (bisa digenerate dari route +
-    test) agar aplikasi Android punya kontrak resmi.
+15. ~~**Tambah OpenAPI untuk `/api/*` [Android].**~~ **Selesai**:
+    `docs/openapi.yaml` (OpenAPI 3.0.3, 40 path) ditautkan dari `06-api.md`.
 16. **CI lanjutan.** Sudah berjalan di `.github/workflows/ci.yml`:
     `composer validate`, `php -l` untuk `app/**` dan `public/**`,
-    `vendor/bin/phpunit` (137 test), cek key `.env.example`, dan `actionlint`.
+    `vendor/bin/phpunit` (149 test), cek key `.env.example`, dan `actionlint`.
     Sisa: jalankan `tests/manual/` pada environment terjadwal dan tambah cache
     Composer bila waktu CI mulai lama.
 17. **Seed demo + dump skema baseline** agar onboarding lokal tidak

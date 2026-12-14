@@ -11,8 +11,9 @@
    kontrak siap (lihat `app/Config/BankJatim.php`).
 4. Jalankan migrasi sesuai status DB (lihat [02-getting-started](02-getting-started.md)).
 5. Arahkan DocumentRoot ke `public/`; pastikan `writable/` dapat ditulis PHP
-   dan tidak dapat diakses web. Batasi permission, misalnya:
-   `chown -R www-data:www-data writable && chmod -R 750 writable`.
+   dan tidak dapat diakses web. Batasi permission untuk **user PHP di server
+   Anda** (lihat bagian permission `writable/` di bawah; di cPanel user PHP
+   adalah user akun hosting, bukan `www-data`).
    `public/uploads/.htaccess` menolak eksekusi skrip untuk Apache; untuk nginx
    pakai contoh [deploy/nginx-uploads.conf](../deploy/nginx-uploads.conf).
 6. Smoke test: `GET /login` → login → dashboard → satu ekspor potensi.
