@@ -169,13 +169,13 @@
 <table class="header-table">
     <tr>
         <td class="header-logo-cell">
-            <img class="header-logo" src="<?php echo base_url() ?>images/logomalang.png" alt="Logo Kota Malang">
+            <img class="header-logo" src="<?php echo base_url() ?>images/logobogor.png" alt="Logo Kota Bogor">
         </td>
         <td class="header-text-cell">
-            <h4>PEMERINTAH KOTA MALANG</h4>
+            <h4>PEMERINTAH KOTA BOGOR</h4>
             <h5>DINAS PERHUBUNGAN</h5>
-            <p>Jalan Raden Intan No 1, Kec. Blimbing, Kota Malang, Jawa Timur 65126, Telepon (0341) 491140, Faksimile (0341) 411626</p>
-            <p>Laman dishub.malangkota.go.id, Pos-el dishub@malangkota.go.id</p>
+            <p>Jl. Raya Tajur No. 54, Kel. Pakuan, Kec. Bogor Selatan, Kota Bogor, Jawa Barat 16134</p>
+            
         </td>
     </tr>
 </table>
@@ -187,14 +187,7 @@
     <tr>
         <td class="main-label">Dasar Hukum</td>
         <td class="colon">:</td>
-        <td>
-            <table class="list-table">
-                <tr><td class="num">1.</td><td>Peraturan Daerah Kota Malang No. 7 Tahun 2016 tentang Pembentukan dan Susunan Perangkat Daerah;</td></tr>
-                <tr><td class="num">2.</td><td>Peraturan Daerah Kota Malang No. 4 Tahun 2023 tentang Pajak Daerah dan Retribusi Daerah sebagaimana telah diubah dengan Peraturan Daerah Kota Malang No. 1 Tahun 2025;</td></tr>
-                <tr><td class="num">3.</td><td>Peraturan Daerah Kota Malang No. 2 Tahun 2026 tentang Penyelenggaraan Perparkiran;</td></tr>
-                <tr><td class="num">4.</td><td>Peraturan Walikota Malang No. 71 Tahun 2019 tentang Kedudukan, Susunan Organisasi, Tugas dan Fungsi serta Tata Kerja Dinas Perhubungan Kota Malang.</td></tr>
-            </table>
-        </td>
+        <td>-</td>
     </tr>
 </table>
 
@@ -253,7 +246,7 @@
                 </tr>
                 <tr><td class="num">4.</td><td>Dilarang melakukan jual beli lahan/titik parkir dan mengganti nama/orang Surat Penunjukan dan KTA pada orang lain;</td></tr>
                 <tr><td class="num">5.</td><td>Tidak menuntut apabila di kemudian hari titik/tempat parkir dimaksud digunakan untuk fasilitas umum atau fungsi jalan oleh Pemerintah Daerah;</td></tr>
-                <tr><td class="num">6.</td><td>Dikenakan sanksi apabila terdapat pelanggaran parkir berdasarkan Peraturan Daerah Kota Malang No. 2 Tahun 2026 tentang Penyelenggaraan Perparkiran.</td></tr>
+                <tr><td class="num">6.</td><td>Dikenakan sanksi apabila terdapat pelanggaran parkir sesuai ketentuan yang berlaku.</td></tr>
                 <tr><td colspan="2"><strong>B. Hak</strong></td></tr>
                 <tr><td class="num">1.</td><td>Mendapatkan Surat Penunjukan dan KTA, karcis parkir dan atribut/rompi parkir;</td></tr>
                 <tr><td class="num">2.</td><td>Pemungutan retribusi parkir kepada pengguna jasa di titik/tempat parkir dimaksud.</td></tr>
@@ -266,14 +259,14 @@
 <div class="signature-block" style="width:100%">
     <table style="width:100%">
         <tr>
-            <td class="right-align">Dikeluarkan di : Malang</td>
+            <td class="right-align">Dikeluarkan di : Bogor</td>
         </tr>
         <tr>
            <td class="right-align">Pada tanggal : <?= date('d') . ' ' . ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][(int)date('m') - 1] . ' ' . date('Y') ?></td>
         </tr>
         <tr>
             <td class="right-align" style="font-weight: bold; padding-top: 10px;">
-                KEPALA DINAS PERHUBUNGAN<br>KOTA MALANG,
+                KEPALA DINAS PERHUBUNGAN<br>KOTA BOGOR,
             </td>
         </tr>
         <tr>
@@ -281,9 +274,7 @@
         </tr>
         <tr>
             <td class="right-align">
-                <strong><u>Drs. R. WIDJAJASALEH PUTRA</u></strong><br>
-                Pembina Utama Muda<br>
-                <span style="font-size:10px;">NIP. 19661119 1986021 002</span>
+                <strong><u>Dr. H. Sujatmiko Baliarto, ATD., M.M.</u></strong>
             </td>
         </tr>
     </table>
@@ -294,13 +285,13 @@
 <table class="header-table">
     <tr>
         <td class="header-logo-cell">
-            <img class="header-logo" src="https://upload.wikimedia.org/wikipedia/commons/b/b2/Lambang_Kota_Malang.svg" alt="Logo Kota Malang">
+            <img class="header-logo" src="<?php echo base_url() ?>images/logobogor.png" alt="Logo Kota Bogor">
         </td>
         <td class="header-text-cell">
-            <h4>PEMERINTAH KOTA MALANG</h4>
+            <h4>PEMERINTAH KOTA BOGOR</h4>
             <h5>DINAS PERHUBUNGAN</h5>
-            <p>Jalan Raden Intan No 1, Kec. Blimbing, Kota Malang, Jawa Timur 65126, Telepon (0341) 491140, Faksimile (0341) 411626</p>
-            <p>Laman dishub.malangkota.go.id, Pos-el dishub@malangkota.go.id</p>
+            <p>Jl. Raya Tajur No. 54, Kel. Pakuan, Kec. Bogor Selatan, Kota Bogor, Jawa Barat 16134</p>
+            
         </td>
     </tr>
 </table>
@@ -379,7 +370,7 @@
     <table>
         <tr>
             <td class="right-align" style="font-weight: bold; padding-top: 10px;">
-                KEPALA DINAS PERHUBUNGAN<br>KOTA MALANG,
+                KEPALA DINAS PERHUBUNGAN<br>KOTA BOGOR,
             </td>
         </tr>
         <tr>
@@ -387,9 +378,7 @@
         </tr>
         <tr>
             <td class="right-align">
-                <strong><u>Drs. R. WIDJAJASALEH PUTRA</u></strong><br>
-                Pembina Utama Muda<br>
-                <span style="font-size:10px;">NIP. 19661119 1986021 002</span>
+                <strong><u>Dr. H. Sujatmiko Baliarto, ATD., M.M.</u></strong>
             </td>
         </tr>
     </table>

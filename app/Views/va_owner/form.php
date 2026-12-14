@@ -95,7 +95,7 @@
     <label class="col-sm-3 col-form-label">BERITA 5</label>
     <div class="col-sm-9">
         <input type="text" name="va_owner_email" class="form-control" 
-                  value="<?= old('va_owner_email', isset($va_owner) ? esc($va_owner['va_owner_email']) : 'DISHUB KOTA MALANG') ?>" required
+                  value="<?= old('va_owner_email', isset($va_owner) ? esc($va_owner['va_owner_email']) : 'DISHUB KOTA BOGOR') ?>" required
                required>
     </div>
 </div>

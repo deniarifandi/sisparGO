@@ -124,7 +124,7 @@
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
             
             <!-- Judul -->
-            <?php $wilayahKecamatan = db_connect()->table('kelurahan')->select('kecamatan_id,kecamatan_nama')->where('provinsi', 'Jawa Timur')->where('kabupaten_kota', 'Kota Malang')->distinct()->orderBy('kecamatan_nama')->get()->getResultArray(); $wilayahKecamatanMap = []; foreach ($wilayahKecamatan as $wilayah) $wilayahKecamatanMap[$wilayah['kecamatan_id']] = $wilayah['kecamatan_nama']; ?>
+            <?php $wilayahKecamatan = db_connect()->table('kelurahan')->select('kecamatan_id,kecamatan_nama')->where('provinsi', 'Jawa Timur')->where('kabupaten_kota', 'Kota Bogor')->distinct()->orderBy('kecamatan_nama')->get()->getResultArray(); $wilayahKecamatanMap = []; foreach ($wilayahKecamatan as $wilayah) $wilayahKecamatanMap[$wilayah['kecamatan_id']] = $wilayah['kecamatan_nama']; ?>
             <h5 class="m-0 fw-bold text-dark">VA Owner List</h5>
 
             <!-- Area Action & Filter (Dibuat Rapi Menggunakan Flexbox & Input Group) -->
@@ -203,7 +203,7 @@
 
               <div class="kta-header">
               <div class="d-flex align-items-center kta-logos">
-                <img src="<?= base_url('images/logomalang.png') ?>" alt="Logo Pemkot" style="height: 38px; object-fit: contain;">
+                <img src="<?= base_url('images/logobogor.png') ?>" alt="Logo Pemkot Bogor" style="height: 38px; object-fit: contain;">
                 <img src="<?= base_url('images/dishub.png') ?>" alt="Logo Dishub" style="height: 38px; object-fit: contain;">
               </div>
 
@@ -212,7 +212,7 @@
                   Kartu Tanda Anggota (KTA)
                 </div>
                 <div class="fw-bold text-dark text-uppercase kta-title">PETUGAS PARKIR</div>
-                <div class="text-muted text-uppercase kta-subtitle">DINAS PERHUBUNGAN KOTA MALANG</div>
+                <div class="text-muted text-uppercase kta-subtitle">DINAS PERHUBUNGAN KOTA BOGOR</div>
               </div>
               </div>
 

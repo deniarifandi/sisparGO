@@ -256,7 +256,7 @@ canvas { background: transparent; }
   </div>
 </div>
 
-<div class="footer">&copy; 2025 Dinas Perhubungan Kota Malang</div>
+<div class="footer">&copy; 2025 Dinas Perhubungan Kota Bogor</div>
 
 <script>
 function formatIDR(value) {

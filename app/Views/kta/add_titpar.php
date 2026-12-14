@@ -84,11 +84,11 @@ function showFileLink($file, $folder) {
 
             <div>
                 <h1 class="text-white fw-bold mb-0" style="font-size:15px;">
-                    Dishub Kota Malang
+                    Dishub Kota Bogor
                 </h1>
 
                 <div style="font-size:11px;color:rgba(255,255,255,.6)">
-                    Dinas Perhubungan · Kota Malang
+                    Dinas Perhubungan · Kota Bogor
                 </div>
             </div>
 

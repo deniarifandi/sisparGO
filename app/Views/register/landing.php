@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Portal Perparkiran Kota Malang</title>
+    <title>Portal Perparkiran Kota Bogor</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -146,7 +146,7 @@
                                 <div class="circle c2"></div>
 
                                 <div class="mock">
-                                    <h5 class="fw-bold mb-3">Layanan Digital Parkir Kota Malang</h5>
+                                    <h5 class="fw-bold mb-3">Layanan Digital Parkir Kota Bogor</h5>
 
                                     <div class="feature-group">
                                         <div class="feature-title">Informasi Publik</div>
@@ -208,7 +208,7 @@
             </section>
 
             <footer><div class="container d-flex justify-content-between flex-wrap">
-                <div><strong>Dinas Perhubungan Kota Malang</strong><br>Portal Perparkiran Digital</div>
+                <div><strong>Dinas Perhubungan Kota Bogor</strong><br>Portal Perparkiran Digital</div>
                 <div>PPID · Regulasi · Kontak</div>
             </div></footer>
             <script>

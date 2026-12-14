@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="base-url" content="<?= base_url() ?>">
-    <title><?= $title ?? 'Sisparma - Dinas Perhubungan Kota Malang' ?></title>
+    <title><?= $title ?? 'Sisparma - Dinas Perhubungan Kota Bogor' ?></title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="<?= base_url('sisparma_icon.ico') ?>">
@@ -174,7 +174,7 @@
 <!-- Sidebar Layout -->
 <aside id="sidebar" class="sidebar d-flex flex-column">
     <div class="brand" style="display:flex; align-items:center; justify-content:center;">
-    <img class="imglogo" src="<?= base_url() ?>images/logo.png" alt="Logo">
+    <img class="imglogo" src="<?= base_url() ?>images/dishub_bogor.png" alt="Logo">
     <button class="btn btn-sm d-none d-md-block" id="toggleBtn">
       <img src="<?= base_url() ?>images/arrow_icon.png">
     </button>

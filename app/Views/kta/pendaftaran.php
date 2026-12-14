@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dishub Malang – KTA Digital</title>
+    <title>Dishub Bogor – KTA Digital</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
      <link rel="stylesheet" type="text/css" href="<?php echo base_url() ?>css/pendaftaran.css">
@@ -25,10 +25,10 @@
             </div>
             <div>
                 <h1 class="text-white fw-bold mb-0" style="font-size:15px;line-height:1.3">
-                    Dishub Kota Malang
+                    Dishub Kota Bogor
                 </h1>
                 <div class="mt-1" style="font-size:11px;color:rgba(255,255,255,.55);letter-spacing:.04em">
-                    Dinas Perhubungan · Kota Malang
+                    Dinas Perhubungan · Kota Bogor
                 </div>
             </div>
         </div>

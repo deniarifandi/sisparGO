@@ -363,7 +363,7 @@
 </table>
 
 <div class="footer">
-  &copy; 2025 Sisparma - Dinas Perhubungan Kota Malang • Dicetak otomatis
+  &copy; 2025 Sisparma - Dinas Perhubungan Kota Bogor • Dicetak otomatis
 </div>
 
 <section class="jukir-receipt" aria-label="Bukti penerimaan karcis untuk juru parkir">

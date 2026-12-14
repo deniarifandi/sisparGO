@@ -217,13 +217,13 @@ foreach (($titpars ?? []) as $titparItem) {
 <table class="header-table">
     <tr>
         <td class="header-logo-cell">
-            <img class="header-logo" src="<?php echo base_url() ?>images/logomalang.png" alt="Logo Kota Malang">
+            <img class="header-logo" src="<?php echo base_url() ?>images/logobogor.png" alt="Logo Kota Bogor">
         </td>
         <td class="header-text-cell">
-            <h4>PEMERINTAH KOTA MALANG</h4>
+            <h4>PEMERINTAH KOTA BOGOR</h4>
             <h5>DINAS PERHUBUNGAN</h5>
-            <p>Jalan Raden Intan No 1, Kec. Blimbing, Kota Malang, Jawa Timur 65126, Telepon (0341) 491140, Faksimile (0341) 411626</p>
-            <p>Laman dishub.malangkota.go.id, Pos-el dishub@malangkota.go.id</p>
+            <p>Jl. Raya Tajur No. 54, Kel. Pakuan, Kec. Bogor Selatan, Kota Bogor, Jawa Barat 16134</p>
+            
         </td>
     </tr>
 </table>
@@ -235,14 +235,7 @@ foreach (($titpars ?? []) as $titparItem) {
     <tr>
         <td class="main-label">Dasar Hukum</td>
         <td class="colon">:</td>
-        <td>
-            <table class="list-table">
-                <tr><td class="num">1.</td><td>Peraturan Daerah Kota Malang No. 7 Tahun 2016 tentang Pembentukan dan Susunan Perangkat Daerah;</td></tr>
-                <tr><td class="num">2.</td><td>Peraturan Daerah Kota Malang No. 4 Tahun 2023 tentang Pajak Daerah dan Retribusi Daerah sebagaimana telah diubah dengan Peraturan Daerah Kota Malang No. 1 Tahun 2025;</td></tr>
-                <tr><td class="num">3.</td><td>Peraturan Daerah Kota Malang No. 2 Tahun 2026 tentang Penyelenggaraan Perparkiran;</td></tr>
-                <tr><td class="num">4.</td><td>Peraturan Walikota Malang No. 71 Tahun 2019 tentang Kedudukan, Susunan Organisasi, Tugas dan Fungsi serta Tata Kerja Dinas Perhubungan Kota Malang.</td></tr>
-            </table>
-        </td>
+        <td>-</td>
     </tr>
 </table>
 
@@ -294,7 +287,7 @@ foreach (($titpars ?? []) as $titparItem) {
                 <tr><td colspan="2">1. Kewajiban</td></tr>
                 <tr class="indent-tab"><td class="num">a.</td><td>Koordinator bertanggung jawab:
                         <table class="list-table">
-                            <tr><td class="alpha">1)</td><td>Pembayaran retribusi parkir bruto ke RKUD melalui transfer VA setiap hari dengan imbal jasa dari Dinas Perhubungan ke koordinator <strong>paling besar 70%</strong> dari pendapatan retribusi parkir bruto berdasarkan Pasal 31 ayat (2) Peraturan Daerah Kota Malang No. 2 Tahun 2026 tentang Penyelenggaraan Perparkiran;</td></tr>
+                            <tr><td class="alpha">1)</td><td>Pembayaran retribusi parkir bruto ke RKUD melalui transfer VA setiap hari dengan imbal jasa dari Dinas Perhubungan ke koordinator <strong>paling besar 70%</strong> dari pendapatan retribusi parkir bruto sesuai ketentuan yang berlaku;</td></tr>
                             <tr><td class="alpha">2)</td><td>Apabila imbal jasa belum dianggarkan, maka pembayaran retribusi parkir ke RKUD melalui transfer VA <strong>minimal 30%</strong> dari pendapatan retribusi parkir bruto;</td></tr>
                             <tr><td class="alpha">3)</td><td>Kehilangan dan/atau kerusakan kendaraan di tempat parkir.</td></tr>
                         </table>
@@ -317,7 +310,7 @@ foreach (($titpars ?? []) as $titparItem) {
                 <tr class="indent-tab"><td class="num">c.</td><td>Mendapatkan imbal jasa apabila pembayaran retribusi parkir bruto.</td></tr>
                 <tr><td class="num">3.</td><td>Dilarang melakukan jual beli atau menggadaikan titik/tempat parkir dan mengganti nama/orang atau meminjamkan Surat Penunjukan dan KTA pada orang lain;</td></tr>
                 <tr><td class="num">4.</td><td>Dicabut Surat Penunjukan dan tidak menuntut apabila di kemudian hari titik/tempat parkir dimaksud digunakan untuk fasilitas umum/fungsi jalan oleh Pemerintah Daerah;</td></tr>
-                <tr><td class="num">5.</td><td>Dikenakan sanksi administratif apabila terdapat pelanggaran berdasarkan Pasal 37 Peraturan Daerah Kota Malang No. 2 Tahun 2026 tentang Penyelenggaraan Perparkiran.</td></tr>
+                <tr><td class="num">5.</td><td>Dikenakan sanksi administratif apabila terdapat pelanggaran sesuai ketentuan yang berlaku.</td></tr>
                 <tr><td colspan="2">Surat penunjukan ini satu kesatuan dengan lampiran dan KTA yang berlaku 1 (satu) tahun sejak ditandatangani. Apabila ada kekeliruan/kesalahan akan diperbaiki sebagaimana mestinya.</td></tr>
             </table>
         </td>
@@ -327,7 +320,7 @@ foreach (($titpars ?? []) as $titparItem) {
 <div class="signature-block" style="width:100%">
     <table style="width:100%">
         <tr>
-            <td class="right-align">Dikeluarkan di : Malang</td>
+            <td class="right-align">Dikeluarkan di : Bogor</td>
         </tr>
         <tr>
            <td class="right-align">Pada tanggal : <?= date('d') . ' ' . ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][(int)date('m') - 1] . ' ' . date('Y') ?></td>
@@ -337,7 +330,7 @@ foreach (($titpars ?? []) as $titparItem) {
         </tr>
         <tr>
             <td class="right-align" style="font-weight: bold; padding-top: 10px;">
-                KEPALA DINAS PERHUBUNGAN<br>KOTA MALANG,
+                KEPALA DINAS PERHUBUNGAN<br>KOTA BOGOR,
             </td>
         </tr>
         <tr>
@@ -345,9 +338,7 @@ foreach (($titpars ?? []) as $titparItem) {
         </tr>
         <tr>
             <td class="right-align">
-                <strong><u>Drs. R. WIDJAJASALEH PUTRA</u></strong><br>
-                Pembina Utama Muda<br>
-                <span style="font-size:10px;">NIP. 19661119 1986021 002</span>
+                <strong><u>Dr. H. Sujatmiko Baliarto, ATD., M.M.</u></strong>
             </td>
         </tr>
     </table>
@@ -442,7 +433,7 @@ foreach (($titpars ?? []) as $titparItem) {
     <table>
         <tr>
             <td class="right-align" style="font-weight: bold; padding-top: 10px;">
-                KEPALA DINAS PERHUBUNGAN<br>KOTA MALANG,
+                KEPALA DINAS PERHUBUNGAN<br>KOTA BOGOR,
             </td>
         </tr>
         <tr>
@@ -450,9 +441,7 @@ foreach (($titpars ?? []) as $titparItem) {
         </tr>
         <tr>
             <td class="right-align">
-                <strong><u>Drs. R. WIDJAJASALEH PUTRA</u></strong><br>
-                Pembina Utama Muda<br>
-                <span style="font-size:10px;">NIP. 19661119 1986021 002</span>
+                <strong><u>Dr. H. Sujatmiko Baliarto, ATD., M.M.</u></strong>
             </td>
         </tr>
     </table>

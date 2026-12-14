@@ -61,7 +61,7 @@ public function getOtherTitpar($anggotaId, $currentTitparId)
         // Query builder: get all rows matching this email
         $builder = $db->table('va_owner')
         ->select('va_owner_va, va_owner_hp, va_owner_email, va_owner_berita_3, va_owner_nama')
-           ->where("TRIM(va_owner_berita_3) != 'DISHUB KOTA MALANG'")
+           ->where("TRIM(va_owner_berita_3) != 'DISHUB KOTA BOGOR'")
             ->orWhere('va_owner_berita_3 IS NULL') // Optional: include nulls
         // ->limit(1)
         ->offset($offset);
@@ -226,7 +226,7 @@ public function getOtherTitpar($anggotaId, $currentTitparId)
 
         //print_r($result);
         // print_r($result[0]->titpar_namatempat);
-        $berita5 = "DISHUB KOTA MALANG";
+        $berita5 = "DISHUB KOTA BOGOR";
         $hp = $result[0]->va_owner_hp ?? '000000000';
         //$titpar = $result[0]->titpar_namatempat ?? $otherInfo1;
 
@@ -247,7 +247,7 @@ public function getOtherTitpar($anggotaId, $currentTitparId)
             
             'va_owner_berita_1'  => $cleanNama,
             'va_owner_berita_2'  => $retritype,
-            'va_owner_berita_3'  => "DISHUB KOTA MALANG",
+            'va_owner_berita_3'  => "DISHUB KOTA BOGOR",
             'va_owner_hp'        => $hp,
             'va_owner_expired'   => $expiredDate,
             'va_owner_email'    =>  $retritype,

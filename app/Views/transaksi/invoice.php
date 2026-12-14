@@ -60,8 +60,8 @@
 <body>
 <div class="container">
     <div class="kop">
-        <h2>PEMERINTAH KOTA MALANG<br>DINAS PERHUBUNGAN</h2>
-        <small>Jl. Raden Intan No.1, Malang - Telp. (0341) 123456</small>
+        <h2>PEMERINTAH KOTA BOGOR<br>DINAS PERHUBUNGAN</h2>
+        <small>Jl. Raya Tajur No. 54, Kel. Pakuan, Kec. Bogor Selatan, Kota Bogor, Jawa Barat 16134</small>
     </div>
 
     <div class="title">BUKTI SETORAN RETRIBUSI PARKIR</div>

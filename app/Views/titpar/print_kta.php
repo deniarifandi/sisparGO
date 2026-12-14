@@ -137,7 +137,7 @@ function kta_photo_box($photo): array
 }
 
 // Logos: computed once, proportionally, so they never get stretched.
-$logoCityBox   = kta_fit_image(FCPATH . 'images/logomalang.png', 8.0, 11.0, [8.0, 10.0]);
+$logoCityBox   = kta_fit_image(FCPATH . 'images/logobogor.png', 8.0, 11.0, [8.0, 10.0]);
 $logoDishubBox = kta_fit_image(FCPATH . 'images/dishub.png', 9.0, 11.0, [9.0, 10.0]);
 
 // Signature (public/ttd.png): computed proportionally, shown above the name
@@ -391,14 +391,14 @@ $qr = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='
     <div class="top">
         <img class="logo-city"
              style="width:<?= $logoCityBox[0] ?>mm;height:<?= $logoCityBox[1] ?>mm"
-             src="<?= base_url('images/logomalang.png') ?>">
+             src="<?= base_url('images/logobogor.png') ?>">
         <img class="logo-dishub"
              style="width:<?= $logoDishubBox[0] ?>mm;height:<?= $logoDishubBox[1] ?>mm"
              src="<?= base_url('images/dishub.png') ?>">
         <div class="title">
             Kartu Tanda Anggota (KTA)
             <strong>PETUGAS PARKIR</strong>
-            <span>DINAS PERHUBUNGAN<br>KOTA MALANG</span>
+            <span>DINAS PERHUBUNGAN<br>KOTA BOGOR</span>
         </div>
     </div>
     <div class="photobox">
@@ -445,11 +445,11 @@ $qr = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='
     <div class="address"><?= esc($titpar['titpar_lokasi'] ?? '-') ?></div>
     <div class="valid">
         Berlaku s/d <?= tanggalIndo($person['validUntil'] ?? null) ?><br><br>
-        Malang, <?= tanggalIndo($person['validFrom'] ?? null) ?>
+        Bogor, <?= tanggalIndo($person['validFrom'] ?? null) ?>
     </div>
     <div class="sign">
         Kepala Dinas Perhubungan<br>
-        Kota Malang
+        Kota Bogor
     </div>
 
     <img class="ttd"

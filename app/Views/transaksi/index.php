@@ -1,5 +1,5 @@
 <?php
-$wilayahKecamatanRows = db_connect()->table('kelurahan')->select('kecamatan_id,kecamatan_nama')->where('provinsi', 'Jawa Timur')->where('kabupaten_kota', 'Kota Malang')->distinct()->orderBy('kecamatan_nama')->get()->getResultArray();
+$wilayahKecamatanRows = db_connect()->table('kelurahan')->select('kecamatan_id,kecamatan_nama')->where('provinsi', 'Jawa Barat')->where('kabupaten_kota', 'Kota Bogor')->distinct()->orderBy('kecamatan_nama')->get()->getResultArray();
 $wilayahKecamatanMap = [];
 foreach ($wilayahKecamatanRows as $wilayah) $wilayahKecamatanMap[$wilayah['kecamatan_id']] = $wilayah['kecamatan_nama'];
 ?>

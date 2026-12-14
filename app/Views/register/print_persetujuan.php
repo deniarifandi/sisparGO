@@ -176,7 +176,7 @@
 </div>
 
 <div class="header">
-    <h4>PEMERINTAH KOTA MALANG</h4>
+    <h4>PEMERINTAH KOTA BOGOR</h4>
     <h5>DINAS PERHUBUNGAN</h5>
 </div>
 
@@ -314,7 +314,7 @@
 </div>
 
 <p class="narasi">
-    Berdasarkan hasil kelayakan administrasi dan survey lapangan oleh Tim Dishub Kota Malang, maka lokasi sebagaimana dimaksud pada poin II disetujui untuk diterbitkan Surat Penunjukan Petugas Parkir dan Kartu Tanda Anggota (KTA) serta berlaku selama 1 (satu) tahun sejak tanggal diterbitkan.
+    Berdasarkan hasil kelayakan administrasi dan survey lapangan oleh Tim Dishub Kota Bogor, maka lokasi sebagaimana dimaksud pada poin II disetujui untuk diterbitkan Surat Penunjukan Petugas Parkir dan Kartu Tanda Anggota (KTA) serta berlaku selama 1 (satu) tahun sejak tanggal diterbitkan.
 </p>
 <p class="narasi">
     Demikian persetujuan ini dibuat sebagai dasar pencetakan fisik atau digital Surat Penunjukan Petugas Parkir dan Kartu Tanda Anggota (KTA). Apabila di kemudian hari terdapat kekeliruan, maka akan dilakukan perbaikan sebagaimana mestinya.
@@ -331,13 +331,13 @@
                     '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus', 
                     '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
                 ];
-                echo 'Malang, ' . date('d') . ' ' . $bulan[date('m')] . ' ' . date('Y');
+                echo 'Bogor, ' . date('d') . ' ' . $bulan[date('m')] . ' ' . date('Y');
                 ?>
             </td>
         </tr>
         <tr>
             <td>&nbsp;</td>
-            <td class="right-align">a.n. KEPALA DINAS PERHUBUNGAN<br>Kepala Bidang Pengelolaan Perparkiran</td>
+            <td class="right-align">KEPALA DINAS PERHUBUNGAN<br>KOTA BOGOR,</td>
         </tr>
         <tr>
             <td></td>
@@ -346,9 +346,7 @@
         <tr>
             <td></td>
             <td class="right-align">
-                <strong><u>RAHMAT HIDAYAT, S.T., M.Ling</u></strong><br>
-                Pembina<br>
-                <span style="font-size:11px;">NIP. 19740615 200312 1 004</span>
+                <strong><u>Dr. H. Sujatmiko Baliarto, ATD., M.M.</u></strong>
             </td>
         </tr>
     </table>

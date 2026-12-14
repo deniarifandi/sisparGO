@@ -77,7 +77,7 @@ function photoBox($photo): array
     ];
 }
 
-$logoCity   = fitImage(FCPATH . 'images/logomalang.png', 10, 13, [10, 13]);
+$logoCity   = fitImage(FCPATH . 'images/logobogor.png', 10, 13, [10, 13]);
 $logoDishub = fitImage(FCPATH . 'images/dishub.png', 10, 13, [10, 13]);
 
 $pages = array_chunk($people ?? [], 4);
@@ -414,7 +414,7 @@ html, body {
 
             <img
                 class="logo-city"
-                src="<?= base_url('images/logomalang.png') ?>"
+                src="<?= base_url('images/logobogor.png') ?>"
                 style="width:<?= $logoCity[0] ?>mm;height:<?= $logoCity[1] ?>mm"
                 alt=""
             >
@@ -433,7 +433,7 @@ html, body {
 
                 <span>
                     DINAS PERHUBUNGAN<br>
-                    KOTA MALANG
+                    KOTA BOGOR
                 </span>
                 <br>
             </div>
@@ -519,14 +519,14 @@ html, body {
 
             <br><br>
 
-            Malang,
+            Bogor,
             <?= tanggalIndo($person['validFrom'] ?? null) ?>
 
         </div>
 
         <div class="sign">
             Kepala Dinas Perhubungan<br>
-            Kota Malang
+            Kota Bogor
         </div>
 
         <img
