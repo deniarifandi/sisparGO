@@ -17,6 +17,7 @@ DROP TABLE IF EXISTS {prefix}kelurahan;
 DROP TABLE IF EXISTS {prefix}retritype;
 DROP TABLE IF EXISTS {prefix}legal_documents;
 DROP TABLE IF EXISTS {prefix}api_tokens;
+DROP TABLE IF EXISTS {prefix}migrations;
 DROP TABLE IF EXISTS {prefix}users;
 
 CREATE TABLE {prefix}transaksi (
@@ -112,6 +113,16 @@ CREATE TABLE {prefix}users (
     password TEXT,
     nama TEXT,
     role INTEGER
+);
+
+CREATE TABLE {prefix}migrations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    version TEXT NOT NULL,
+    class TEXT NOT NULL,
+    "group" TEXT,
+    namespace TEXT,
+    time INTEGER,
+    batch INTEGER
 );
 
 CREATE TABLE {prefix}api_tokens (
