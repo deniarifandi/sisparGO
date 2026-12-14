@@ -12,7 +12,7 @@ Diperbarui: 2026-12-14
 | Instansi | Dishub **Kota Bogor** (nama legacy `dishub2026` / SISPARMA) |
 | Stack | CodeIgniter 4.6.2, PHP 8.1+ (CI memakai 8.2) |
 | Database | MySQL; skema dari dump server (baseline migrasi sudah dilakukan) |
-| Test | 147 test / 460 assertion, `composer test` hijau |
+| Test | 149 test / 458 assertion, `composer test` hijau |
 | CI | lint + `docs:check` + PHPUnit (`.github/workflows/ci.yml`) |
 
 ## Fitur yang sengaja nonaktif
@@ -25,7 +25,9 @@ Diperbarui: 2026-12-14
 ## Keamanan yang sudah berlaku
 
 - `RoleFilter`: tulis operasional `role:0,1,2,3`, kelola user `role:0,1,2`,
-  maintenance `role:0`; baca backoffice `authGuard` (0–4).
+  perubahan potensi `role:0,1,2`, admin pendaftaran `role:0,1,2,3`,
+  login-attempts & maintenance `role:0`; baca backoffice `authGuard` (0–4).
+  Semua role dapat mengubah profilnya sendiri (`Home::canManageUser`).
 - `authToken` per-user di `api_tokens` + cek kepemilikan ID/VA; token legacy
   bersama sudah dihapus.
 - Webhook bank: validasi payload sebelum signature; tidak ada mode "skip".
@@ -34,27 +36,26 @@ Diperbarui: 2026-12-14
   ekstensi dari MIME (`UploadService::safeName()`), bukan ekstensi kiriman klien.
 - Log: body transaksi dan `X-SIGNATURE` tidak dicatat mentah; retensi lewat
   `php spark logs:prune`.
+- Password legacy hardcoded `jukirmalang` dihapus; endpoint maintenance
+  `hash-legacy-passwords` dihapus.
+- URL server lama `sisparma.malangkota.go.id` dihapus dari import/sync dan menu.
 
 ## Pekerjaan terbuka (prioritas)
 
-1. Aturan setara `.htaccess` untuk nginx, dan pertimbangkan memindahkan
-   `public/uploads/` keluar web root.
-2. Jadwalkan `php spark logs:prune --days=14` di server (cron) dan batasi
-   permission `writable/` untuk proses PHP saja.
-3. Hapus `jukirmalang` dari kode migrasi setelah semua akun legacy termigrasi.
-4. Selaraskan alur edit profil: role 4 boleh membuka `user/edit/{id}` sendiri,
-   tetapi `user/update/{id}` memakai `role:0,1,2` sehingga submit-nya ditolak.
-   Perlu keputusan apakah update profil sendiri dibuka untuk semua role.
-5. Test kontrak bentuk respons `/api/*` + OpenAPI untuk Android. Sebagian
-   sudah ada (`ApiContractTest` 12 endpoint + `KtaUploadContractTest`);
-   OpenAPI belum.
-6. Ganti URL integrasi `sisparma.malangkota.go.id` sebelum import/bank dipakai.
-7. Data legal documents sudah Bogor; tambahkan nomor Perda resmi saat tersedia.
+1. Pasang contoh [deploy/nginx-uploads.conf](../deploy/nginx-uploads.conf) di
+   server bila memakai nginx; pertimbangkan memindahkan `public/uploads/`
+   keluar web root.
+2. Jadwalkan `php spark logs:prune --days=14` di server dan batasi permission
+   `writable/` untuk proses PHP (contoh perintah di
+   [08-operations](08-operations.md)).
+3. Data legal documents sudah Bogor; tambahkan nomor Perda resmi saat tersedia.
+
+Kontrak API Android: [06-api.md](06-api.md) dan [openapi.yaml](openapi.yaml).
 
 ## Jangan diulang tanpa alasan
 
 - Jangan menjalankan ulang migrasi data `000009`, `000013`, `000014`.
-- Jangan aktifkan import/bank tanpa mengganti endpoint & kredensial.
+- Jangan aktifkan bank tanpa kredensial dan kontrak bank yang siap.
 - Jangan menghapus `docs/` atau `tests/` dari Git.
 
 Rincian: [10-suggestions.md](10-suggestions.md) · keputusan:

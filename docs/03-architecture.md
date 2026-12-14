@@ -51,13 +51,12 @@ memanggil sisi HTTP (`/api/*`). Lihat [00-project-map.md](00-project-map.md).
 3. Filter berjalan sebelum controller (`before`). `AuthGuard` menolak session
    kosong dengan redirect ke `base_url('login')`; `AuthToken` menolak request
    tanpa `Authorization: Bearer <token>` yang valid; `RoleFilter` menolak role
-   yang tidak ada di argumen route (`role:0,1,2,3`). Pengecekan role inline
-   masih tersisa di beberapa controller (lihat bagian Peran di bawah).
+   yang tidak ada di argumen route (`role:0,1,2,3`). Pengecekan inline tinggal
+   aturan data/hierarki (lihat bagian Peran di bawah).
 4. Controller memanggil model/library/service, lalu me-render view atau JSON.
 5. Proteksi CSRF aktif per-route dengan filter `csrf`, bukan global. Route yang
    memakainya: `POST auth/login`, `POST logout`, seluruh grup `register/*`,
    `POST legal-documents/save`, `POST maintenance/git-pull`,
-   `POST admin/maintenance/hash-legacy-passwords`,
    `POST user/login-attempts/reset`, `POST anggota/password/{id}`,
    `POST titpar/upload-penunjukan/{id}`, dan
    `POST admin/pendaftaran-anggota/{perbaikan|approve|reject}`.
@@ -70,7 +69,7 @@ memanggil sisi HTTP (`/api/*`). Lihat [00-project-map.md](00-project-map.md).
 | --- | --- | --- |
 | Dashboard/auth web | `Home` | Login, user, dashboard, command center |
 | Pendaftaran publik | `RegisterController`, `TitparController`, `AnggotaController`, `KtaController`, `KtaUploadController` | Wizard + verifikasi |
-| Verifikasi admin | `Admin/*` (7 controller) | `PendaftaranAnggota`, `Register`, `Titpar`, `Anggota`, `AnggotaPerubahan`, `KtaPerpanjangan`, `Maintenance` |
+| Verifikasi admin | `Admin/*` (6 controller) | `PendaftaranAnggota`, `Register`, `Titpar`, `Anggota`, `AnggotaPerubahan`, `KtaPerpanjangan` |
 | Transaksi/tagihan | `Transaksi`, `Potensi`, `VaOwnerController` | CRUD + invoice + ekspor |
 | Lapangan | `SisparmaApp`, `Tiket`, `Titpargrup` | Kendala, tiket, penugasan/shift |
 | Pembayaran bank | `Sisparma::va_notify`, `JatimController`, `Jatim` | Webhook + inquiry/create VA |

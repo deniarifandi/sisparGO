@@ -38,9 +38,9 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
 8. ~~**Perbaiki route rusak.**~~ **Selesai**: route `whatsapp` dan
    `preview/penunjukan` (controller tidak ada) sudah dihapus.
 9. ~~**Amankan `admin/maintenance/hash-legacy-passwords`.**~~ **Selesai
-   sebagian**: `POST` + CSRF + `role:0`; password awal `Anggota::store` kini
-   acak. Sisa: hapus password hardcoded `jukirmalang` dari kode migrasi setelah
-   semua akun legacy termigrasi.
+   (2026-12-15)**: password awal `Anggota::store` acak; string `jukirmalang`
+   dihapus dari migrasi `000009` (no-op) dan endpoint/controller maintenance
+   tersebut dihapus.
 
 ## P1 — Refactor bertahap (fase berjalan)
 

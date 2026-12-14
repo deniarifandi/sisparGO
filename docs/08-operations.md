@@ -10,7 +10,11 @@
    Integrasi bank dibiarkan `bankJatim.enabled = false` sampai kredensial dan
    kontrak siap (lihat `app/Config/BankJatim.php`).
 4. Jalankan migrasi sesuai status DB (lihat [02-getting-started](02-getting-started.md)).
-5. Arahkan DocumentRoot ke `public/`; pastikan `writable/` dapat ditulis PHP.
+5. Arahkan DocumentRoot ke `public/`; pastikan `writable/` dapat ditulis PHP
+   dan tidak dapat diakses web. Batasi permission, misalnya:
+   `chown -R www-data:www-data writable && chmod -R 750 writable`.
+   `public/uploads/.htaccess` menolak eksekusi skrip untuk Apache; untuk nginx
+   pakai contoh [deploy/nginx-uploads.conf](../deploy/nginx-uploads.conf).
 6. Smoke test: `GET /login` → login → dashboard → satu ekspor potensi.
 7. Catat URL backend final ke aplikasi Android (`baseURL` client) dan ke
    [00-project-map.md](00-project-map.md) bila berubah.
@@ -26,7 +30,7 @@ push ke `main` dan setiap pull request:
 | Job | Isi |
 | --- | --- |
 | `lint` | `composer validate --no-check-publish` + `php -l` untuk semua berkas `app/**` dan `public/**` |
-| `tests` | `composer install`, lalu `vendor/bin/phpunit` (147 test) |
+| `tests` | `composer install`, lalu `vendor/bin/phpunit` (149 test) |
 
 Pull request memakai
 [`.github/pull_request_template.md`](../.github/pull_request_template.md) yang
@@ -84,9 +88,8 @@ git config core.hooksPath .githooks
   **jalankan `php spark migrate` setelah pull** (checkbox, default aktif);
   migrasi data tidak dijalankan ulang — baseline manual bila database berasal
   dari dump.
-- `admin/maintenance/hash-legacy-passwords`: `POST` + CSRF, hanya role 0;
-  hash ulang password legacy `jukirmalang` (akun baru sudah memakai password
-  acak).
+- Endpoint `admin/maintenance/hash-legacy-passwords` sudah dihapus (password
+  legacy hardcoded tidak dipakai lagi); akun baru memakai password acak.
 - `ai:brief`: konteks ringkas untuk sesi AI (route, test, feature flag,
   migrasi tertunda).
 - `docs:check`: periksa berkas wajib `docs/`, keterdaftaran di `00-indeks.md`,
@@ -98,5 +101,6 @@ git config core.hooksPath .githooks
   `--prune` menghapus token tidak valid/tanpa anggota; pengguna harus login
   ulang.
 - `import/*`: **dinonaktifkan** (`feature.import = false`); semua route
-  mengembalikan 404. Aktifkan lewat `.env` hanya bila endpoint sumber sudah
-  diarahkan ke server yang benar (kode masih menunjuk server lama).
+  mengembalikan 404. Route yang mengambil foto dari server lama
+  (`import/photos`, `import/sync-anggota-foto`) sudah dihapus. Import JSON
+  (`import/anggota-foto-json`) tetap ada tetapi nonaktif.

@@ -1,0 +1,535 @@
+openapi: 3.0.3
+info:
+  title: sisparGO Mobile API
+  version: "1.0.0"
+  description: |
+    Kontrak JSON API untuk aplikasi Android Dishub Kota Bogor.
+    Basis URL: `app.baseURL` + `api/` (contoh lokal:
+    `http://localhost/sisparGO/public/api`).
+
+    Konvensi respons (ADR-008):
+    - Sukses: `{"status": true, ...}` (biasanya dengan `data`).
+    - Gagal: `{"status": false, "message": "..."}` dengan kode HTTP yang sesuai.
+    - Endpoint ber-`authToken` wajib mengirim `Authorization: Bearer <token>`
+      dan hanya boleh mengakses data milik anggota yang login.
+
+    Dokumen naratif dan catatan endpoint lengkap ada di `06-api.md`.
+servers:
+  - url: /api
+    description: Relatif terhadap baseURL aplikasi
+paths:
+  /loginapp:
+    post:
+      summary: Login anggota dan terbitkan token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string, description: anggota_id }
+                password: { type: string }
+      responses:
+        "200":
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: boolean, example: true }
+                  message: { type: string }
+                  user:
+                    type: object
+                    properties:
+                      user_id: { type: string }
+                      username: { type: string }
+                      nama: { type: string }
+                      token: { type: string, description: Bearer token per anggota }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: Wajib ganti password awal
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: boolean, example: false }
+                  code: { type: string, example: PASSWORD_CHANGE_REQUIRED }
+                  message: { type: string }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /loginapp/ganti-password-awal:
+    post:
+      summary: Ganti password sementara sebelum masuk aplikasi
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, temporary_password, new_password]
+              properties:
+                username: { type: string }
+                temporary_password: { type: string }
+                new_password: { type: string, minLength: 10 }
+      responses:
+        "200":
+          description: Password diganti
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatusMessage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /app/version:
+    get:
+      summary: Versi aplikasi yang diwajibkan
+      responses:
+        "200":
+          description: Info versi
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatusData" }
+  /legal-documents:
+    get:
+      summary: Dokumen legal aktif (privasi, ketentuan)
+      responses:
+        "200":
+          description: Daftar dokumen
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatusData" }
+  /wilayah/provinsi:
+    get:
+      summary: Daftar provinsi
+      responses:
+        "200":
+          description: Data referensi wilayah
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatusData" }
+  /wilayah/kabupaten/{provinsi}:
+    get:
+      summary: Daftar kabupaten/kota dalam provinsi
+      parameters:
+        - $ref: "#/components/parameters/Segment"
+      responses:
+        "200":
+          description: Data referensi wilayah
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatusData" }
+  /wilayah/kecamatan/{kabupaten}:
+    get:
+      summary: Daftar kecamatan dalam kabupaten/kota
+      parameters:
+        - $ref: "#/components/parameters/Segment"
+      responses:
+        "200":
+          description: Data referensi wilayah
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatusData" }
+  /wilayah/kelurahan/{kecamatan}:
+    get:
+      summary: Daftar kelurahan dalam kecamatan
+      parameters:
+        - $ref: "#/components/parameters/Segment"
+      responses:
+        "200":
+          description: Data referensi wilayah
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatusData" }
+  /pendaftaran-anggota/cek-nik:
+    post:
+      summary: Cek ketersediaan NIK
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nik]
+              properties:
+                nik: { type: string, pattern: "^\\d{16}$" }
+      responses:
+        "200":
+          description: Status ketersediaan NIK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: boolean, example: true }
+                  available: { type: boolean }
+                  message: { type: string }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /pendaftaran-anggota:
+    post:
+      summary: Kirim pendaftaran anggota baru
+      responses:
+        "200":
+          description: Nomor pengajuan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Receipt" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /pendaftaran-anggota/status:
+    post:
+      summary: Cek status pengajuan
+      responses:
+        "200":
+          description: Data pengajuan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatusData" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /pendaftaran-anggota/perbaikan:
+    post:
+      summary: Kirim perbaikan pengajuan
+      responses:
+        "200":
+          description: Diterima
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatusData" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /pendaftaran-anggota/perbaikan/data:
+    post:
+      summary: Ambil data pengajuan yang perlu diperbaiki
+      responses:
+        "200":
+          description: Data pengajuan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatusData" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /upload/{jenis}:
+    post:
+      summary: Unggah dokumen pendaftaran/KTA
+      parameters:
+        - name: jenis
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [foto_ktp, kesanggupan, keberatan, denah, kk, berita_acara, penunjukan, anggota_foto]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: integer }
+                file: { type: string, format: binary }
+      responses:
+        "200":
+          description: Berkas tersimpan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: boolean, example: true }
+                  message: { type: string }
+                  file: { type: string }
+                  url: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /listTransaksiApp/{id}:
+    get:
+      summary: Daftar transaksi milik anggota
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/MemberId" }]
+      responses: &memberResponses
+        "200":
+          description: Data anggota
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatusData" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /listTagihanApp/{id}:
+    get:
+      summary: Daftar tagihan milik anggota
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/MemberId" }]
+      responses: *memberResponses
+  /detailVaApp/{id}:
+    get:
+      summary: Detail virtual account anggota
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/MemberId" }]
+      responses: *memberResponses
+  /detailAnggotaApp/{id}:
+    get:
+      summary: Data anggota
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/MemberId" }]
+      responses: *memberResponses
+  /detailTitparApp/{id}:
+    get:
+      summary: Titik parkir yang dikelola anggota
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/MemberId" }]
+      responses: *memberResponses
+  /targetSetoranApp/{id}:
+    get:
+      summary: Target setoran anggota
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/MemberId" }]
+      responses: *memberResponses
+  /kekuranganTagihanApp/{id}:
+    get:
+      summary: Kekurangan tagihan anggota
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/MemberId" }]
+      responses: *memberResponses
+  /profilApp/{id}:
+    get:
+      summary: Profil anggota
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/MemberId" }]
+      responses: *memberResponses
+  /profilApp/{id}/perubahan:
+    get:
+      summary: Status pengajuan perubahan profil
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/MemberId" }]
+      responses: *memberResponses
+    post:
+      summary: Ajukan perubahan profil
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/MemberId" }]
+      responses: *memberResponses
+  /anggotaAktifApp:
+    get:
+      summary: Daftar anggota aktif
+      security: [{ bearerAuth: [] }]
+      responses: *memberResponses
+  /ktaAnggotaApp/{id}:
+    get:
+      summary: Data KTA anggota pada titik parkir
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer }, description: titpar_id }
+        - { name: person_ids, in: query, required: true, schema: { type: string }, description: "Daftar anggota_id dipisah koma" }
+      responses:
+        "200":
+          description: Data KTA
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatusData" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /ktaProfilApp/{id}:
+    get:
+      summary: Profil KTA anggota
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/MemberId" }]
+      responses:
+        "200":
+          description: Data KTA dan person
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: boolean, example: true }
+                  data: { type: array, items: { type: object } }
+                  person: { type: object }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /kta/perpanjangan/{id}:
+    get:
+      summary: Daftar pengajuan perpanjangan KTA
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/MemberId" }]
+      responses: *memberResponses
+    post:
+      summary: Ajukan perpanjangan KTA
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/MemberId" }]
+      responses: *memberResponses
+  /kta/perpanjangan/{id}/members:
+    get:
+      summary: Anggota dalam grup untuk perpanjangan
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/MemberId" }]
+      responses: *memberResponses
+  /kta/perpanjangan/{id}/status:
+    get:
+      summary: Status pengajuan perpanjangan
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/MemberId" }]
+      responses: *memberResponses
+  /transaksi/va/{va}/potensi-realisasi:
+    get:
+      summary: Potensi bulanan vs realisasi (12 bulan)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: va, in: path, required: true, schema: { type: integer } }
+        - { name: tahun, in: query, schema: { type: integer } }
+      responses: *memberResponses
+  /transaksi/va/{va}/potensi-realisasi/tahunan:
+    get:
+      summary: Rekap potensi vs realisasi tahunan
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: va, in: path, required: true, schema: { type: integer } }
+        - { name: tahun, in: query, schema: { type: integer } }
+      responses: *memberResponses
+  /device-token:
+    post:
+      summary: Daftarkan token push
+      security: [{ bearerAuth: [] }]
+      responses: *memberResponses
+  /chat/start:
+    post:
+      summary: Mulai/peroleh percakapan
+      security: [{ bearerAuth: [] }]
+      responses: *memberResponses
+  /chat/unread:
+    get:
+      summary: Jumlah pesan belum dibaca
+      security: [{ bearerAuth: [] }]
+      responses: *memberResponses
+  /chat/{id}/messages:
+    get:
+      summary: Daftar pesan percakapan
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses: *memberResponses
+  /chat/send:
+    post:
+      summary: Kirim pesan
+      security: [{ bearerAuth: [] }]
+      responses: *memberResponses
+  /kendala/getvalist/{id}:
+    get:
+      summary: Kendala yang dilaporkan anggota
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/MemberId" }]
+      responses: *memberResponses
+  /kendala/getdata/{id}:
+    get:
+      summary: Data kendala untuk anggota
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: "#/components/parameters/MemberId" }]
+      responses: *memberResponses
+  /kendala/history/{va}:
+    get:
+      summary: Riwayat kendala berdasarkan VA
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: va, in: path, required: true, schema: { type: integer } }
+      responses: *memberResponses
+  /kendala/upload:
+    post:
+      summary: Laporkan kendala lapangan (foto)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                title: { type: string }
+                va_id: { type: integer }
+                photo: { type: string, format: binary }
+      responses: *memberResponses
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: "Token dari POST /loginapp (Authorization: Bearer <token>)"
+  parameters:
+    MemberId:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer }
+      description: anggota_id pemilik data
+    Segment:
+      name: value
+      in: path
+      required: true
+      schema: { type: string }
+  schemas:
+    StatusMessage:
+      type: object
+      properties:
+        status: { type: boolean }
+        message: { type: string }
+    StatusData:
+      type: object
+      properties:
+        status: { type: boolean, example: true }
+        data: {}
+        message: { type: string }
+    Receipt:
+      type: object
+      properties:
+        status: { type: boolean, example: true }
+        message: { type: string }
+        data:
+          type: object
+          properties:
+            nomor_pengajuan: { type: string }
+            status: { type: string }
+    Error:
+      type: object
+      required: [status, message]
+      properties:
+        status: { type: boolean, example: false }
+        message: { type: string }
+        errors:
+          type: object
+          additionalProperties: { type: string }
+  responses:
+    BadRequest:
+      description: Permintaan tidak valid
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: Token tidak ada/tidak valid
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Forbidden:
+      description: Bukan pemilik data atau role tidak diizinkan
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Data tidak ditemukan
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: Konflik data/pengajuan
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unprocessable:
+      description: Validasi gagal
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    TooManyRequests:
+      description: Terlalu banyak percobaan
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }

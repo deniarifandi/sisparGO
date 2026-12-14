@@ -18,8 +18,8 @@
   dirotasi tiap restore (`AuthGuard`, `Home::loginPost`).
 - CSRF per-route (bukan global): `POST auth/login`, `POST logout`, seluruh grup
   `register/*`, `POST legal-documents/save`,
-  `POST maintenance/git-pull`, `POST admin/maintenance/hash-legacy-passwords`,
-  `POST user/login-attempts/reset`, `POST anggota/password/{id}`,
+  `POST maintenance/git-pull`, `POST user/login-attempts/reset`,
+  `POST anggota/password/{id}`,
   `POST titpar/upload-penunjukan/{id}`, dan
   `POST admin/pendaftaran-anggota/{perbaikan|approve|reject}`.
   `POST import/anggota-foto-json` memakai CSRF tetapi fitur import nonaktif.
@@ -32,8 +32,7 @@
   - perubahan potensi (`create|store|edit|update|riwayat/*|delete`) →
     `role:0,1,2`;
   - `admin/pendaftaran-anggota[/detail|/dokumen]` → `role:0,1,2,3`;
-  - `maintenance/git-pull` dan `admin/maintenance/hash-legacy-passwords` →
-    `role:0`;
+  - `maintenance/git-pull` → `role:0`;
   - baca backoffice tetap `authGuard` (role 0–4), kecuali halaman di atas.
 - Cek inline yang tersisa hanya aturan data/hierarki: `Home::userdata`,
   `Home::canManageUser`, dan `KtaUploadController::mayUploadFor` (admin atau
@@ -79,9 +78,10 @@
      hasil deteksi isi, bukan ekstensi kiriman klien. Semua jalur upload yang
      menyimpan ke `public/uploads/` memakainya.
    - MIME dan ukuran maksimum tetap divalidasi per jalur.
-   - Sisa risiko: `.htaccess` hanya berlaku di Apache; deployment nginx wajib
-     memakai aturan setara di server. Memindahkan `uploads/` keluar web root
-     masih usulan (lihat [10-suggestions](10-suggestions.md)).
+   - Sisa risiko: `.htaccess` hanya berlaku di Apache; untuk nginx tersedia
+     contoh [deploy/nginx-uploads.conf](../deploy/nginx-uploads.conf).
+     Memindahkan `uploads/` keluar web root masih usulan
+     (lihat [10-suggestions](10-suggestions.md)).
 3. Duplikasi controller memperlebar permukaan audit. Mitigasi: hapus kode mati
    setelah coverage route dipetakan (lihat [10-suggestions](10-suggestions.md)).
 4. Data foto di `public/uploads/` dan salinan arsip proyek yang mungkin muncul
@@ -95,9 +95,10 @@
    (`Home::userdata`, `Home::canManageUser`) dan dual-path upload
    (`KtaUploadController::mayUploadFor`). Risiko sisa: route baru tetap harus
    memasang `role:`; `AdminSurfaceAccessTest` mengunci rute utama.
-7. `Admin\MaintenanceController::hashLegacyPasswords` sudah `POST` + CSRF +
-   `role:0`, tetapi password legacy `jukirmalang` masih hardcoded di kode
-   migrasi. Mitigasi: hapus setelah semua akun legacy termigrasi.
+7. ~~**Password legacy hardcoded (`jukirmalang`).**~~ **Selesai
+   (2026-12-15)**: string dihapus dari migrasi `000009` (kini no-op) dan
+   endpoint `admin/maintenance/hash-legacy-passwords` beserta controller-nya
+   dihapus. Password legacy yang tersisa di-upgrade saat login berhasil.
 8. **Log webhook VA — sudah dimitigasi (2026-12-14).** `[VA-NOTIFY]` tidak
    lagi mencatat body mentah atau `X-SIGNATURE`; yang dicatat hanya
    `signature_present`, `body_bytes`, dan `body_sha256` untuk korelasi.

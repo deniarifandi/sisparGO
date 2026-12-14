@@ -1,5 +1,6 @@
 # 06 — Katalog API dan Route
 
+Kontrak mesin untuk aplikasi Android: [openapi.yaml](openapi.yaml).
 Sumber: `app/Config/Routes.php`. `authGuard` = wajib login web;
 `authToken` = token Bearer aplikasi mobile; `csrf` = token CSRF;
 `role:` = `RoleFilter` dengan daftar role yang diizinkan.
@@ -31,7 +32,7 @@ mensyaratkan login.
 | Grup | Contoh path | Handler |
 | --- | --- | --- |
 | `/` | `/`, `/commandcenter`, `/titpar/count`, `/pendapatanhariini`, `/targetsetoran*`, `/getpotensicek` | `Home` |
-| `user/*` | `list`, `data`, `create`, `store`, `edit/{id}`, `update/{id}`, `userdelete/{id}` (`role:0,1,2`), `login-attempts[/reset]` (`role:0`; `edit` terbuka untuk profil sendiri) | `Home` (+ hierarki inline) |
+| `user/*` | `list`, `data`, `create`, `store`, `userdelete/{id}` (`role:0,1,2`), `login-attempts[/reset]` (`role:0`); `edit/{id}` dan `update/{id}` terbuka untuk profil sendiri, hak atas user lain dicek `canManageUser` | `Home` (+ hierarki inline) |
 | `va-owner/*` | CRUD + `data`, `getaccesstoken`, `get_titpar_anggota`, `other-titpar` | `VaOwnerController` |
 | `transaksi/*` | CRUD + `data`, `invoice`, `send`, `va`, `gettransaksibulanan` | `Transaksi` |
 | `potensi/*` | CRUD + `riwayat/*`, `datatagihan`, `realisasi`, `export*` | `Potensi` (ubah = role ≤ 2) |
@@ -41,11 +42,11 @@ mensyaratkan login.
 | `titpargrup/*` | CRUD | `Titpargrup` |
 | `legal-documents` | `GET /legal-documents`, `POST save` (+csrf, `role:0,1,2,3`) | `LegalDocuments` |
 | `kendala` (admin) | `GET kendalaindex`, `POST kendaladata`, `GET kendalaadmin` + `POST kendalaadminsave` (`role:0,1,2,3`), `POST kendala/approve\|reject\|updatePotongan` (`role:0,1,2,3`) | `SisparmaApp` |
-| `admin/*` | `pendaftaran-anggota/*`, `register/*`, `titpar/*`, `anggota/*`, `anggota-perubahan/*`, `kta-perpanjangan/*`, `maintenance/hash-legacy-passwords` (POST +csrf, `role:0`) | `Admin\*` (7 controller) |
+| `admin/*` | `pendaftaran-anggota/*`, `register/*`, `titpar/*`, `anggota/*`, `anggota-perubahan/*`, `kta-perpanjangan/*` (`hash-legacy-passwords` sudah dihapus) | `Admin\*` (6 controller) |
 | KTA | `kta/data`, `kta/registeranggota`, `kta/approve`, `kta/reject`, `kta/penunjukan-upload` | `Admin\RegisterController`, `KtaController`, `KtaUploadController` |
 | `perijinan` | `/perijinan` | `RegisterController::admin` |
 | `chat-room/*` | `data`, `{id}`, `{id}/messages`, `send`, `new`, `admin-start`, `search-client` | `ChatRoom`, `ChatMessage` |
-| `import*` | `GET /import`, `POST import-csv`, `GET import/photos`, `GET import/sync-anggota-foto`, `GET/POST import/anggota-foto-json`, `GET .../hasil` | `ImportController` — **nonaktif** (`feature.import=false`, semua 404) |
+| `import*` | `GET /import`, `POST import-csv`, `GET/POST import/anggota-foto-json`, `GET .../hasil` (`import/photos` dan `import/sync-anggota-foto` sudah dihapus) | `ImportController` — **nonaktif** (`feature.import=false`, semua 404) |
 | `api/jatim/*` | `getaccesstoken`, `signatureaccesstoken`, `getsignature`, `create-va`, `inquiry-va` | `JatimController`, `Jatim` — butuh kredensial bank (nonaktif) |
 | `maintenance/git-pull` | GET form + POST run | `SystemMaintenance` (`role:0`; POST + csrf) |
 

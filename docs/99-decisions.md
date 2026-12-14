@@ -32,8 +32,10 @@ Jangan mengembalikan mode "skip signature".
 
 ## ADR-004 — Fitur import dinonaktifkan
 
-**Konteks:** `ImportController` mengarah ke `sisparma.malangkota.go.id` dan
-tidak dipakai.
+**Konteks:** `ImportController` dulu mengarah ke server lama
+`sisparma.malangkota.go.id` dan tidak dipakai. Per 2026-12-15 semua URL server
+lama dihapus (termasuk route `import/photos`, `import/sync-anggota-foto`, dan
+`Home::syncData`).
 **Keputusan:** `feature.import=false`; controller mengembalikan 404; tombol
 disembunyikan.
 **Konsekuensi:** jangan hapus kode tanpa mengganti endpoint; aktifkan hanya
@@ -95,4 +97,16 @@ dinamai `*.php` akan tersimpan sebagai `.php` dan dapat dieksekusi Apache.
 eksekusi skrip. `.gitignore` mengecualikan `.htaccess` dari aturan abaikan.
 **Konsekuensi:** jalur upload baru wajib memakai `UploadService::safeName()`,
 bukan `getRandomName()`. Aturan `.htaccess` hanya berlaku di Apache; nginx
-butuh konfigurasi setara di server.
+butuh konfigurasi setara di server (lihat `deploy/nginx-uploads.conf`).
+
+## ADR-010 — Profil sendiri boleh diubah semua role
+
+**Konteks:** role 4 (Pengawas) dapat membuka `user/edit/{id}` miliknya, tetapi
+`user/update/{id}` sebelumnya dibatasi `role:0,1,2` sehingga submit ditolak.
+**Keputusan:** `user/edit/{id}` dan `user/update/{id}` hanya dijaga `authGuard`;
+hak atas user lain ditentukan `Home::canManageUser` (hanya role 0–2, target di
+bawahnya). Setelah menyimpan profil sendiri, role > 2 dikembalikan ke halaman
+editnya. Endpoint `admin/maintenance/hash-legacy-passwords` dan string
+`jukirmalang` dihapus (2026-12-15).
+**Konsekuensi:** semua role dapat mengganti nama/username/password sendiri,
+tetapi tidak dapat menaikkan role atau menyentuh akun lain.

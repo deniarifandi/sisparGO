@@ -33,6 +33,9 @@ menjalankan aplikasi.
 | [12-status.md](12-status.md) | Kondisi terkini, fitur nonaktif, pekerjaan terbuka | Wajib baca |
 | [99-decisions.md](99-decisions.md) | Keputusan teknis final (ADR ringan) | Referensi |
 
+Kontrak mesin untuk aplikasi Android: [openapi.yaml](openapi.yaml) (OpenAPI
+3.0.3, pasangan dari [06-api.md](06-api.md)).
+
 Sumber kebenaran untuk perilaku adalah kode di `app/`, `public/`, dan
 `app/Config/Routes.php`. Jika dokumen dan kode berbeda, kode yang menang —
 perbarui dokumennya.
