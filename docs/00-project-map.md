@@ -34,7 +34,7 @@
 | Profil, target, KTA, perpanjangan | `GET/POST /api/profilApp\|targetSetoranApp\|kta/perpanjangan/...` | `authToken` + kepemilikan ID |
 | Pendaftaran anggota | `POST /api/pendaftaran-anggota*` | — |
 | Kendala lapangan | `GET kendala/getvalist\|getdata\|history/{id}`, `POST kendala/upload` | `authToken` + kepemilikan |
-| Upload dokumen | `POST /api/upload/{jenis}` | — |
+| Upload dokumen | `POST /api/upload/{jenis}` | sesi admin role 0–3 / sesi pendaftaran pemilik NIK |
 | Push + chat | `POST /api/device-token`, `/api/chat/*` | `authToken` |
 | Integrasi bank (belum aktif) | `POST /api/v1.0/transfer-va/va-notify` | signature bank (ditolak 503 selama nonaktif) |
 

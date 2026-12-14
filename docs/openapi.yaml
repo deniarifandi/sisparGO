@@ -173,8 +173,13 @@ paths:
     post:
       summary: Kirim pendaftaran anggota baru
       responses:
+        "201":
+          description: Pengajuan baru diterima
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Receipt" }
         "200":
-          description: Nomor pengajuan
+          description: Retry idempotent untuk request_id yang sama
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Receipt" }
@@ -194,8 +199,13 @@ paths:
     post:
       summary: Kirim perbaikan pengajuan
       responses:
+        "201":
+          description: Perbaikan diterima
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatusData" }
         "200":
-          description: Diterima
+          description: Retry idempotent untuk request_id yang sama
           content:
             application/json:
               schema: { $ref: "#/components/schemas/StatusData" }
@@ -214,6 +224,11 @@ paths:
   /upload/{jenis}:
     post:
       summary: Unggah dokumen pendaftaran/KTA
+      description: |
+        Memerlukan sesi admin (role 0-3) atau sesi pendaftaran dengan
+        `progress_nik` yang cocok dengan NIK pemilik data. Field multipart
+        berkas harus bernama sama dengan `{jenis}` (mis. `foto_ktp`), bukan
+        `file`.
       parameters:
         - name: jenis
           in: path
@@ -229,7 +244,14 @@ paths:
               required: [id]
               properties:
                 id: { type: integer }
-                file: { type: string, format: binary }
+                foto_ktp: { type: string, format: binary }
+                kesanggupan: { type: string, format: binary }
+                keberatan: { type: string, format: binary }
+                denah: { type: string, format: binary }
+                kk: { type: string, format: binary }
+                berita_acara: { type: string, format: binary }
+                penunjukan: { type: string, format: binary }
+                anggota_foto: { type: string, format: binary }
       responses:
         "200":
           description: Berkas tersimpan
@@ -244,6 +266,7 @@ paths:
                   url: { type: string }
         "400": { $ref: "#/components/responses/BadRequest" }
         "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /listTransaksiApp/{id}:
     get:
       summary: Daftar transaksi milik anggota

@@ -58,7 +58,7 @@ ulang.
 `logobogor.png`, logo Dishub `dishub_bogor.png`; alamat Jl. Raya Tajur No. 54;
 pejabat Kepala Dinas Dr. H. Sujatmiko Baliarto, ATD., M.M.
 **Konsekuensi:** rujukan Perda dihapus sementara (placeholder `-`) sampai nomor
-resmi tersedia; URL integrasi lama belum diganti.
+resmi tersedia; URL server lama sudah dihapus (lihat ADR-004).
 
 ## ADR-007 — Struktur dokumentasi dan verifikasi
 

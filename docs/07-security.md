@@ -2,7 +2,7 @@
 
 ## Kontrol yang sudah ada (terverifikasi di kode)
 
-- Hash password (`password_verify`; migrasi hash ulang password legacy).
+- Hash password (`password_verify`; password legacy di-upgrade saat login berhasil).
 - Password awal akun anggota baru (manual maupun hasil pendaftaran) dibuat acak
   (`RegistrationAccount::temporaryPassword`) dan wajib diganti saat login
   pertama (`must_change_password = 1`).
@@ -27,8 +27,9 @@
   - tulis operasional (`transaksi`, `potensi`, `tiket`, `anggota`, `titpar`,
     `titpargrup`, `va-owner`, `kta`, `admin/*`, kendala admin, impor,
     `api/jatim`) → `role:0,1,2,3`;
-  - kelola user (`user/list|data|create|store|update|userdelete`) →
-    `role:0,1,2`; `user/login-attempts[/reset]` → `role:0`;
+  - kelola user (`user/list|data|create|store|userdelete`) → `role:0,1,2`;
+    `user/edit` dan `user/update` hanya `authGuard` dengan pembatasan
+    `Home::canManageUser`; `user/login-attempts[/reset]` → `role:0`;
   - perubahan potensi (`create|store|edit|update|riwayat/*|delete`) →
     `role:0,1,2`;
   - `admin/pendaftaran-anggota[/detail|/dokumen]` → `role:0,1,2,3`;

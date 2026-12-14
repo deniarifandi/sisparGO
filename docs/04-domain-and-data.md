@@ -29,7 +29,7 @@ Lokasi: `app/Database/Migrations/`. Urutan kronologis (nama berkas persis):
 6. `2026-10-19-000006_AddPendaftaranReviewAudit`.
 7. `2026-10-19-000007_CreatePendaftaranHistory`.
 8. `2026-10-19-000008_LinkApprovedRegistrationAccounts`.
-9. `2026-10-19-000009_HashLegacyDefaultPasswords` — hash ulang password legacy.
+9. `2026-10-19-000009_HashLegacyDefaultPasswords` — no-op sejak 2026-12-15 (password legacy di-upgrade saat login berhasil).
 10. `2026-10-20-000001_CreateLegalDocuments`.
 11. `2026-10-22-000002_CreateDevicePushTokens`.
 12. `2026-10-23-000001_AddDikelolaDishubRetritype`.
