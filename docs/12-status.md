@@ -34,8 +34,8 @@ Diperbarui: 2026-12-14
 - Password awal akun baru acak (`must_change_password`).
 - Upload: `public/uploads/.htaccess` menolak eksekusi skrip; nama berkas memakai
   ekstensi dari MIME (`UploadService::safeName()`), bukan ekstensi kiriman klien.
-- Log: body transaksi dan `X-SIGNATURE` tidak dicatat mentah; retensi lewat
-  `php spark logs:prune`.
+- Log: body transaksi dan `X-SIGNATURE` tidak dicatat mentah; pembersihan log
+  lama manual lewat `php spark logs:prune` (penjadwalan belum dikonfigurasi).
 - Password legacy hardcoded `jukirmalang` dihapus; endpoint maintenance
   `hash-legacy-passwords` dihapus.
 - URL server lama `sisparma.malangkota.go.id` dihapus dari import/sync dan menu.
@@ -45,9 +45,9 @@ Diperbarui: 2026-12-14
 1. Pasang contoh [deploy/nginx-uploads.conf](../deploy/nginx-uploads.conf) di
    server bila memakai nginx; pertimbangkan memindahkan `public/uploads/`
    keluar web root.
-2. Jadwalkan `php spark logs:prune --days=14` di server dan batasi permission
-   `writable/` untuk proses PHP (contoh perintah di
-   [08-operations](08-operations.md)).
+2. Batasi permission `writable/` agar hanya user proses PHP yang dapat menulis
+   (contoh perintah di [08-operations](08-operations.md)). Penjadwalan
+   `logs:prune` ditunda.
 3. Data legal documents sudah Bogor; tambahkan nomor Perda resmi saat tersedia.
 
 Kontrak API Android: [06-api.md](06-api.md) dan [openapi.yaml](openapi.yaml).

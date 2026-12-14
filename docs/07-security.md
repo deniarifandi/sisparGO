@@ -102,5 +102,7 @@
 8. **Log webhook VA — sudah dimitigasi (2026-12-14).** `[VA-NOTIFY]` tidak
    lagi mencatat body mentah atau `X-SIGNATURE`; yang dicatat hanya
    `signature_present`, `body_bytes`, dan `body_sha256` untuk korelasi.
-   Retensi dibatasi lewat `php spark logs:prune --days=14` (lihat
-   [08-operations](08-operations.md)). `writable/` berada di luar web root.
+   Pembersihan log lama dapat dijalankan lewat `php spark logs:prune --days=14`
+   (penjadwalan belum dikonfigurasi). `writable/` berada di luar web root dan
+   permission-nya dibatasi untuk user proses PHP (lihat
+   [08-operations](08-operations.md)).

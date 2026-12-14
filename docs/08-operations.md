@@ -45,23 +45,26 @@ memuat tingkat risiko, bukti verifikasi, dan daftar dokumen yang diperbarui
 - Penolakan role: `[ROLE-FILTER] denied role=... uri=...` (level warning).
 - Log umum CI4 mengikuti `app/Config/Logger.php`.
 
-### Retensi log
+### Retensi dan permission log
 
-Log harian dihapus otomatis setelah 14 hari (dapat diubah):
+Pembersihan log lama dapat dijalankan manual (penjadwalan cron belum
+dikonfigurasi):
 
 ```bash
 php spark logs:prune --days=14 --dry-run   # lihat kandidat
 php spark logs:prune --days=14             # hapus
 ```
 
-Jadwalkan harian (contoh cron Linux):
+Batasi `writable/` sehingga hanya user proses PHP yang dapat menulis, dan
+berkas log tidak dapat dibaca user lain (contoh Linux, user PHP `www-data`):
 
-```cron
-15 1 * * * cd /path/ke/sisparGO && php spark logs:prune --days=14 >> writable/logs/prune.log 2>&1
+```bash
+chown -R www-data:www-data writable
+find writable -type d -exec chmod 750 {} \;
+find writable -type f -exec chmod 640 {} \;
 ```
 
-Pastikan `writable/` hanya dapat dibaca proses PHP dan tidak masuk backup
-publik.
+`writable/` berada di luar `public/` dan tidak boleh masuk backup publik.
 
 ## Backup
 
