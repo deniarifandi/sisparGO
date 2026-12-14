@@ -123,22 +123,62 @@ class Anggota extends BaseController
 
     public function provinsi()
     {
-        return $this->response->setJSON($this->db->table('kelurahan')->select('provinsi')->distinct()->orderBy('provinsi')->get()->getResultArray());
+        return $this->response->setJSON($this->wilayahProvinsi());
     }
 
     public function kabupaten(string $provinsi)
     {
-        return $this->response->setJSON($this->db->table('kelurahan')->select('kabupaten_kota')->where('provinsi', urldecode($provinsi))->distinct()->orderBy('kabupaten_kota')->get()->getResultArray());
+        return $this->response->setJSON($this->wilayahKabupaten($provinsi));
     }
 
     public function kecamatan(string $kabupaten)
     {
-        return $this->response->setJSON($this->db->table('kelurahan')->select('kecamatan_id, kecamatan_nama')->where('kabupaten_kota', urldecode($kabupaten))->distinct()->orderBy('kecamatan_nama')->get()->getResultArray());
+        return $this->response->setJSON($this->wilayahKecamatan($kabupaten));
     }
 
     public function kelurahan(string $kecamatan)
     {
-        return $this->response->setJSON($this->db->table('kelurahan')->select('id, kelurahan_nama')->where('kecamatan_id', urldecode($kecamatan))->orderBy('kelurahan_nama')->get()->getResultArray());
+        return $this->response->setJSON($this->wilayahKelurahan($kecamatan));
+    }
+
+    public function apiProvinsi()
+    {
+        return $this->response->setJSON(['status' => true, 'data' => $this->wilayahProvinsi()]);
+    }
+
+    public function apiKabupaten(string $provinsi)
+    {
+        return $this->response->setJSON(['status' => true, 'data' => $this->wilayahKabupaten($provinsi)]);
+    }
+
+    public function apiKecamatan(string $kabupaten)
+    {
+        return $this->response->setJSON(['status' => true, 'data' => $this->wilayahKecamatan($kabupaten)]);
+    }
+
+    public function apiKelurahan(string $kecamatan)
+    {
+        return $this->response->setJSON(['status' => true, 'data' => $this->wilayahKelurahan($kecamatan)]);
+    }
+
+    private function wilayahProvinsi(): array
+    {
+        return $this->db->table('kelurahan')->select('provinsi')->distinct()->orderBy('provinsi')->get()->getResultArray();
+    }
+
+    private function wilayahKabupaten(string $provinsi): array
+    {
+        return $this->db->table('kelurahan')->select('kabupaten_kota')->where('provinsi', urldecode($provinsi))->distinct()->orderBy('kabupaten_kota')->get()->getResultArray();
+    }
+
+    private function wilayahKecamatan(string $kabupaten): array
+    {
+        return $this->db->table('kelurahan')->select('kecamatan_id, kecamatan_nama')->where('kabupaten_kota', urldecode($kabupaten))->distinct()->orderBy('kecamatan_nama')->get()->getResultArray();
+    }
+
+    private function wilayahKelurahan(string $kecamatan): array
+    {
+        return $this->db->table('kelurahan')->select('id, kelurahan_nama')->where('kecamatan_id', urldecode($kecamatan))->orderBy('kelurahan_nama')->get()->getResultArray();
     }
 
     public function store()

@@ -21,7 +21,7 @@ class PotensiRealisasiApi extends BaseController
         $tahun = $this->request->getGet('tahun') ?? date('Y');
         if (!is_string($tahun) || !preg_match('/^[0-9]{4}$/D', $tahun) || (int) $tahun < 1900 || (int) $tahun > 9999) {
             return $this->response->setStatusCode(400)->setJSON([
-                'status' => 'error',
+                'status' => false,
                 'message' => 'Parameter tahun harus berupa tahun 4 digit antara 1900 dan 9999.',
             ]);
         }
@@ -29,7 +29,7 @@ class PotensiRealisasiApi extends BaseController
         $detail = (new DishubAnggotaModel())->getVaWithTransaksi($va, (int) $tahun);
         if ($detail === null) {
             return $this->response->setStatusCode(404)->setJSON([
-                'status' => 'error',
+                'status' => false,
                 'message' => 'Data VA tidak ditemukan.',
             ]);
         }
@@ -71,7 +71,7 @@ class PotensiRealisasiApi extends BaseController
         }
 
         return $this->response->setJSON([
-            'status' => 'success',
+            'status' => true,
             'data' => $responseData,
         ]);
     }

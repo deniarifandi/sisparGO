@@ -283,28 +283,28 @@ public function loginApp(){
         $temporary=$json['temporary_password'] ?? null;
         $password=$json['new_password'] ?? null;
         if(!is_string($username) || !ctype_digit($username) || !is_string($temporary) || !is_string($password)) {
-            return $this->response->setStatusCode(422)->setJSON(['message'=>'Data password tidak valid.']);
+            return $this->response->setStatusCode(422)->setJSON(['status'=>false,'message'=>'Data password tidak valid.']);
         }
-        if($this->loginIsLocked($username)) return $this->response->setStatusCode(429)->setJSON(['message'=>'Terlalu banyak percobaan. Coba lagi nanti.']);
+        if($this->loginIsLocked($username)) return $this->response->setStatusCode(429)->setJSON(['status'=>false,'message'=>'Terlalu banyak percobaan. Coba lagi nanti.']);
         if(mb_strlen($password)<10 || strlen($password)>72 || $password===$temporary) {
-            return $this->response->setStatusCode(422)->setJSON(['message'=>'Gunakan password baru minimal 10 karakter, maksimal 72 byte, berbeda dari password sementara.']);
+            return $this->response->setStatusCode(422)->setJSON(['status'=>false,'message'=>'Gunakan password baru minimal 10 karakter, maksimal 72 byte, berbeda dari password sementara.']);
         }
         $db=db_connect();$db->transBegin();
         try {
             $row=$db->query('SELECT anggota_id,password,must_change_password FROM '.$db->prefixTable('dishub_anggota').' WHERE anggota_id = ? FOR UPDATE',[$username])->getRowArray();
             if(!$row || empty($row['must_change_password']) || !password_verify($temporary,$row['password'])) {
                 $db->transRollback();$this->recordLoginAttempt($username,false);
-                return $this->response->setStatusCode(401)->setJSON(['message'=>'ID atau password sementara tidak valid, atau password sudah diganti.']);
+                return $this->response->setStatusCode(401)->setJSON(['status'=>false,'message'=>'ID atau password sementara tidak valid, atau password sudah diganti.']);
             }
             if(!$db->table('dishub_anggota')->where('anggota_id',$username)->update([
                 'password'=>password_hash($password,PASSWORD_DEFAULT),'must_change_password'=>0,
             ]) || !$db->transStatus() || !$db->transCommit()) throw new \RuntimeException('Password update failed');
         } catch(\Throwable $error) {
             $db->transRollback();
-            return $this->response->setStatusCode(500)->setJSON(['message'=>'Password belum dapat diganti. Silakan coba lagi.']);
+            return $this->response->setStatusCode(500)->setJSON(['status'=>false,'message'=>'Password belum dapat diganti. Silakan coba lagi.']);
         }
         $this->recordLoginAttempt($username,true);
-        return $this->response->setJSON(['message'=>'Password berhasil diganti. Silakan login dengan password baru.']);
+        return $this->response->setJSON(['status'=>true,'message'=>'Password berhasil diganti. Silakan login dengan password baru.']);
     }
 
     public function logout()

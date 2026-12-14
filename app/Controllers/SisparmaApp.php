@@ -63,7 +63,7 @@ class SisparmaApp extends BaseController
     $data = $query->getResultArray();
 
     return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'data' => $data
     ]);
 }
@@ -102,7 +102,7 @@ class SisparmaApp extends BaseController
     }
 
     return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'data' => $data
     ]);
 }
@@ -264,7 +264,7 @@ public function listTagihanApp($anggota_id)
     }
 
     return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'data' => $data
     ]);
 }
@@ -361,7 +361,7 @@ public function listTagihanAppOLD2($anggota_id)
     }
 
     return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'data' => $data
     ]);
 }
@@ -406,7 +406,7 @@ public function listTagihanAppOLD2($anggota_id)
     }
 
     return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'data' => $data
     ]);
 }
@@ -434,7 +434,7 @@ public function detailVaApp($anggota_id){
     $vaResults = $builder->get()->getResultArray();
 
      return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'data' => $vaResults
     ]);
 
@@ -596,7 +596,7 @@ public function kekuranganTagihanAppOLD2($anggota_id)
     $vaResults = $builder->get()->getResultArray();
 
     return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'data' => $vaResults
     ]);
 }
@@ -703,7 +703,7 @@ public function kekuranganTagihanApp($anggota_id)
         ]);
     }
 
-    return $this->response->setJSON(['status' => 'success', 'data' => $result]);
+    return $this->response->setJSON(['status' => true, 'data' => $result]);
 
     $bulan = date('n');
     $tahun = date('Y');
@@ -890,7 +890,7 @@ public function kekuranganTagihanApp($anggota_id)
     }
 
     return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'data' => $vaResults
     ]);
 }
@@ -1009,7 +1009,7 @@ public function kekuranganTagihanAppOLDNEW($anggota_id)
     $vaResults = $builder->get()->getResultArray();
 
     return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'data' => $vaResults
     ]);
 }
@@ -1080,7 +1080,7 @@ public function kekuranganTagihanAppOLD($anggota_id)
          $vaResults = $builder->get()->getResultArray();
 
          return $this->response->setJSON([
-            'status' => 'success',
+            'status' => true,
             'data' => $vaResults
         ]);
 
@@ -1131,7 +1131,7 @@ public function detailVaAppOLD($anggota_id,$bulan,$tahun)
     }
 
     return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'data' => $vaResults
     ]);
     }
@@ -1150,7 +1150,7 @@ public function detailVaAppOLD($anggota_id,$bulan,$tahun)
         $data = $query->getResultArray();
 
         return $this->response->setJSON([
-            'status' => 'success',
+            'status' => true,
             'data' => $data
         ]);
     }
@@ -1329,7 +1329,7 @@ public function detailVaAppOLD($anggota_id,$bulan,$tahun)
     $data = array_values($data);
 
     return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'data' => $data
     ]);
 }
@@ -1839,13 +1839,13 @@ public function kendaladata(){
 
     if ($updated) {
         return $this->response->setJSON([
-            'status' => 'success',
+            'status' => true,
             'message' => 'Potongan berhasil diubah'
         ]);
     }
 
     return $this->response->setJSON([
-        'status' => 'error',
+        'status' => false,
         'message' => 'Gagal update data'
     ]);
 }
@@ -1975,7 +1975,7 @@ public function kendaladata(){
            'updated_at' => date('Y-m-d H:i:s')
        ]);
 
-    return $this->response->setJSON(['status' => 'success']);
+    return $this->response->setJSON(['status' => true]);
 }
 
 public function reject()
@@ -1991,7 +1991,7 @@ public function reject()
            'updated_at' => date('Y-m-d H:i:s')
        ]);
 
-    return $this->response->setJSON(['status' => 'success']);
+    return $this->response->setJSON(['status' => true]);
 }
 
 
@@ -2058,7 +2058,7 @@ public function getvalist($user_id)
     }
 
     return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'data'   => $data
     ]);
 }
@@ -2073,7 +2073,7 @@ public function upload()
 
     if (!$title || !$vaId) {
         return $this->response->setJSON([
-            'status' => 'error',
+            'status' => false,
             'message' => 'Missing required fields (title, va_id)',
         ])->setStatusCode(400);
     }
@@ -2107,7 +2107,7 @@ public function upload()
         ],
     ])) {
         return $this->response->setJSON([
-            'status' => 'error',
+            'status' => false,
             'message' => $this->validator->getError('photo'),
         ])->setStatusCode(400);
     }
@@ -2152,7 +2152,7 @@ public function upload()
             ]);
 
         return $this->response->setJSON([
-            'status'  => 'success',
+            'status'  => true,
             'message' => 'Laporan hari ini berhasil diperbarui',
             'file'    => $newName,
         ]);
@@ -2169,7 +2169,7 @@ public function upload()
     ]);
 
     return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'message' => 'Laporan baru berhasil dikirim',
         'file_name' => $newName,
     ]);
@@ -2204,7 +2204,7 @@ public function kendalaAdminSave()
 
     if (!$va || !$start || !$end) {
         return $this->response->setJSON([
-            'status' => 'error',
+            'status' => false,
             'message' => 'Data tidak lengkap'
         ]);
     }
@@ -2244,7 +2244,7 @@ public function kendalaAdminSave()
     }
 
     return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'message' => 'Data range berhasil diproses',
         'redirect' => site_url('kendalaindex')
     ]);
@@ -2260,7 +2260,7 @@ public function uploadOLD()
 
     if (!$title || !$vaId) {
         return $this->response->setJSON([
-            'status' => 'error',
+            'status' => false,
             'message' => 'Missing required fields (title, va_id)',
         ])->setStatusCode(400);
     }
@@ -2275,7 +2275,7 @@ public function uploadOLD()
         ],
     ])) {
         return $this->response->setJSON([
-            'status' => 'error',
+            'status' => false,
             'message' => $this->validator->getError('photo'),
         ])->setStatusCode(400);
     }
@@ -2324,7 +2324,7 @@ public function uploadOLD()
             ]);
 
         return $this->response->setJSON([
-            'status'  => 'success',
+            'status'  => true,
             'message' => 'Laporan hari ini berhasil diperbarui',
             'file'    => $newName,
         ]);
@@ -2341,7 +2341,7 @@ public function uploadOLD()
     ]);
 
     return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'message' => 'Laporan baru berhasil dikirim',
         'file_name' => $newName,
     ]);
@@ -2412,7 +2412,7 @@ public function history($va)
     {
         $db = \Config\Database::connect();
         $row = $db->table('dishub_anggota')->where('anggota_id', (int) $anggotaId)->get()->getRowArray();
-        if (!$row) return $this->response->setStatusCode(404)->setJSON(['status' => 'error', 'message' => 'Anggota tidak ditemukan.']);
+        if (!$row) return $this->response->setStatusCode(404)->setJSON(['status' => false, 'message' => 'Anggota tidak ditemukan.']);
         unset($row['password'], $row['jukir_pass'], $row['jukir_token']);
         // Samakan nama dokumen dengan halaman edit anggota agar aplikasi dapat
         // menampilkan dokumen yang sudah tersimpan sebelum pengguna menggantinya.
@@ -2420,7 +2420,7 @@ public function history($va)
         $row['foto_selfie_url'] = $this->profilePreviewUrl($row['anggota_foto'] ?? null, 'anggota_foto', 'selfie');
         $row['foto_ktp_url'] = $this->profilePreviewUrl($row['foto_ktp'] ?? null, 'foto_ktp', 'ktp');
         $row['foto_kk_url'] = $this->profilePreviewUrl($row['foto_kk'] ?? null, 'foto_kk', 'kk');
-        return $this->response->setJSON(['status' => 'success', 'data' => $row]);
+        return $this->response->setJSON(['status' => true, 'data' => $row]);
     }
 
     public function listPerpanjanganKta($anggotaId)
@@ -2436,7 +2436,7 @@ public function history($va)
 
         if (!$anggota) {
             return $this->response->setStatusCode(404)->setJSON([
-                'status' => 'error',
+                'status' => false,
                 'message' => 'Anggota tidak ditemukan.',
             ]);
         }
@@ -2485,7 +2485,7 @@ public function history($va)
             ];
         }, $rows);
 
-        return $this->response->setJSON(['status' => 'success', 'data' => $data]);
+        return $this->response->setJSON(['status' => true, 'data' => $data]);
     }
 
     public function anggotaAktifApp()
@@ -2495,7 +2495,7 @@ public function history($va)
             ->where('anggota_status', 3)
             ->orderBy('anggota_nama', 'ASC')
             ->get()->getResultArray();
-        return $this->response->setJSON(['status' => 'success', 'data' => $rows]);
+        return $this->response->setJSON(['status' => true, 'data' => $rows]);
     }
 
     public function anggotaPerpanjanganKta($anggotaId)
@@ -2508,7 +2508,7 @@ public function history($va)
             ->where('titpargrup_anggotaid', (int) $anggotaId)
             ->where('titpargrup_staanggota', 'KOORDINATOR')
             ->get()->getRowArray();
-        if (!$group) return $this->response->setStatusCode(404)->setJSON(['status' => 'error', 'message' => 'Koordinator tidak ditemukan.']);
+        if (!$group) return $this->response->setStatusCode(404)->setJSON(['status' => false, 'message' => 'Koordinator tidak ditemukan.']);
         $members = $db->table('dishub_titpargrup g')
             ->select('a.anggota_id, a.anggota_nama, a.anggota_foto, a.anggota_status, g.titpargrup_staanggota')
             ->join('dishub_anggota a', 'a.anggota_id = g.titpargrup_anggotaid')
@@ -2518,7 +2518,7 @@ public function history($va)
             ->where('g.titpargrup_namashift', (int) $anggotaId)
             ->orderBy('a.anggota_nama', 'ASC')
             ->get()->getResultArray();
-        return $this->response->setJSON(['status' => 'success', 'data' => $members]);
+        return $this->response->setJSON(['status' => true, 'data' => $members]);
     }
 
     public function ajukanPerpanjanganKta($anggotaId)
@@ -2529,11 +2529,11 @@ public function history($va)
         $masaBaru = trim((string) $this->request->getPost('masa_berlaku_baru'));
 
         if (!$titpargrupId || ($masaBaru !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $masaBaru))) {
-            return $this->response->setStatusCode(422)->setJSON(['status' => 'error', 'message' => 'titpargrup_id wajib diisi dan tanggal harus berformat YYYY-MM-DD jika dikirim.']);
+            return $this->response->setStatusCode(422)->setJSON(['status' => false, 'message' => 'titpargrup_id wajib diisi dan tanggal harus berformat YYYY-MM-DD jika dikirim.']);
         }
 
         $anggota = $db->table('dishub_anggota')->where('anggota_id', $anggotaId)->where('anggota_status !=', 1)->get()->getRowArray();
-        if (!$anggota) return $this->response->setStatusCode(404)->setJSON(['status' => 'error', 'message' => 'Anggota tidak ditemukan.']);
+        if (!$anggota) return $this->response->setStatusCode(404)->setJSON(['status' => false, 'message' => 'Anggota tidak ditemukan.']);
 
         $kta = $db->table('dishub_titpargrup g')
             ->select('g.*, t.titpar_namatempat, t.titpar_lokasi')
@@ -2542,14 +2542,14 @@ public function history($va)
             ->where('g.titpargrup_anggotaid', $anggotaId)
             ->where('t.titpar_status', 3)
             ->get()->getRowArray();
-        if (!$kta) return $this->response->setStatusCode(404)->setJSON(['status' => 'error', 'message' => 'KTA tidak ditemukan untuk anggota tersebut.']);
+        if (!$kta) return $this->response->setStatusCode(404)->setJSON(['status' => false, 'message' => 'KTA tidak ditemukan untuk anggota tersebut.']);
 
         if ($masaBaru !== '' && $masaBaru <= ($kta['titpargrup_masaberlakuend'] ?? '0000-00-00')) {
-            return $this->response->setStatusCode(422)->setJSON(['status' => 'error', 'message' => 'Masa berlaku baru harus lebih besar dari masa berlaku saat ini.']);
+            return $this->response->setStatusCode(422)->setJSON(['status' => false, 'message' => 'Masa berlaku baru harus lebih besar dari masa berlaku saat ini.']);
         }
 
         if ($db->table('kta_perpanjangan')->where('anggota_id', $anggotaId)->where('titpargrup_id', $titpargrupId)->where('status', 'menunggu')->countAllResults() > 0) {
-            return $this->response->setStatusCode(409)->setJSON(['status' => 'error', 'message' => 'Masih ada pengajuan perpanjangan yang menunggu persetujuan.']);
+            return $this->response->setStatusCode(409)->setJSON(['status' => false, 'message' => 'Masih ada pengajuan perpanjangan yang menunggu persetujuan.']);
         }
 
         $new = $this->request->getPost('data_baru');
@@ -2563,18 +2563,18 @@ public function history($va)
             ->where('titpargrup_namashift', $anggotaId)
             ->get()->getResultArray(), 'titpargrup_anggotaid'));
         if (array_key_exists('anggota_ids', $new)) {
-            if (!is_array($new['anggota_ids'])) return $this->response->setStatusCode(422)->setJSON(['status' => 'error', 'message' => 'Daftar anggota tidak valid.']);
+            if (!is_array($new['anggota_ids'])) return $this->response->setStatusCode(422)->setJSON(['status' => false, 'message' => 'Daftar anggota tidak valid.']);
             $ids = [];
             foreach ($new['anggota_ids'] as $id) {
                 if (!is_scalar($id) || !ctype_digit((string) $id) || (int) $id < 1 || (int) $id === $anggotaId) {
-                    return $this->response->setStatusCode(422)->setJSON(['status' => 'error', 'message' => 'ID anggota tidak valid.']);
+                    return $this->response->setStatusCode(422)->setJSON(['status' => false, 'message' => 'ID anggota tidak valid.']);
                 }
                 $ids[] = (int) $id;
             }
-            if (count($ids) !== count(array_unique($ids))) return $this->response->setStatusCode(422)->setJSON(['status' => 'error', 'message' => 'Anggota tidak boleh diduplikasi.']);
+            if (count($ids) !== count(array_unique($ids))) return $this->response->setStatusCode(422)->setJSON(['status' => false, 'message' => 'Anggota tidak boleh diduplikasi.']);
             if ($ids) {
                 $activeCount = $db->table('dishub_anggota')->whereIn('anggota_id', $ids)->where('anggota_status', 3)->countAllResults();
-                if ($activeCount !== count($ids)) return $this->response->setStatusCode(422)->setJSON(['status' => 'error', 'message' => 'Pilih hanya anggota aktif.']);
+                if ($activeCount !== count($ids)) return $this->response->setStatusCode(422)->setJSON(['status' => false, 'message' => 'Pilih hanya anggota aktif.']);
             }
             $new['anggota_ids'] = $ids;
         }
@@ -2619,9 +2619,9 @@ public function history($va)
             'dokumen_pendukung' => $files['dokumen_pendukung'] ?? null,
             'status' => 'menunggu',
         ];
-        if (!$db->table('kta_perpanjangan')->insert($insert)) return $this->response->setStatusCode(500)->setJSON(['status' => 'error', 'message' => 'Pengajuan perpanjangan gagal disimpan.']);
+        if (!$db->table('kta_perpanjangan')->insert($insert)) return $this->response->setStatusCode(500)->setJSON(['status' => false, 'message' => 'Pengajuan perpanjangan gagal disimpan.']);
 
-        return $this->response->setJSON(['status' => 'success', 'message' => 'Pengajuan perpanjangan berhasil dikirim.', 'id' => $db->insertID()]);
+        return $this->response->setJSON(['status' => true, 'message' => 'Pengajuan perpanjangan berhasil dikirim.', 'id' => $db->insertID()]);
     }
 
     public function statusPerpanjanganKta($anggotaId)
@@ -2629,7 +2629,7 @@ public function history($va)
         $db = \Config\Database::connect();
         $anggotaId = (int) $anggotaId;
         $exists = $db->table('dishub_anggota')->where('anggota_id', $anggotaId)->countAllResults();
-        if (!$exists) return $this->response->setStatusCode(404)->setJSON(['status' => 'error', 'message' => 'Anggota tidak ditemukan.']);
+        if (!$exists) return $this->response->setStatusCode(404)->setJSON(['status' => false, 'message' => 'Anggota tidak ditemukan.']);
 
         $rows = $db->table('kta_perpanjangan p')
             ->select('p.perpanjangan_id, p.anggota_id, p.titpargrup_id, p.nomor_kta, p.masa_berlaku_lama, p.masa_berlaku_baru, p.status, p.alasan_penolakan, p.diproses_at, p.created_at, t.titpar_namatempat, t.titpar_lokasi')
@@ -2639,18 +2639,18 @@ public function history($va)
             ->orderBy('p.created_at', 'DESC')
             ->get()->getResultArray();
 
-        return $this->response->setJSON(['status' => 'success', 'data' => $rows]);
+        return $this->response->setJSON(['status' => true, 'data' => $rows]);
     }
 
     public function ajukanPerubahanProfil($anggotaId)
     {
         $db = \Config\Database::connect();
         $old = $db->table('dishub_anggota')->where('anggota_id', (int) $anggotaId)->get()->getRowArray();
-        if (!$old) return $this->response->setStatusCode(404)->setJSON(['status' => 'error', 'message' => 'Anggota tidak ditemukan.']);
+        if (!$old) return $this->response->setStatusCode(404)->setJSON(['status' => false, 'message' => 'Anggota tidak ditemukan.']);
         unset($old['password'], $old['jukir_pass'], $old['jukir_token']);
         $dataBaru = $this->request->getPost('data_baru');
         $dataBaru = is_string($dataBaru) ? json_decode($dataBaru, true) : $dataBaru;
-        if (!is_array($dataBaru)) return $this->response->setStatusCode(422)->setJSON(['status' => 'error', 'message' => 'data_baru wajib berupa JSON.']);
+        if (!is_array($dataBaru)) return $this->response->setStatusCode(422)->setJSON(['status' => false, 'message' => 'data_baru wajib berupa JSON.']);
         $allowed = ['anggota_nama','anggota_noktp','nomor_kk','anggota_nohp','anggota_tgllhr','anggota_tmplhr','anggota_jnsklm','anggota_alamat','anggota_klrhnid','provinsi_id','kabkota_id','kecamatan_id','kelurahan_id','anggota_peker','anggota_pente','anggota_staagamaid','anggota_foto','foto_ktp','kk','foto_selfie','foto_kk'];
         $clean = array_intersect_key($dataBaru, array_flip($allowed));
         $dir = FCPATH . 'uploads/profile_changes/';
@@ -2663,15 +2663,15 @@ public function history($va)
         foreach (['foto_selfie' => 'anggota_foto', 'foto_ktp' => 'foto_ktp', 'foto_kk' => 'kk'] as $upload => $column) {
             if (!array_key_exists($upload, $clean) && !empty($old[$column])) $clean[$upload] = $old[$column];
         }
-        if ($db->table('anggota_perubahan')->where('anggota_id', (int) $anggotaId)->where('status', 'menunggu')->countAllResults() > 0) return $this->response->setStatusCode(409)->setJSON(['status' => 'error', 'message' => 'Masih ada pengajuan yang menunggu persetujuan.']);
+        if ($db->table('anggota_perubahan')->where('anggota_id', (int) $anggotaId)->where('status', 'menunggu')->countAllResults() > 0) return $this->response->setStatusCode(409)->setJSON(['status' => false, 'message' => 'Masih ada pengajuan yang menunggu persetujuan.']);
         $db->table('anggota_perubahan')->insert(['anggota_id'=>(int)$anggotaId,'data_lama'=>json_encode($old),'data_baru'=>json_encode($clean),'foto_selfie'=>$files['foto_selfie']??null,'foto_ktp'=>$files['foto_ktp']??null,'foto_kk'=>$files['foto_kk']??null,'status'=>'menunggu']);
-        return $this->response->setJSON(['status'=>'success','message'=>'Pengajuan perubahan berhasil dikirim.','id'=>$db->insertID()]);
+        return $this->response->setJSON(['status'=>true,'message'=>'Pengajuan perubahan berhasil dikirim.','id'=>$db->insertID()]);
     }
 
     public function statusPerubahanProfil($anggotaId)
     {
         $rows = \Config\Database::connect()->table('anggota_perubahan')->where('anggota_id', (int)$anggotaId)->orderBy('created_at','DESC')->get()->getResultArray();
-        return $this->response->setJSON(['status'=>'success','data'=>$rows]);
+        return $this->response->setJSON(['status'=>true,'data'=>$rows]);
     }
 
 }

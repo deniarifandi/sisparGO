@@ -20,7 +20,7 @@ final class KendalaManagementDbTest extends DatabaseTestCase
         $result = $this->adminSession(1, 2)->post('kendala/approve', ['id' => 2]);
 
         $result->assertStatus(200);
-        $result->assertJSONFragment(['status' => 'success']);
+        $result->assertJSONFragment(['status' => true]);
 
         $row = $this->kendala(2);
         $this->assertSame('1', (string) $row['approval']);
@@ -32,7 +32,7 @@ final class KendalaManagementDbTest extends DatabaseTestCase
         $result = $this->adminSession(2, 3)->post('kendala/reject', ['id' => 3]);
 
         $result->assertStatus(200);
-        $result->assertJSONFragment(['status' => 'success']);
+        $result->assertJSONFragment(['status' => true]);
 
         $row = $this->kendala(3);
         $this->assertSame('2', (string) $row['approval']);
@@ -47,7 +47,7 @@ final class KendalaManagementDbTest extends DatabaseTestCase
         ]);
 
         $result->assertStatus(200);
-        $result->assertJSONFragment(['status' => 'success']);
+        $result->assertJSONFragment(['status' => true]);
 
         $this->assertSame(3, (int) $this->kendala(2)['kategori']);
     }

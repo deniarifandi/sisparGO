@@ -507,7 +507,7 @@ public function update($id)
     $data = array_values($data);
 
     return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'data' => $data
     ]);
 }
@@ -917,7 +917,7 @@ public function ktaProfilApi($anggotaId)
 
     if (!$member) {
         return $this->response->setStatusCode(404)->setJSON([
-            'status' => 'error',
+            'status' => false,
             'message' => 'Data anggota tidak ditemukan.'
         ]);
     }
@@ -998,7 +998,7 @@ public function ktaProfilApi($anggotaId)
         $person = $points[0]['person'];
     }
     return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'data' => $points,
         'person' => $person,
     ]);
@@ -1010,7 +1010,7 @@ public function ktaAnggotaApi($titparId)
     $titpar = $db->table('dishub_titpar')->where('titpar_id', (int) $titparId)->get()->getRowArray();
     if (!$titpar) {
         return $this->response->setStatusCode(404)->setJSON([
-            'status' => 'error',
+            'status' => false,
             'message' => 'Data titik parkir tidak ditemukan.'
         ]);
     }
@@ -1018,7 +1018,7 @@ public function ktaAnggotaApi($titparId)
     $ids = array_values(array_filter(array_map('intval', (array) $this->request->getGet('person_ids'))));
     if (!$ids) {
         return $this->response->setStatusCode(400)->setJSON([
-            'status' => 'error',
+            'status' => false,
             'message' => 'person_ids wajib diisi.'
         ]);
     }
@@ -1053,7 +1053,7 @@ public function ktaAnggotaApi($titparId)
     unset($person);
 
     return $this->response->setJSON([
-        'status' => 'success',
+        'status' => true,
         'data' => [
             'titpar' => $titpar,
             'people' => $people,

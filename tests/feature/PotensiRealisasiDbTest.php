@@ -23,7 +23,7 @@ final class PotensiRealisasiDbTest extends DatabaseTestCase
     {
         $json = $this->getJson('api/transaksi/va/' . FixtureDatabase::VA . '/potensi-realisasi?tahun=' . self::YEAR);
 
-        $this->assertSame('success', $json['status']);
+        $this->assertTrue($json['status']);
         $this->assertSame(self::YEAR, $json['data']['tahun']);
         $this->assertCount(12, $json['data']['bulanan']);
 
@@ -66,7 +66,7 @@ final class PotensiRealisasiDbTest extends DatabaseTestCase
     {
         $json = $this->getJson('api/transaksi/va/' . FixtureDatabase::VA . '/potensi-realisasi/tahunan?tahun=' . self::YEAR);
 
-        $this->assertSame('success', $json['status']);
+        $this->assertTrue($json['status']);
         $this->assertArrayNotHasKey('bulanan', $json['data']);
         $this->assertArrayHasKey('tahunan', $json['data']);
     }
@@ -85,7 +85,7 @@ final class PotensiRealisasiDbTest extends DatabaseTestCase
         $result = $this->withHeaders(['Authorization' => 'Bearer ' . FixtureDatabase::API_TOKEN])
             ->get($path);
         $result->assertStatus(200);
-        $result->assertJSONFragment(['status' => 'success']);
+        $result->assertJSONFragment(['status' => true]);
 
         return json_decode($result->getJSON(), true, 512, JSON_THROW_ON_ERROR);
     }

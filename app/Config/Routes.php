@@ -358,10 +358,10 @@ $routes->group('api', function ($routes) {
     $routes->post('pendaftaran-anggota/cek-nik', 'PengajuanPendaftaran::checkNik');
     $routes->post('pendaftaran-anggota', 'PengajuanPendaftaran::store');
     // Public geographic reference data for registration (no member data).
-    $routes->get('wilayah/provinsi', 'Anggota::provinsi');
-    $routes->get('wilayah/kabupaten/(:segment)', 'Anggota::kabupaten/$1');
-    $routes->get('wilayah/kecamatan/(:segment)', 'Anggota::kecamatan/$1');
-    $routes->get('wilayah/kelurahan/(:segment)', 'Anggota::kelurahan/$1');
+    $routes->get('wilayah/provinsi', 'Anggota::apiProvinsi');
+    $routes->get('wilayah/kabupaten/(:segment)', 'Anggota::apiKabupaten/$1');
+    $routes->get('wilayah/kecamatan/(:segment)', 'Anggota::apiKecamatan/$1');
+    $routes->get('wilayah/kelurahan/(:segment)', 'Anggota::apiKelurahan/$1');
 
     // App Authentication & Core Data
     $memberApi = ['filter' => 'authToken'];

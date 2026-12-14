@@ -27,7 +27,7 @@ final class PotensiRealisasiApiTest extends DatabaseTestCase
         $result = $this->apiGet('api/transaksi/va/' . FixtureDatabase::VA . '/potensi-realisasi?tahun=' . rawurlencode($tahun));
 
         $result->assertStatus(400);
-        $result->assertJSONFragment(['status' => 'error']);
+        $result->assertJSONFragment(['status' => false]);
     }
 
     public function testForeignVaIsRejected(): void
@@ -54,6 +54,6 @@ final class PotensiRealisasiApiTest extends DatabaseTestCase
         $result = $this->apiGet('api/transaksi/va/' . FixtureDatabase::VA . '/potensi-realisasi/tahunan?tahun=abc');
 
         $result->assertStatus(400);
-        $result->assertJSONFragment(['status' => 'error']);
+        $result->assertJSONFragment(['status' => false]);
     }
 }

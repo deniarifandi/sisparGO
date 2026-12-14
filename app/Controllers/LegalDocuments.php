@@ -20,7 +20,7 @@ class LegalDocuments extends BaseController
     public function apiIndex()
     {
         $rows = $this->db->table('legal_documents')->select('document_type,title,content,effective_date')->where('is_active', 1)->orderBy('document_type')->get()->getResultArray();
-        return $this->response->setJSON(['data' => $rows]);
+        return $this->response->setJSON(['status' => true, 'data' => $rows]);
     }
 
     public function save()

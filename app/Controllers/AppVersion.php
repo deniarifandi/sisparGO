@@ -15,7 +15,7 @@ class AppVersion extends BaseController
     public function index(): ResponseInterface
     {
         return $this->response->setJSON([
-            'status' => 'success',
+            'status' => true,
             'data' => [
                 'latest_version' => '2.0.0',
                 'latest_version_code' => 17,

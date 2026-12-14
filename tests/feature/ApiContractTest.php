@@ -8,8 +8,9 @@ use Tests\Support\DatabaseTestCase;
 
 /**
  * Mengunci bentuk respons JSON endpoint /api/* yang dipakai aplikasi Android.
- * Mengikuti pola di docs/06-api.md § Konvensi respons. Perubahan bentuk di
- * sini = perubahan kontrak; ubah dokumen dan koordinasikan dengan klien.
+ * Standar (keputusan 2026-12-14): {"status": true|false, "message"?, "data"?}.
+ * Perubahan bentuk di sini = perubahan kontrak; ubah docs/06-api.md dan
+ * koordinasikan dengan klien.
  */
 final class ApiContractTest extends DatabaseTestCase
 {
@@ -30,58 +31,68 @@ final class ApiContractTest extends DatabaseTestCase
         return json_decode($result->getJSON(), true, 512, JSON_THROW_ON_ERROR);
     }
 
-    public function testAppVersionUsesStatusString(): void
+    public function testAppVersionUsesStatusBoolean(): void
     {
         $json = $this->decode($this->get('api/app/version'));
 
-        $this->assertSame('success', $json['status']);
+        $this->assertTrue($json['status']);
         $this->assertArrayHasKey('data', $json);
     }
 
-    public function testLegalDocumentsWrapsDataOnly(): void
+    public function testLegalDocumentsUsesStatusAndData(): void
     {
         $json = $this->decode($this->get('api/legal-documents'));
 
-        $this->assertSame(['data'], array_keys($json));
+        $this->assertSame(['status', 'data'], array_keys($json));
+        $this->assertTrue($json['status']);
         $this->assertIsArray($json['data']);
     }
 
-    public function testWilayahReturnsRawArray(): void
+    public function testWilayahUsesStatusAndData(): void
     {
         $json = $this->decode($this->get('api/wilayah/provinsi'));
 
-        $this->assertIsArray($json);
-        $this->assertArrayNotHasKey('status', $json);
+        $this->assertSame(['status', 'data'], array_keys($json));
+        $this->assertTrue($json['status']);
+        $this->assertIsArray($json['data']);
     }
 
-    public function testCekNikUsesAvailableAndMessage(): void
+    public function testCekNikUsesStatusAndAvailable(): void
     {
         $json = $this->decode($this->post('api/pendaftaran-anggota/cek-nik', ['nik' => '3271010101010001']));
 
+        $this->assertTrue($json['status']);
         $this->assertArrayHasKey('available', $json);
         $this->assertArrayHasKey('message', $json);
-        $this->assertArrayNotHasKey('status', $json);
     }
 
-    public function testProfilAppUsesStatusSuccess(): void
+    public function testErrorUsesStatusFalseWithMessage(): void
+    {
+        $json = $this->decode($this->post('api/pendaftaran-anggota/cek-nik', ['nik' => '123']), 422);
+
+        $this->assertFalse($json['status']);
+        $this->assertArrayHasKey('message', $json);
+    }
+
+    public function testProfilAppUsesStatusBoolean(): void
     {
         $json = $this->apiGet('api/profilApp/' . FixtureDatabase::ANGGOTA_ID);
 
-        $this->assertSame('success', $json['status']);
+        $this->assertTrue($json['status']);
     }
 
-    public function testListTransaksiAppUsesStatusSuccess(): void
+    public function testListTransaksiAppUsesStatusBoolean(): void
     {
         $json = $this->apiGet('api/listTransaksiApp/' . FixtureDatabase::ANGGOTA_ID);
 
-        $this->assertSame('success', $json['status']);
+        $this->assertTrue($json['status']);
     }
 
     public function testKtaProfilAppReturnsDataAndPerson(): void
     {
         $json = $this->apiGet('api/ktaProfilApp/' . FixtureDatabase::ANGGOTA_ID);
 
-        $this->assertSame('success', $json['status']);
+        $this->assertTrue($json['status']);
         $this->assertArrayHasKey('data', $json);
         $this->assertArrayHasKey('person', $json);
     }
@@ -92,7 +103,7 @@ final class ApiContractTest extends DatabaseTestCase
             ->get('api/ktaAnggotaApp/' . FixtureDatabase::TITPAR_ID);
         $json = $this->decode($result, 400);
 
-        $this->assertSame('error', $json['status']);
+        $this->assertFalse($json['status']);
         $this->assertArrayHasKey('message', $json);
     }
 }

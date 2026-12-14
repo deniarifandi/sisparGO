@@ -43,7 +43,7 @@ final class KendalaApiAccessTest extends DatabaseTestCase
         $result = $this->token()->get('kendala/getvalist/' . FixtureDatabase::ANGGOTA_ID);
 
         $result->assertStatus(200);
-        $result->assertJSONFragment(['status' => 'success']);
+        $result->assertJSONFragment(['status' => true]);
         $result->assertSee(FixtureDatabase::VA);
     }
 
@@ -59,7 +59,7 @@ final class KendalaApiAccessTest extends DatabaseTestCase
         $result = $this->token()->get('kendala/history/' . FixtureDatabase::VA);
 
         $result->assertStatus(200);
-        $result->assertJSONFragment(['status' => 'success']);
+        $result->assertJSONFragment(['status' => true]);
     }
 
     public function testMemberCannotReadForeignKendalaHistory(): void

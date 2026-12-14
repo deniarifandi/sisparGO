@@ -9,27 +9,27 @@ class PengajuanPendaftaran extends BaseController
     {
         $this->response->setHeader('Cache-Control', 'no-store');
         if (!service('throttler')->check('registration-status-' . hash('sha256', $this->request->getIPAddress()), 30, MINUTE)) {
-            return $this->response->setStatusCode(429)->setJSON(['message'=>'Terlalu banyak percobaan. Coba lagi dalam satu menit.']);
+            return $this->response->setStatusCode(429)->setJSON(['status'=>false,'message'=>'Terlalu banyak percobaan. Coba lagi dalam satu menit.']);
         }
         $nik = $this->request->getPost('nik');
         $code = $this->request->getPost('nomor_pengajuan');
         if (!is_string($nik) || !preg_match('/^[0-9]{16}$/', $nik) || !is_string($code) || strlen($code) > 64) {
-            return $this->response->setStatusCode(422)->setJSON(['message'=>'Isi NIK 16 digit dan kode pengajuan yang valid.']);
+            return $this->response->setStatusCode(422)->setJSON(['status'=>false,'message'=>'Isi NIK 16 digit dan kode pengajuan yang valid.']);
         }
         $code = strtoupper(trim($code));
         if (preg_match('/^[A-HJ-NP-Z2-9]{8}$/', $code)) $code = substr($code, 0, 4) . '-' . substr($code, 4);
         if (!preg_match('/^(?:[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}|REG-[0-9]{8}-[A-F0-9]{16})$/', $code)) {
-            return $this->response->setStatusCode(422)->setJSON(['message'=>'Format kode pengajuan tidak valid.']);
+            return $this->response->setStatusCode(422)->setJSON(['status'=>false,'message'=>'Format kode pengajuan tidak valid.']);
         }
         $row = db_connect()->table('pengajuan_pendaftaran_anggota')
             ->select('nomor_pengajuan, status, catatan_verifikasi, created_at, diproses_at')
             ->where('nik', $nik)->where('nomor_pengajuan', $code)->get()->getRowArray();
-        if (!$row) return $this->response->setStatusCode(404)->setJSON(['message'=>'Pengajuan tidak ditemukan. Periksa kembali NIK dan kode pengajuan.']);
+        if (!$row) return $this->response->setStatusCode(404)->setJSON(['status'=>false,'message'=>'Pengajuan tidak ditemukan. Periksa kembali NIK dan kode pengajuan.']);
         // Only rejection reasons are public; internal approval notes and identity data stay private.
         $row['alasan_penolakan'] = in_array($row['status'], ['ditolak','perlu_perbaikan'], true) ? $row['catatan_verifikasi'] : null;
         $row['bisa_diperbaiki'] = $row['status'] === 'perlu_perbaikan';
         unset($row['catatan_verifikasi']);
-        return $this->response->setJSON(['data'=>$row]);
+        return $this->response->setJSON(['status'=>true,'data'=>$row]);
     }
 
     public function checkNik()
@@ -37,12 +37,12 @@ class PengajuanPendaftaran extends BaseController
         $nik = $this->request->getPost('nik');
         $this->response->setHeader('Cache-Control', 'no-store');
         if (!is_string($nik) || !preg_match('/^[0-9]{16}$/', $nik)) {
-            return $this->response->setStatusCode(422)->setJSON(['message'=>'NIK harus terdiri dari 16 digit.']);
+            return $this->response->setStatusCode(422)->setJSON(['status'=>false,'message'=>'NIK harus terdiri dari 16 digit.']);
         }
         $db = db_connect();
         $exists = $db->table('dishub_anggota')->where('anggota_noktp', $nik)->countAllResults() > 0
             || $db->table('pengajuan_pendaftaran_anggota')->where('nik', $nik)->countAllResults() > 0;
-        return $this->response->setJSON(['available'=>!$exists, 'message'=>$exists
+        return $this->response->setJSON(['status'=>true,'available'=>!$exists, 'message'=>$exists
             ? 'NIK sudah terdaftar atau memiliki pengajuan. Hubungi petugas untuk tindak lanjut.'
             : 'NIK belum terdaftar. Silakan lanjutkan pendaftaran.']);
     }
@@ -61,15 +61,15 @@ class PengajuanPendaftaran extends BaseController
     public function revisionData()
     {
         if(!service('throttler')->check('registration-edit-'.hash('sha256',$this->request->getIPAddress()),30,MINUTE)) {
-            return $this->response->setStatusCode(429)->setJSON(['message'=>'Terlalu banyak percobaan. Coba lagi nanti.']);
+            return $this->response->setStatusCode(429)->setJSON(['status'=>false,'message'=>'Terlalu banyak percobaan. Coba lagi nanti.']);
         }
         $row=$this->revisionApplicant();
-        if(!$row) return $this->response->setStatusCode(404)->setJSON(['message'=>'NIK dan kode pengajuan tidak cocok.']);
-        if($row['status']!=='perlu_perbaikan') return $this->response->setStatusCode(409)->setJSON(['message'=>'Pengajuan ini tidak sedang meminta perbaikan.']);
+        if(!$row) return $this->response->setStatusCode(404)->setJSON(['status'=>false,'message'=>'NIK dan kode pengajuan tidak cocok.']);
+        if($row['status']!=='perlu_perbaikan') return $this->response->setStatusCode(409)->setJSON(['status'=>false,'message'=>'Pengajuan ini tidak sedang meminta perbaikan.']);
         $keys=['nama_lengkap','nik','nomor_kk','no_handphone','tanggal_lahir','tempat_lahir','jenis_kelamin','alamat_lengkap','provinsi','kabupaten_kota','kecamatan_id','kelurahan_id','pekerjaan','pendidikan_terakhir','agama','nomor_pengajuan','catatan_verifikasi'];
         $data=array_intersect_key($row,array_flip($keys));
         foreach(['pas_foto','dokumen_ktp','dokumen_kk'] as $key) $data[$key.'_tersedia']=!empty($row[$key]);
-        return $this->response->setJSON(['data'=>$data]);
+        return $this->response->setJSON(['status'=>true,'data'=>$data]);
     }
 
     public function revise() { return $this->saveApplication(true); }
@@ -82,10 +82,10 @@ class PengajuanPendaftaran extends BaseController
         $original=null;
         if($revision) {
             if(!service('throttler')->check('registration-edit-'.hash('sha256',$this->request->getIPAddress()),30,MINUTE)) {
-                return $this->response->setStatusCode(429)->setJSON(['message'=>'Terlalu banyak percobaan. Coba lagi nanti.']);
+                return $this->response->setStatusCode(429)->setJSON(['status'=>false,'message'=>'Terlalu banyak percobaan. Coba lagi nanti.']);
             }
             $original=$this->revisionApplicant();
-            if(!$original) return $this->response->setStatusCode(404)->setJSON(['message'=>'NIK dan kode pengajuan tidak cocok.']);
+            if(!$original) return $this->response->setStatusCode(404)->setJSON(['status'=>false,'message'=>'NIK dan kode pengajuan tidak cocok.']);
         }
         $rules = [
             'request_id'=>'required|regex_match[/^[a-zA-Z0-9-]{20,64}$/]',
@@ -109,17 +109,17 @@ class PengajuanPendaftaran extends BaseController
         foreach ($rules as $key => $_) {
             $value = $this->request->getPost($key);
             if ($value !== null && !is_string($value)) {
-                return $this->response->setStatusCode(422)->setJSON(['message'=>'Format data tidak valid.']);
+                return $this->response->setStatusCode(422)->setJSON(['status'=>false,'message'=>'Format data tidak valid.']);
             }
             $data[$key] = trim($value ?? '');
         }
         $validator = service('validation');
         $validator->setRules($rules);
         if (!$validator->run($data)) {
-            return $this->response->setStatusCode(422)->setJSON(['message'=>'Periksa kembali data pendaftaran.', 'errors'=>$validator->getErrors()]);
+            return $this->response->setStatusCode(422)->setJSON(['status'=>false,'message'=>'Periksa kembali data pendaftaran.', 'errors'=>$validator->getErrors()]);
         }
         if ($data['tanggal_lahir'] !== '' && $data['tanggal_lahir'] > date('Y-m-d')) {
-            return $this->response->setStatusCode(422)->setJSON(['message'=>'Tanggal lahir tidak boleh di masa depan.']);
+            return $this->response->setStatusCode(422)->setJSON(['status'=>false,'message'=>'Tanggal lahir tidak boleh di masa depan.']);
         }
         // Validate the complete supplied hierarchy against the same reference table as the web form.
         $parentFields = ['provinsi'=>'provinsi', 'kabupaten_kota'=>'kabupaten_kota', 'kecamatan_id'=>'kecamatan_id', 'kelurahan_id'=>'id'];
@@ -129,7 +129,7 @@ class PengajuanPendaftaran extends BaseController
             if ($data[$input] === '') { $missingParent = true; continue; }
             $conditions[$column] = $data[$input];
             if ($missingParent || !$db->table('kelurahan')->where($conditions)->countAllResults()) {
-                return $this->response->setStatusCode(422)->setJSON(['message'=>'Pilihan wilayah tidak sesuai. Pilih ulang wilayah secara berurutan.']);
+                return $this->response->setStatusCode(422)->setJSON(['status'=>false,'message'=>'Pilihan wilayah tidak sesuai. Pilih ulang wilayah secara berurutan.']);
             }
         }
         $files = [];
@@ -140,7 +140,7 @@ class PengajuanPendaftaran extends BaseController
             if (!$file->isValid() || $file->getSize() > 2 * 1024 * 1024
                 || !in_array($file->getMimeType(), ['image/jpeg', 'image/png', 'image/webp'], true)
                 || @getimagesize($file->getTempName()) === false) {
-                return $this->response->setStatusCode(422)->setJSON(['message'=>"$field harus berupa JPG, PNG, atau WEBP maksimal 2 MB."]);
+                return $this->response->setStatusCode(422)->setJSON(['status'=>false,'message'=>"$field harus berupa JPG, PNG, atau WEBP maksimal 2 MB."]);
             }
             $files[$field] = $file;
             $fingerprints[$field] = hash_file('sha256', $file->getTempName());
@@ -149,24 +149,24 @@ class PengajuanPendaftaran extends BaseController
         if($revision) {
             $retry=$db->table('pengajuan_pendaftaran_riwayat')->where('pengajuan_id',$original['id'])->where('request_id',$data['request_id'])->get()->getRowArray();
             if($retry) {
-                if(!hash_equals($retry['payload_hash'],$hash)) return $this->response->setStatusCode(409)->setJSON(['message'=>'Kode pengiriman sudah digunakan untuk data lain.']);
+                if(!hash_equals($retry['payload_hash'],$hash)) return $this->response->setStatusCode(409)->setJSON(['status'=>false,'message'=>'Kode pengiriman sudah digunakan untuk data lain.']);
                 return $this->receipt($original,200);
             }
-            if($original['status']!=='perlu_perbaikan') return $this->response->setStatusCode(409)->setJSON(['message'=>'Pengajuan ini tidak dapat diperbaiki.']);
-            if($db->table('dishub_anggota')->where('anggota_noktp',$data['nik'])->countAllResults()) return $this->response->setStatusCode(409)->setJSON(['message'=>'NIK sudah terdaftar sebagai anggota. Hubungi petugas.']);
+            if($original['status']!=='perlu_perbaikan') return $this->response->setStatusCode(409)->setJSON(['status'=>false,'message'=>'Pengajuan ini tidak dapat diperbaiki.']);
+            if($db->table('dishub_anggota')->where('anggota_noktp',$data['nik'])->countAllResults()) return $this->response->setStatusCode(409)->setJSON(['status'=>false,'message'=>'NIK sudah terdaftar sebagai anggota. Hubungi petugas.']);
         } else {
         $existing = $db->table('pengajuan_pendaftaran_anggota')->where('request_id', $data['request_id'])->get()->getRowArray();
         if ($existing) {
             if (!hash_equals($existing['payload_hash'], $hash)) {
-                return $this->response->setStatusCode(409)->setJSON(['message'=>'Kode pengiriman sudah digunakan untuk data lain.']);
+                return $this->response->setStatusCode(409)->setJSON(['status'=>false,'message'=>'Kode pengiriman sudah digunakan untuk data lain.']);
             }
             return $this->receipt($existing, 200);
         }
         if ($db->table('dishub_anggota')->where('anggota_noktp', $data['nik'])->countAllResults()) {
-            return $this->response->setStatusCode(409)->setJSON(['message'=>'NIK sudah terdaftar sebagai anggota. Pendaftaran baru tidak dapat dilakukan.']);
+            return $this->response->setStatusCode(409)->setJSON(['status'=>false,'message'=>'NIK sudah terdaftar sebagai anggota. Pendaftaran baru tidak dapat dilakukan.']);
         }
         if ($db->table('pengajuan_pendaftaran_anggota')->where('nik', $data['nik'])->countAllResults()) {
-            return $this->response->setStatusCode(409)->setJSON(['message'=>'NIK sudah memiliki pengajuan pendaftaran. Hubungi petugas untuk tindak lanjut.']);
+            return $this->response->setStatusCode(409)->setJSON(['status'=>false,'message'=>'NIK sudah memiliki pengajuan pendaftaran. Hubungi petugas untuk tindak lanjut.']);
         }
         }
         $data['payload_hash'] = $hash;
@@ -183,7 +183,7 @@ class PengajuanPendaftaran extends BaseController
                 if($retry && hash_equals($retry['payload_hash'],$hash)) { $db->transRollback(); return $this->receipt($original,200); }
                 if($original['status']!=='perlu_perbaikan' || $retry) {
                     $db->transRollback();
-                    return $this->response->setStatusCode(409)->setJSON(['message'=>'Status pengajuan telah berubah. Cek status kembali.']);
+                    return $this->response->setStatusCode(409)->setJSON(['status'=>false,'message'=>'Status pengajuan telah berubah. Cek status kembali.']);
                 }
             }
             // Private storage: identity documents must not be accessible as public upload URLs.
@@ -218,16 +218,16 @@ class PengajuanPendaftaran extends BaseController
             $db->transRollback();
             foreach ($saved as $path) if (is_file($path)) unlink($path);
             if($revision) {
-                return $this->response->setStatusCode(500)->setJSON(['message'=>'Perbaikan belum dapat disimpan. Silakan coba lagi.']);
+                return $this->response->setStatusCode(500)->setJSON(['status'=>false,'message'=>'Perbaikan belum dapat disimpan. Silakan coba lagi.']);
             }
             // A concurrent retry may have committed the same request first.
             $existing = $db->table('pengajuan_pendaftaran_anggota')->where('request_id', $data['request_id'])->get()->getRowArray();
             if ($existing && hash_equals($existing['payload_hash'], $hash)) return $this->receipt($existing, 200);
             if ($db->table('pengajuan_pendaftaran_anggota')->where('nik', $data['nik'])->countAllResults()) {
-                return $this->response->setStatusCode(409)->setJSON(['message'=>'NIK sudah memiliki pengajuan pendaftaran.']);
+                return $this->response->setStatusCode(409)->setJSON(['status'=>false,'message'=>'NIK sudah memiliki pengajuan pendaftaran.']);
             }
             log_message('error', 'Registration storage failure: {type}', ['type'=>get_class($e)]);
-            return $this->response->setStatusCode(500)->setJSON(['message'=>'Pengajuan belum dapat disimpan. Silakan coba lagi.']);
+            return $this->response->setStatusCode(500)->setJSON(['status'=>false,'message'=>'Pengajuan belum dapat disimpan. Silakan coba lagi.']);
         }
         return $this->receipt($data, 201);
     }
@@ -252,6 +252,7 @@ class PengajuanPendaftaran extends BaseController
     private function receipt(array $data, int $status)
     {
         return $this->response->setStatusCode($status)->setJSON([
+            'status'=>true,
             'message'=>'Pengajuan pendaftaran berhasil diterima.',
             'data'=>['nomor_pengajuan'=>$data['nomor_pengajuan'], 'status'=>$data['status']],
         ]);
