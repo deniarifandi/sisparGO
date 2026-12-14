@@ -112,7 +112,16 @@ bank) belum diperiksa polanya dan tidak termasuk standar ini.
 
 - Perubahan bentuk respons adalah perubahan kontrak. Wajib memperbarui
   dokumen ini dan `tests/feature/ApiContractTest.php`.
-- `ApiContractTest` mengunci bentuk respons 8 endpoint di atas.
+- `ApiContractTest` mengunci bentuk respons 11 endpoint di atas: `app/version`,
+  `legal-documents`, `wilayah/*`, `pendaftaran-anggota/cek-nik`,
+  `profilApp`, `listTransaksiApp`, `detailAnggotaApp`, `anggotaAktifApp`,
+  `ktaProfilApp`, `ktaAnggotaApp`, dan `kta/perpanjangan/*/status`.
+
+- **Penyimpangan yang diketahui:** respons **error** `POST /api/upload/{jenis}`
+  masih memakai amplop bawaan CI4 `ResponseTrait::fail()`, yaitu
+  `{"status": <kode HTTP>, "error": ..., "messages": {...}}`. Nilai `status`
+  berupa angka, bukan boolean, dan tidak ada `message`. Belum diselaraskan
+  dengan ADR-008; usulan ada di [10-suggestions.md](10-suggestions.md).
 - JSON error webhook bank: `{"responseCode":"...","responseMessage":"..."}`.
 - Error role: `RoleFilter` mengembalikan `403` JSON
   (`{"status":"error","message":"Akses ditolak untuk role Anda."}`) untuk
