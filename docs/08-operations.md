@@ -26,7 +26,7 @@ push ke `main` dan setiap pull request:
 | Job | Isi |
 | --- | --- |
 | `lint` | `composer validate --no-check-publish` + `php -l` untuk semua berkas `app/**` dan `public/**` |
-| `tests` | `composer install`, lalu `vendor/bin/phpunit` (116 test) |
+| `tests` | `composer install`, lalu `vendor/bin/phpunit` (118 test) |
 
 Pull request memakai
 [`.github/pull_request_template.md`](../.github/pull_request_template.md) yang
@@ -57,6 +57,8 @@ memuat tingkat risiko, bukti verifikasi, dan daftar dokumen yang diperbarui
 - `admin/maintenance/hash-legacy-passwords`: `POST` + CSRF, hanya role 0;
   hash ulang password legacy `jukirmalang` (akun baru sudah memakai password
   acak).
+- `docs:check`: periksa berkas wajib `docs/`, keterdaftaran di `00-indeks.md`,
+  dan tautan relatif. Dijalankan juga di CI.
 - `migrate:baseline`: catat migrasi yang sudah tercakup dump (tanpa eksekusi).
   `--dry-run` untuk pratinjau, `--exclude=` untuk melewati versi tertentu.
 - `security:api-tokens`: periksa tabel `api_tokens` (format token, duplikat,

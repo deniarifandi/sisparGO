@@ -32,6 +32,9 @@ jobs:
       - name: Validasi composer.json
         run: composer validate --no-check-publish
 
+      - name: Cek dokumentasi
+        run: php spark docs:check
+
       - name: Cek key .env.example
         shell: bash
         run: |

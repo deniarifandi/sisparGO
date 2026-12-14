@@ -91,9 +91,10 @@ Di luar scope : <hal yang sengaja tidak dikerjakan>
 
 | Tingkat | Perintah | Catatan |
 | --- | --- | --- |
+| **L0 — dokumen** | `php spark docs:check` | Wajib bila menyentuh `docs/` atau `AGENTS.md` |
 | **L1 — lint** | `php -l <berkas yang diubah>` | Wajib untuk setiap berkas PHP yang disentuh; dijalankan juga oleh CI |
 | **L2 — metadata** | `composer validate --no-check-publish` | Wajib bila `composer.json`/lock berubah; dijalankan juga oleh CI |
-| **L3 — test** | `composer test` | 116 test, 357 assertion (SQLite fixture); dijalankan juga oleh CI |
+| **L3 — test** | `composer test` | 118 test, 361 assertion (SQLite fixture); dijalankan juga oleh CI |
 | **L4 — manual** | Buka route terkait, jalankan skenario | Sebut langkah persisnya di laporan |
 
 Aturan pelaporan verifikasi:
@@ -128,6 +129,7 @@ Sebuah tugas dinyatakan selesai hanya bila semua butir ini terpenuhi:
       dijelaskan).
 - [ ] Diff hanya menyentuh berkas yang relevan; tidak ada perubahan tak sengaja.
 - [ ] `php -l` bersih untuk setiap berkas PHP yang diubah.
+- [ ] `php spark docs:check` bersih bila dokumentasi disentuh.
 - [ ] Verifikasi L3 dijalankan, atau alasannya dinyatakan jelas.
 - [ ] CI hijau (`.github/workflows/ci.yml`) atau penyebab merahnya dijelaskan.
 - [ ] Baris matriks docs di atas sudah diterapkan.
@@ -161,7 +163,7 @@ perubahan kosmetik.
 
 ## Batasan yang harus disadari AI
 
-- Suite test tersedia (`tests/`, 116 test) tetapi belum mencakup seluruh
+- Suite test tersedia (`tests/`, 118 test) tetapi belum mencakup seluruh
   `/api/*`; jangan menganggap "test hijau" berarti semua aman.
 - Isi database, data produksi, dan `public/uploads/` tidak tersedia di checkout.
 - Cek role inline masih tersisa di beberapa controller (lapisan kedua) di
