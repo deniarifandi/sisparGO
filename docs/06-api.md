@@ -46,7 +46,7 @@ mensyaratkan login.
 | `perijinan` | `/perijinan` | `RegisterController::admin` |
 | `chat-room/*` | `data`, `{id}`, `{id}/messages`, `send`, `new`, `admin-start`, `search-client` | `ChatRoom`, `ChatMessage` |
 | `import*` | `GET /import`, `POST import-csv`, `GET import/photos`, `GET import/sync-anggota-foto`, `GET/POST import/anggota-foto-json`, `GET .../hasil` | `ImportController` — **nonaktif** (`feature.import=false`, semua 404) |
-| `api/jatim/*` | `getaccesstoken`, `signatureaccesstoken`, `getsignature`, `create-va`, `inquiry-va` | `JatimController`, `Jatim` |
+| `api/jatim/*` | `getaccesstoken`, `signatureaccesstoken`, `getsignature`, `create-va`, `inquiry-va` | `JatimController`, `Jatim` — butuh kredensial bank (nonaktif) |
 | `maintenance/git-pull` | GET form + POST run (+ csrf) | `SystemMaintenance` (cek role 0) |
 
 `updatingberita/{id}` dan `sendupdate/{id}/{tipe}` juga berada di backoffice

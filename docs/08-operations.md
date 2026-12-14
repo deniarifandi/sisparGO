@@ -26,7 +26,7 @@ push ke `main` dan setiap pull request:
 | Job | Isi |
 | --- | --- |
 | `lint` | `composer validate --no-check-publish` + `php -l` untuk semua berkas `app/**` dan `public/**` |
-| `tests` | `composer install`, lalu `vendor/bin/phpunit`; selama folder `tests/` belum ada, langkah ini hanya menulis notice dan tidak menggagalkan CI |
+| `tests` | `composer install`, lalu `vendor/bin/phpunit` (116 test) |
 
 Pull request memakai
 [`.github/pull_request_template.md`](../.github/pull_request_template.md) yang

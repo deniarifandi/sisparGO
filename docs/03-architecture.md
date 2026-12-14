@@ -56,11 +56,13 @@ memanggil sisi HTTP (`/api/*`). Lihat [00-project-map.md](00-project-map.md).
 4. Controller memanggil model/library/service, lalu me-render view atau JSON.
 5. Proteksi CSRF aktif per-route dengan filter `csrf`, bukan global. Route yang
    memakainya: `POST auth/login`, `POST logout`, seluruh grup `register/*`,
-   `POST legal-documents/save`, `POST import/anggota-foto-json`,
-   `POST maintenance/git-pull`, `POST admin/maintenance/hash-legacy-passwords`,
+   `POST legal-documents/save`, `POST maintenance/git-pull`,
+   `POST admin/maintenance/hash-legacy-passwords`,
    `POST user/login-attempts/reset`, `POST anggota/password/{id}`,
    `POST titpar/upload-penunjukan/{id}`, dan
    `POST admin/pendaftaran-anggota/{perbaikan|approve|reject}`.
+   `POST import/anggota-foto-json` juga memakai CSRF, tetapi fitur import
+   sedang nonaktif.
 
 ## Modul dan controller
 
@@ -88,13 +90,15 @@ di `Routes.php`, bukan nama file. Lihat rencana perapian di
 - **Models** (`app/Models/`, 9): `DishubAnggotaModel`, `DishubTitparModel`,
   `TagihanModel`, `TransaksiModel`, `PotensiModel`, `VaOwnerModel`,
   `RegisterModel`, `RegisterAnggotaModel`, `RegisterTitparModel`.
-- **Libraries** (`app/Libraries/`): `Jatim` (VA/SNAP Bank Jatim), `Whatsapp`
-  (gateway WA), `DataTable` (tabel server-side), `PendaftaranHistory`,
-  `RegistrationAccount`, `DbLock` (kunci baris untuk uji/DB).
+- **Libraries** (`app/Libraries/`): `Jatim` (VA/SNAP Bank Jatim, nonaktif),
+  `Whatsapp` (gateway WA), `DataTable` (tabel server-side),
+  `PendaftaranHistory`, `RegistrationAccount`, `DbLock` (kunci baris DB),
+  `ApiTokenAudit` (audit token mobile), `MigrationBaseline` (baseline migrasi),
+  `SparkRunner` (menjalankan `spark` dari web).
 - **Services** (`app/Services/`): `FcmPushService`, `MemberService`,
   `UploadService`, `ChatSendLimiter`.
 - **Filters** (`app/Filters/`): `AuthGuard` (session + remember-me),
-  `AuthToken` (token Bearer API mobile, termasuk token legacy bersama), dan
+  `AuthToken` (token Bearer per-user dari `api_tokens`), dan
   `RoleFilter` (argumen `role:0,1,2,3`).
 - **Helpers**: `qr_helper`, `terbilang_helper`, `upload_helper`.
 

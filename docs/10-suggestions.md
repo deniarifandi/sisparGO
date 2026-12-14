@@ -4,8 +4,9 @@ Usulan diurut prioritas: keamanan dulu, lalu kerapian kode, lalu DX.
 Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
 — sinkronkan kedua sisi (lihat [00-project-map.md](00-project-map.md)).
 
-> Status 2026-12-14: butir 2 (kendala), 3, 5, 8, 9, 12 (sebagian), dan 16
-> (sebagian) sudah dikerjakan. Butir yang tersisa ditandai di bawah.
+> Status 2026-12-14: butir 1 (integrasi bank nonaktif), 2, 3, 5, 8, 9, 12
+> (sebagian), dan 16 (sebagian) sudah dikerjakan. Fitur import dinonaktifkan
+> lewat `feature.import`. Butir yang tersisa ditandai di bawah.
 
 ## P0 — Keamanan dan integritas (segera)
 
@@ -66,10 +67,10 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
 15. **Tambah OpenAPI untuk `/api/*` [Android]** (bisa digenerate dari route +
     test) agar aplikasi Android punya kontrak resmi.
 16. **CI lanjutan.** Sudah berjalan di `.github/workflows/ci.yml`:
-    `composer validate`, `php -l` untuk `app/**` dan `public/**`, serta
-    `vendor/bin/phpunit` (116 test). Sisa: cek key env yang dibaca kode
-    (`grep bankJatim`, `FCM_*`, `login.*`, `TURNSTILE_*`) dan jalankan
-    `tests/manual/` pada environment terjadiwal.
+    `composer validate`, `php -l` untuk `app/**` dan `public/**`,
+    `vendor/bin/phpunit` (116 test), cek key `.env.example`, dan `actionlint`.
+    Sisa: jalankan `tests/manual/` pada environment terjadwal dan tambah cache
+    Composer bila waktu CI mulai lama.
 17. **Seed demo + dump skema baseline** agar onboarding lokal tidak
     bergantung pada dump produksi (`app/Database/Seeds/` saat ini kosong).
 18. **Hapus salinan `sisparGO.zip` dari alur kerja** (bila ada); ganti dengan tag/release Git.

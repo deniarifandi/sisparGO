@@ -17,11 +17,12 @@
   `sha256(validator)`; format divalidasi regex; expiry dicek; validator
   dirotasi tiap restore (`AuthGuard`, `Home::loginPost`).
 - CSRF per-route (bukan global): `POST auth/login`, `POST logout`, seluruh grup
-  `register/*`, `POST legal-documents/save`, `POST import/anggota-foto-json`,
+  `register/*`, `POST legal-documents/save`,
   `POST maintenance/git-pull`, `POST admin/maintenance/hash-legacy-passwords`,
   `POST user/login-attempts/reset`, `POST anggota/password/{id}`,
   `POST titpar/upload-penunjukan/{id}`, dan
   `POST admin/pendaftaran-anggota/{perbaikan|approve|reject}`.
+  `POST import/anggota-foto-json` memakai CSRF tetapi fitur import nonaktif.
 - Matriks role lewat `RoleFilter`:
   - tulis operasional (`transaksi`, `potensi`, `tiket`, `anggota`, `titpar`,
     `titpargrup`, `va-owner`, `kta`, `admin/*`, kendala admin, impor,

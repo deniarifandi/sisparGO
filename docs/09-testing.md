@@ -21,6 +21,7 @@
 | `tests/unit/RoleFilterTest.php` | normalisasi argumen `role:`, 401/403/302 |
 | `tests/unit/ApiTokenAuditTest.php` | pola token, deteksi token ganda/orphan, prune |
 | `tests/unit/MigrationBaselineTest.php` | parse nama migrasi, pending, baseline idempotent |
+| `tests/unit/SparkRunnerTest.php` | perintah `spark` dan deteksi binary PHP |
 | `tests/unit/SisparmaNotifyValidationTest.php` | validasi payload webhook VA |
 | `tests/feature/AdminSurfaceAccessTest.php` | filter route, legal-documents, impor foto, chat, kelola user, hash legacy |
 | `tests/feature/KendalaAccessTest.php` | kendala backoffice wajib login + role 0–3 |
@@ -59,7 +60,8 @@ php -l <berkas yang diubah>
 
 - Endpoint `/api/*` per-ID sudah memakai `authToken`; yang belum terkunci test
   kontrak adalah respons detail tiap endpoint (bentuk payload).
-- Alur `register` publik dan impor CSV minim test karakterisasi.
+- Alur `register` publik minim test karakterisasi; fitur import dinonaktifkan
+  (`feature.import=false`) sehingga tidak menjadi prioritas test.
 - Matriks role sudah terkunci untuk route tulis utama; route baca dan cek
   inline (user, potensi, maintenance) belum diuji per role.
 - Bila kontrak `/api/*` berubah untuk aplikasi Android, tambah/ubah test

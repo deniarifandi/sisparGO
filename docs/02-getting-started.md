@@ -76,8 +76,8 @@ saat development.
 | `db` | `mysql:8` | `3306:3306` | DB `dishub2026`, tuning via `mysql.cnf` |
 | `phpmyadmin` | `phpmyadmin/phpmyadmin` | `8081:80` | User `root` / password `root` |
 
-> `Dockerfile` tercantum di `.gitignore`. Pastikan file ini ter-track di Git
-> sebelum dipakai build di server lain.
+> `Dockerfile` sudah ter-track di Git (tidak lagi diabaikan). Jalankan
+> `docker compose up -d --build` setelah menyesuaikan `docker-compose.yml`.
 
 ## Verifikasi instalasi
 

@@ -35,7 +35,8 @@ A -> S : POST /api/loginapp {username, password}   // hanya POST, else 405
 S -> S : throttle? -> 429 "Too many attempts"
 S -> DB: SELECT * FROM dishub_anggota WHERE anggota_id = ?
 S <-- A: 401 bila user tidak ada / password salah
-S <-- A: 200 + profil bila cocok
+S -> DB: simpan/rotasi token per anggota di `api_tokens`
+S <-- A: 200 + profil + token Bearer (wajib untuk endpoint per-ID berikutnya)
 ```
 
 ## 5.3 Pendaftaran publik → verifikasi → akun
