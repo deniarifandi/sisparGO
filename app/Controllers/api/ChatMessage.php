@@ -18,7 +18,10 @@ class ChatMessage extends BaseController
         $clientId = (int) session()->get('user_id');
 
         if ($clientId <= 0 || !$roomId) {
-            return $this->response->setStatusCode(400);
+            return $this->response->setStatusCode(400)->setJSON([
+                'status' => false,
+                'message' => 'Permintaan tidak valid.',
+            ]);
         }
 
         // validate that this room belongs to the client
@@ -29,7 +32,10 @@ class ChatMessage extends BaseController
             ->getRow();
 
         if (!$room) {
-            return $this->response->setStatusCode(403);
+            return $this->response->setStatusCode(403)->setJSON([
+                'status' => false,
+                'message' => 'Akses ditolak.',
+            ]);
         }
 
         // Membuka ruang chat menandai pesan dari admin sebagai sudah dibaca.
@@ -57,7 +63,10 @@ class ChatMessage extends BaseController
     {
         $clientId = (int) session()->get('user_id');
         if ($clientId <= 0) {
-            return $this->response->setStatusCode(401);
+            return $this->response->setStatusCode(401)->setJSON([
+                'status' => false,
+                'message' => 'Unauthorized',
+            ]);
         }
 
         $room = $this->db->table('chat_rooms')
@@ -109,7 +118,10 @@ class ChatMessage extends BaseController
             ->getRow();
 
         if (!$room) {
-            return $this->response->setStatusCode(404);
+            return $this->response->setStatusCode(404)->setJSON([
+                'status' => false,
+                'message' => 'Percakapan tidak ditemukan.',
+            ]);
         }
 
         $retryAfter = (new \App\Services\ChatSendLimiter())->retryAfter('client', $clientId);

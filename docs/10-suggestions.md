@@ -72,7 +72,7 @@ Butir bertanda [Android] menyentuh kontrak dengan aplikasi di folder terpisah
     `docs/openapi.yaml` (OpenAPI 3.0.3, 40 path) ditautkan dari `06-api.md`.
 16. **CI lanjutan.** Sudah berjalan di `.github/workflows/ci.yml`:
     `composer validate`, `php -l` untuk `app/**` dan `public/**`,
-    `vendor/bin/phpunit` (149 test), cek key `.env.example`, dan `actionlint`.
+    `vendor/bin/phpunit` (150 test), cek key `.env.example`, dan `actionlint`.
     Sisa: jalankan `tests/manual/` pada environment terjadwal dan tambah cache
     Composer bila waktu CI mulai lama.
 17. **Seed demo + dump skema baseline** agar onboarding lokal tidak

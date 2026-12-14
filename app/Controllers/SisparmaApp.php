@@ -1917,7 +1917,7 @@ public function kendaladata(){
         $dt = new DataTable($builder, $columns);
         $result = $dt->generate();
 
-        return $this->response->setJSON($result);
+        return $this->response->setJSON(['status' => true] + $result);
 
     }
 
@@ -2384,7 +2384,7 @@ public function history($va)
     }, $history);
 
     return $this->response->setJSON([
-        "status" => "success",
+        "status" => true,
         "data"   => $transformedHistory
     ]);
 }
@@ -2399,7 +2399,7 @@ public function history($va)
             ->get()->getResult();
 
         return $this->response->setJSON([
-            "status" => "success",
+            "status" => true,
             "data"   => $history
         ]);
     }

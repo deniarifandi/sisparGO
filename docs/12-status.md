@@ -3,7 +3,7 @@
 > Perbarui berkas ini di akhir sesi bila status berubah (test, fitur aktif,
 > pekerjaan terbuka). Jangan menulis detail panjang di sini; tautkan dokumen.
 
-Diperbarui: 2026-12-14
+Diperbarui: 2026-12-15
 
 ## Kondisi
 
@@ -12,7 +12,7 @@ Diperbarui: 2026-12-14
 | Instansi | Dishub **Kota Bogor** (nama legacy `dishub2026` / SISPARMA) |
 | Stack | CodeIgniter 4.6.2, PHP 8.1+ (CI memakai 8.2) |
 | Database | MySQL; skema dari dump server (baseline migrasi sudah dilakukan) |
-| Test | 149 test / 458 assertion, `composer test` hijau |
+| Test | 150 test / 462 assertion, `composer test` hijau |
 | CI | lint + `docs:check` + PHPUnit (`.github/workflows/ci.yml`) |
 
 ## Fitur yang sengaja nonaktif
