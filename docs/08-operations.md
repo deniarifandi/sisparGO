@@ -50,7 +50,10 @@ memuat tingkat risiko, bukti verifikasi, dan daftar dokumen yang diperbarui
 ## Maintenance di aplikasi
 
 - `maintenance/git-pull`: pull source dari repo Git yang dikonfigurasi
-  (dalam `authGuard`; perlakukan sebagai operasi sensitif).
+  (dalam `authGuard`; perlakukan sebagai operasi sensitif). Ada opsi
+  **jalankan `php spark migrate` setelah pull** (checkbox, default aktif);
+  migrasi data tidak dijalankan ulang — baseline manual bila database berasal
+  dari dump.
 - `admin/maintenance/hash-legacy-passwords`: `POST` + CSRF, hanya role 0;
   hash ulang password legacy `jukirmalang` (akun baru sudah memakai password
   acak).
