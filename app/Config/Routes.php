@@ -98,14 +98,16 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
 
     // USER MANAGEMENT
     $routes->group('user', function ($routes) use ($staff) {
-        $routes->get('list', 'Home::userlist');
-        $routes->post('data', 'Home::userdata');
-        $routes->get('create', 'Home::usercreate');
+        $routes->get('list', 'Home::userlist', $staff);
+        $routes->post('data', 'Home::userdata', $staff);
+        $routes->get('create', 'Home::usercreate', $staff);
         $routes->post('store', 'Home::userstore', $staff);
+        // Semua role boleh membuka profil sendiri; hak atas user lain
+        // diperiksa Home::canManageUser (hierarki role).
         $routes->get('edit/(:num)', 'Home::useredit/$1');
         $routes->post('update/(:num)', 'Home::userupdate/$1', $staff);
         $routes->post('userdelete/(:num)', 'Home::userdelete/$1', $staff);
-        $routes->get('login-attempts', 'Home::loginAttempts');
+        $routes->get('login-attempts', 'Home::loginAttempts', ['filter' => 'role:0']);
         $routes->post('login-attempts/reset', 'Home::resetLoginAttempts', ['filter' => ['csrf', 'role:0']]);
     });
 
@@ -143,16 +145,19 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
     });
 
     // POTENSI & TAGIHAN
-    $routes->group('potensi', function ($routes) use ($manage) {
+    // Perubahan potensi hanya untuk Admin Utama ke atas (role 0-2).
+    $potensiManage = ['filter' => 'role:0,1,2'];
+
+    $routes->group('potensi', function ($routes) use ($manage, $potensiManage) {
         $routes->get('/', 'Potensi::index');
-        $routes->get('create/(:num)', 'Potensi::create/$1');
-        $routes->post('store/(:num)', 'Potensi::store/$1', $manage);
-        $routes->get('edit/(:num)', 'Potensi::edit/$1');
-        $routes->post('update/(:num)', 'Potensi::update/$1', $manage);
-        $routes->get('riwayat/edit/(:num)', 'Potensi::editRiwayat/$1');
-        $routes->post('riwayat/update/(:num)', 'Potensi::updateRiwayat/$1', $manage);
-        $routes->post('riwayat/delete/(:num)', 'Potensi::deleteRiwayat/$1', $manage);
-        $routes->get('delete/(:num)', 'Potensi::delete/$1', $manage);
+        $routes->get('create/(:num)', 'Potensi::create/$1', $potensiManage);
+        $routes->post('store/(:num)', 'Potensi::store/$1', $potensiManage);
+        $routes->get('edit/(:num)', 'Potensi::edit/$1', $potensiManage);
+        $routes->post('update/(:num)', 'Potensi::update/$1', $potensiManage);
+        $routes->get('riwayat/edit/(:num)', 'Potensi::editRiwayat/$1', $potensiManage);
+        $routes->post('riwayat/update/(:num)', 'Potensi::updateRiwayat/$1', $potensiManage);
+        $routes->post('riwayat/delete/(:num)', 'Potensi::deleteRiwayat/$1', $potensiManage);
+        $routes->get('delete/(:num)', 'Potensi::delete/$1', $potensiManage);
         $routes->post('data', 'Potensi::data');
         $routes->get('send/(:any)', 'Potensi::send_konfirmasi/$1', $manage);
         $routes->get('invoice/(:segment)', 'Potensi::invoice/$1');
@@ -258,12 +263,12 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
     // ADMIN PERIJINAN / KTA (NAMESPACE: Admin)
     $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], function ($routes) use ($manage) {
         $routes->post('maintenance/hash-legacy-passwords', 'MaintenanceController::hashLegacyPasswords', ['filter' => ['csrf', 'role:0']]);
-        $routes->get('pendaftaran-anggota', 'PendaftaranAnggotaController::index');
+        $routes->get('pendaftaran-anggota', 'PendaftaranAnggotaController::index', ['filter' => 'role:0,1,2,3']);
         $routes->post('pendaftaran-anggota/perbaikan/(:num)', 'PendaftaranAnggotaController::requestCorrection/$1', ['filter' => ['csrf', 'role:0,1,2,3']]);
         $routes->post('pendaftaran-anggota/approve/(:num)', 'PendaftaranAnggotaController::approve/$1', ['filter' => ['csrf', 'role:0,1,2,3']]);
         $routes->post('pendaftaran-anggota/reject/(:num)', 'PendaftaranAnggotaController::reject/$1', ['filter' => ['csrf', 'role:0,1,2,3']]);
-        $routes->get('pendaftaran-anggota/detail/(:num)', 'PendaftaranAnggotaController::detail/$1');
-        $routes->get('pendaftaran-anggota/dokumen/(:num)/(:segment)', 'PendaftaranAnggotaController::document/$1/$2');
+        $routes->get('pendaftaran-anggota/detail/(:num)', 'PendaftaranAnggotaController::detail/$1', ['filter' => 'role:0,1,2,3']);
+        $routes->get('pendaftaran-anggota/dokumen/(:num)/(:segment)', 'PendaftaranAnggotaController::document/$1/$2', ['filter' => 'role:0,1,2,3']);
 
         $routes->group('register', function ($routes) use ($manage) {
             $routes->get('/', 'RegisterController::index');

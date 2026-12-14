@@ -8,10 +8,6 @@ class MaintenanceController extends BaseController
 {
     public function hashLegacyPasswords()
     {
-        if ((int) session('role') !== 0) {
-            return $this->response->setStatusCode(403)->setJSON(['message' => 'Anda tidak memiliki izin.']);
-        }
-
         $legacy = 'jukirmalang';
         $hash = password_hash($legacy, PASSWORD_DEFAULT);
         $db = db_connect();

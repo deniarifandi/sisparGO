@@ -6,7 +6,6 @@ class SystemMaintenance extends BaseController
 {
     public function gitPull(): string
     {
-        $this->ensureSuperadmin();
 
         return view('system/git_pull', [
             'result' => null,
@@ -16,7 +15,6 @@ class SystemMaintenance extends BaseController
 
     public function runGitPull()
     {
-        $this->ensureSuperadmin();
 
         $projectPath = realpath(ROOTPATH);
         if ($projectPath === false || !is_dir($projectPath . DIRECTORY_SEPARATOR . '.git')) {
@@ -81,10 +79,4 @@ class SystemMaintenance extends BaseController
         return ['exitCode' => $exitCode, 'text' => trim($stdout . PHP_EOL . $stderr)];
     }
 
-    private function ensureSuperadmin(): void
-    {
-        if ((int) session('role') !== 0) {
-            throw \CodeIgniter\Exceptions\PageForbiddenException::forPageForbidden();
-        }
-    }
 }

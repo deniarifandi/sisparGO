@@ -53,7 +53,6 @@ class Home extends BaseController
 
     public function loginAttempts()
     {
-        if (!session('isLoggedIn') || !in_array(session('role'), [0, '0'], true)) return redirect()->to('/')->with('error', 'Hanya Superadmin yang dapat mengelola pembatasan login.');
         $rows = $this->db->table('auth_login_attempts')
             ->orderBy('attempted_at', 'DESC')->limit(300)->get()->getResultArray();
         $minutes = max(1, (int) env('login.lockoutMinutes', 15));
@@ -63,7 +62,6 @@ class Home extends BaseController
 
     public function resetLoginAttempts()
     {
-        if (!session('isLoggedIn') || !in_array(session('role'), [0, '0'], true)) return redirect()->to('/')->with('error', 'Hanya Superadmin yang dapat mengelola pembatasan login.');
         $scope = (string) $this->request->getPost('scope');
         $value = trim((string) $this->request->getPost('value'));
         $builder = $this->db->table('auth_login_attempts');
@@ -340,9 +338,6 @@ public function loginApp(){
     }
 
     public function usercreate(){
-       if ((int) session('role') > 2) {
-           return redirect()->to('/user/list')->with('error', 'Hanya Admin Utama ke atas yang dapat membuat user.');
-       }
        return view('user/form', ['allowedRoles' => $this->allowedUserRoles()]);
     }
 
@@ -354,9 +349,6 @@ public function loginApp(){
     }
 
     public function userstore(){
-            if ((int) session('role') > 2) {
-                return redirect()->to('/user/list')->with('error', 'Hanya Admin Utama ke atas yang dapat membuat user.');
-            }
             $role = filter_var($this->request->getPost('role'), FILTER_VALIDATE_INT);
             if ($role === false || !in_array($role, $this->allowedUserRoles(), true)) {
                 return redirect()->back()->withInput()->with('error', 'Role yang dipilih tidak boleh lebih tinggi dari role Anda.');

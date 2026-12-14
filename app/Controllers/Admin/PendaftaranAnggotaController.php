@@ -8,10 +8,6 @@ class PendaftaranAnggotaController extends BaseController
 {
     public function index()
     {
-        $role = session('role');
-        if ($role === null || !is_numeric($role) || (int) $role >= 4) {
-            return $this->response->setStatusCode(403)->setBody('Akses ditolak.');
-        }
         $page = max(1, (int) $this->request->getGet('page'));
         $table = db_connect()->table('pengajuan_pendaftaran_anggota');
         $total = $table->countAllResults();
@@ -22,15 +18,8 @@ class PendaftaranAnggotaController extends BaseController
         return view('admin/pendaftaran_anggota', compact('rows', 'total', 'page', 'pages'));
     }
 
-    private function allowed(): bool
-    {
-        $role = session('role');
-        return $role !== null && is_numeric($role) && (int) $role < 4;
-    }
-
     public function detail(int $id)
     {
-        if (!$this->allowed()) return $this->response->setStatusCode(403)->setBody('Akses ditolak.');
         $db = db_connect();
         $row = $db->table('pengajuan_pendaftaran_anggota')->where('id', $id)->get()->getRowArray();
         if (!$row) throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Pengajuan tidak ditemukan.');
@@ -53,7 +42,7 @@ class PendaftaranAnggotaController extends BaseController
         $reply=function(int $code,array $data) {
             return $this->response->setStatusCode($code)->setJSON($data+['csrf'=>['name'=>csrf_token(),'hash'=>csrf_hash()]]);
         };
-        if(!$this->allowed() || !session('user_id')) return $reply(403,['message'=>'Akses ditolak.']);
+        if(!session('user_id')) return $reply(403,['message'=>'Akses ditolak.']);
         $note=$this->request->getPost('catatan_verifikasi');
         if(($note!==null && !is_string($note)) || mb_strlen(trim($note ?? ''))>2000) return $reply(422,['message'=>'Catatan maksimal 2000 karakter.']);
         $db=db_connect();$copied=[];$sourcesToDelete=[];$db->transBegin();
@@ -95,7 +84,7 @@ class PendaftaranAnggotaController extends BaseController
 
     private function review(int $id, string $status)
     {
-        if (!$this->allowed() || !session('user_id')) {
+        if (!session('user_id')) {
             return $this->response->setStatusCode(403)->setBody('Akses ditolak.');
         }
         $target = base_url('admin/pendaftaran-anggota');
@@ -139,7 +128,6 @@ class PendaftaranAnggotaController extends BaseController
 
     public function document(int $id, string $field)
     {
-        if (!$this->allowed()) return $this->response->setStatusCode(403)->setBody('Akses ditolak.');
         if (!in_array($field, ['pas_foto', 'dokumen_ktp', 'dokumen_kk'], true)) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }

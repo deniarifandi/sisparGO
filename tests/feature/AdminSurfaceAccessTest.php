@@ -113,7 +113,6 @@ final class AdminSurfaceAccessTest extends DatabaseTestCase
 
         foreach ([
             ['transaksi/store', 'POST'],
-            ['potensi/store/([0-9]+)', 'POST'],
             ['anggota/store', 'POST'],
             ['titpar/store', 'POST'],
             ['titpargrup/store', 'POST'],
@@ -125,6 +124,43 @@ final class AdminSurfaceAccessTest extends DatabaseTestCase
 
             $this->assertContains('authGuard', $filters, $path . ' harus memakai authGuard');
             $this->assertContains('role:0,1,2,3', $filters, $path . ' harus memakai role:0,1,2,3');
+        }
+    }
+
+    public function testAdminPendaftaranRoutesRequireOperationalRole(): void
+    {
+        $routes = service('routes');
+        $routes->loadRoutes();
+
+        foreach ([
+            ['admin/pendaftaran-anggota', 'GET'],
+            ['admin/pendaftaran-anggota/detail/([0-9]+)', 'GET'],
+            ['admin/pendaftaran-anggota/dokumen/([0-9]+)/([^/]+)', 'GET'],
+        ] as [$path, $verb]) {
+            $filters = $routes->getFiltersForRoute($path, $verb);
+
+            $this->assertContains('role:0,1,2,3', $filters, $verb . ' ' . $path);
+        }
+    }
+
+    public function testPotensiChangesRequireRoleUpToTwo(): void
+    {
+        $routes = service('routes');
+        $routes->loadRoutes();
+
+        foreach ([
+            ['potensi/create/([0-9]+)', 'GET'],
+            ['potensi/store/([0-9]+)', 'POST'],
+            ['potensi/edit/([0-9]+)', 'GET'],
+            ['potensi/update/([0-9]+)', 'POST'],
+            ['potensi/riwayat/edit/([0-9]+)', 'GET'],
+            ['potensi/riwayat/update/([0-9]+)', 'POST'],
+            ['potensi/riwayat/delete/([0-9]+)', 'POST'],
+            ['potensi/delete/([0-9]+)', 'GET'],
+        ] as [$path, $verb]) {
+            $filters = $routes->getFiltersForRoute($path, $verb);
+
+            $this->assertContains('role:0,1,2', $filters, $verb . ' ' . $path);
         }
     }
 
@@ -159,6 +195,34 @@ final class AdminSurfaceAccessTest extends DatabaseTestCase
 
         $denied->assertStatus(403);
         $denied->assertJSONFragment(['status' => 'error']);
+    }
+
+    public function testUserManagementRoutesDeclareRoleFilters(): void
+    {
+        $routes = service('routes');
+        $routes->loadRoutes();
+
+        foreach ([
+            ['user/list', 'GET'],
+            ['user/data', 'POST'],
+            ['user/create', 'GET'],
+            ['user/store', 'POST'],
+            ['user/userdelete/([0-9]+)', 'POST'],
+        ] as [$path, $method]) {
+            $filters = $routes->getFiltersForRoute($path, $method);
+
+            $this->assertContains('role:0,1,2', $filters, $method . ' ' . $path);
+        }
+
+        $this->assertContains('role:0', $routes->getFiltersForRoute('user/login-attempts', 'GET'));
+        $this->assertContains('role:0', $routes->getFiltersForRoute('user/login-attempts/reset', 'POST'));
+    }
+
+    public function testPengawasCannotOpenUserManagement(): void
+    {
+        $this->adminSession(4, 4)->get('user/list')->assertRedirect();
+        $this->adminSession(4, 4)->get('user/login-attempts')->assertRedirect();
+        $this->adminSession(2, 3)->get('user/list')->assertStatus(200);
     }
 
     public function testManagerCannotEditSuperadminButCanEditSelf(): void

@@ -16,17 +16,6 @@ class Potensi extends BaseController
 {
     public $db;
 
-    private function canManagePotensi(): bool
-    {
-        $role = session('role');
-        return $role !== null && is_numeric($role) && (int) $role <= 2;
-    }
-
-    private function denyPotensiChange()
-    {
-        return redirect()->to('/potensi')->with('error', 'Hanya Admin Utama ke atas yang dapat mengubah potensi.');
-    }
-
     public function __construct()
     {
       $this->db = \Config\Database::connect();
@@ -41,7 +30,6 @@ class Potensi extends BaseController
 
     public function create($va)
     {
-        if (!$this->canManagePotensi()) return $this->denyPotensiChange();
          // $model = new VaOwnerModel();
         $anggotaModel = new DishubAnggotaModel();
        // $data['va_owner'] = $model->find($id);
@@ -62,7 +50,6 @@ class Potensi extends BaseController
 
     public function store($va)
     {
-        if (!$this->canManagePotensi()) return $this->denyPotensiChange();
         $model = new PotensiModel();
         
         //$va = $this->request->getPost('va_owner_va');
@@ -105,7 +92,6 @@ class Potensi extends BaseController
 
     public function edit($va)
     {
-        if (!$this->canManagePotensi()) return $this->denyPotensiChange();
         $db      = \Config\Database::connect();
         $builder = $db->table('va_owner');
 
@@ -137,7 +123,6 @@ class Potensi extends BaseController
 
     public function update($va)
     {
-        if (!$this->canManagePotensi()) return $this->denyPotensiChange();
          $model = new PotensiModel();
         
         $va = $this->request->getPost('va_owner_va'); 
@@ -228,7 +213,6 @@ class Potensi extends BaseController
 
     public function editRiwayat(int $id)
     {
-        if (!$this->canManagePotensi()) return $this->denyPotensiChange();
         $row = $this->db->table('potensi_riwayat')->where('potensi_riwayat_id', $id)->get()->getRowArray();
         if (!$row) return redirect()->back()->with('message', 'Riwayat potensi tidak ditemukan.');
         return view('potensi/riwayat_form', ['riwayat' => $row]);
@@ -236,7 +220,6 @@ class Potensi extends BaseController
 
     public function updateRiwayat(int $id)
     {
-        if (!$this->canManagePotensi()) return $this->denyPotensiChange();
         $history = $this->db->table('potensi_riwayat');
         $row = $history->where('potensi_riwayat_id', $id)->get()->getRowArray();
         if (!$row) return redirect()->back()->with('message', 'Riwayat potensi tidak ditemukan.');
@@ -286,7 +269,6 @@ class Potensi extends BaseController
 
     public function deleteRiwayat(int $id)
     {
-        if (!$this->canManagePotensi()) return $this->denyPotensiChange();
         $history = $this->db->table('potensi_riwayat');
         $row = $history->where('potensi_riwayat_id', $id)->get()->getRowArray();
         if (!$row) return redirect()->back()->with('message', 'Riwayat potensi tidak ditemukan.');
@@ -331,7 +313,6 @@ class Potensi extends BaseController
 
     public function delete($id)
     {
-        if (!$this->canManagePotensi()) return $this->denyPotensiChange();
         $model = new TransaksiModel();
         $model->delete($id);
         return redirect()->to('/transaksi');

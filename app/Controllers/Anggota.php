@@ -88,10 +88,6 @@ class Anggota extends BaseController
 
     public function resetPassword(int $id)
     {
-        if ((int) session('role') >= 4) {
-            return $this->response->setStatusCode(403)->setJSON(['message' => 'Anda tidak memiliki izin.']);
-        }
-
         $db = $this->db;
         $db->transStart();
         $anggota = $db->query('SELECT anggota_id, anggota_nama FROM dishub_anggota WHERE anggota_id = ? FOR UPDATE', [$id])->getRowArray();
