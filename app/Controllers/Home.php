@@ -418,6 +418,11 @@ public function loginApp(){
 
         $builder->where('user_id', $id)->update($data);
 
+        // Role > 2 tidak dapat membuka daftar user; kembali ke profil sendiri.
+        if ((int) session('user_id') === (int) $id && (int) session('role') > 2) {
+            return redirect()->to('/user/edit/' . $id)->with('success', 'Profil berhasil diperbarui.');
+        }
+
         return redirect()->to('/user/list')->with('success', 'User berhasil diupdate.');
     }
 
@@ -1359,57 +1364,6 @@ public function targetSetoranBulananKecamatanOLD($i)
     // ---- Return merged JSON ----
     return $this->response->setJSON($result);
 }
-
-    public function syncData()
-    {
-      
-        $url = 'https://sisparma.malangkota.go.id/api/dishub_dynamic_api_fortified.php?table=dishub_anggota&parameter=anggota_id,anggota_noreg,anggota_newnoreg,anggota_nama&order=anggota_id&ad=asc&limit=10000';
-
-        $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);          // follow 3xx redirects
-        curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);          // keep verification on in production
-        curl_setopt($ch, CURLOPT_HEADER, true);                   // include headers in output
-        curl_setopt($ch, CURLOPT_ENCODING, '');                   // accept gzip/deflate (empty string = all)
-        curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/xxx Safari/537.36');
-
-        // Add other headers you captured from the browser (e.g. Referer, Accept-Language)
-        $headers = [
-            'Accept: application/json, text/plain, */*',
-            'Accept-Language: en-US,en;q=0.9',
-            'Referer: https://target.example.com/',
-            // 'Cookie: cf_clearance=...; __cf_bm=...'   // set cookie below if you have it
-        ];
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-
-        // If you already have cookies string, set it like:
-        // curl_setopt($ch, CURLOPT_HTTPHEADER, array_merge($headers, ['Cookie: cf_clearance=...; __cf_bm=...']));
-
-        $response = curl_exec($ch);
-        if ($response === false) {
-            echo "cURL error: " . curl_error($ch) . PHP_EOL;
-            curl_close($ch);
-            exit;
-        }
-
-        $info = curl_getinfo($ch);
-        curl_close($ch);
-
-        // split headers and body
-        $header_size = $info['header_size'];
-        $raw_headers = substr($response, 0, $header_size);
-        $body = substr($response, $header_size);
-
-        echo "HTTP Code: " . $info['http_code'] . PHP_EOL;
-        echo "Effective URL: " . $info['url'] . PHP_EOL;
-        echo "Response headers:\n" . $raw_headers . PHP_EOL;
-        echo "Response body:\n" . $body . PHP_EOL;
-
-
-    }
 
     public function privacypolicy(){
 

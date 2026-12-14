@@ -191,7 +191,6 @@
             ['icon' => 'bi-gear',              'label' => 'Manajemen',       'url' => base_url('manajemen')],
             ['icon' => 'bi-book',              'label' => 'Buku Manual',     'url' => base_url('manual')],
             ['icon' => 'bi-people-fill',       'label' => 'Virtual Account', 'url' => base_url('')],
-            ['icon' => 'bi-file-bar-graph',    'label' => 'Versi 3',         'url' => 'https://sisparma.malangkota.go.id/v3'], 
         ];
 
 

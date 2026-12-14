@@ -169,32 +169,39 @@ final class AdminSurfaceAccessTest extends DatabaseTestCase
         $routes = service('routes');
         $routes->loadRoutes();
 
-        foreach ([['user/store', 'POST'], ['user/update/([0-9]+)', 'POST'], ['user/userdelete/([0-9]+)', 'POST']] as [$path, $verb]) {
+        foreach ([['user/store', 'POST'], ['user/userdelete/([0-9]+)', 'POST']] as [$path, $verb]) {
             $filters = $routes->getFiltersForRoute($path, $verb);
 
             $this->assertContains('role:0,1,2', $filters, $path . ' harus memakai role:0,1,2');
         }
     }
 
-    public function testLegacyPasswordMigrationIsPostOnlyAndSuperadminOnly(): void
+    public function testLegacyPasswordMigrationRouteIsRemoved(): void
     {
         $routes = service('routes');
         $routes->loadRoutes();
 
-        $filters = $routes->getFiltersForRoute('admin/maintenance/hash-legacy-passwords', 'POST');
+        $this->assertArrayNotHasKey(
+            'admin/maintenance/hash-legacy-passwords',
+            $routes->getRoutes('post')
+        );
+    }
 
-        $this->assertContains('authGuard', $filters);
-        $this->assertContains('csrf', $filters);
-        $this->assertContains('role:0', $filters);
+    public function testPengawasCanUpdateOwnProfileOnly(): void
+    {
+        $this->adminSession(4, 4)
+            ->post('user/update/4', ['nama' => 'Pengawas Baru', 'username' => 'pengawas', 'role' => 4])
+            ->assertRedirect();
 
-        $denied = $this->adminSession(3, 3)
-            ->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
-            ->post('admin/maintenance/hash-legacy-passwords', [
-                csrf_token() => csrf_hash(),
-            ]);
+        $own = $this->db->table('users')->where('user_id', 4)->get()->getRowArray();
+        $this->assertSame('Pengawas Baru', $own['nama']);
 
-        $denied->assertStatus(403);
-        $denied->assertJSONFragment(['status' => 'error']);
+        $this->adminSession(4, 4)
+            ->post('user/update/3', ['nama' => 'Diubah', 'username' => 'admin2', 'role' => 4])
+            ->assertRedirect();
+
+        $other = $this->db->table('users')->where('user_id', 3)->get()->getRowArray();
+        $this->assertSame('Admin Dua', $other['nama']);
     }
 
     public function testUserManagementRoutesDeclareRoleFilters(): void

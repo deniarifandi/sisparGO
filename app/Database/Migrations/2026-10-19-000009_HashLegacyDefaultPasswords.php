@@ -8,13 +8,10 @@ class HashLegacyDefaultPasswords extends Migration
 {
     public function up()
     {
-        $table = $this->db->prefixTable('dishub_anggota');
-        $legacy = 'jukirmalang';
-        $hash = password_hash($legacy, PASSWORD_DEFAULT);
-
-        // Only migrate the known legacy default. Unknown legacy values are
-        // upgraded safely by Home::loginApp after successful verification.
-        $this->db->query("UPDATE {$table} SET password = ? WHERE password = ?", [$hash, $legacy]);
+        // Dikosongkan 2026-12-15: password legacy hardcoded sudah dihapus dan
+        // semua akun lama sudah dimigrasi. Migrasi ini tidak boleh dijalankan
+        // ulang; password legacy yang tersisa di-upgrade oleh Home::loginApp
+        // saat login berhasil.
     }
 
     public function down()

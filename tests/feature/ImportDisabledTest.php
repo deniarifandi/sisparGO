@@ -35,8 +35,16 @@ final class ImportDisabledTest extends CIUnitTestCase
 
     public function testImportEndpointsAreNotFoundWhenDisabled(): void
     {
-        $this->adminSession()->get('import/photos')->assertStatus(404);
-        $this->adminSession()->get('import/sync-anggota-foto')->assertStatus(404);
         $this->adminSession()->get('import/anggota-foto-json')->assertStatus(404);
+    }
+
+    public function testLegacyPhotoSyncRoutesAreRemoved(): void
+    {
+        $routes = service('routes');
+        $routes->loadRoutes();
+
+        $get = $routes->getRoutes('get');
+        $this->assertArrayNotHasKey('import/photos', $get);
+        $this->assertArrayNotHasKey('import/sync-anggota-foto', $get);
     }
 }

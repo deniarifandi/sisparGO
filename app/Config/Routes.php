@@ -105,7 +105,9 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
         // Semua role boleh membuka profil sendiri; hak atas user lain
         // diperiksa Home::canManageUser (hierarki role).
         $routes->get('edit/(:num)', 'Home::useredit/$1');
-        $routes->post('update/(:num)', 'Home::userupdate/$1', $staff);
+        // Profil sendiri boleh diubah semua role; hak atas user lain dicek
+        // Home::canManageUser.
+        $routes->post('update/(:num)', 'Home::userupdate/$1');
         $routes->post('userdelete/(:num)', 'Home::userdelete/$1', $staff);
         $routes->get('login-attempts', 'Home::loginAttempts', ['filter' => 'role:0']);
         $routes->post('login-attempts/reset', 'Home::resetLoginAttempts', ['filter' => ['csrf', 'role:0']]);
@@ -262,7 +264,6 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
 
     // ADMIN PERIJINAN / KTA (NAMESPACE: Admin)
     $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], function ($routes) use ($manage) {
-        $routes->post('maintenance/hash-legacy-passwords', 'MaintenanceController::hashLegacyPasswords', ['filter' => ['csrf', 'role:0']]);
         $routes->get('pendaftaran-anggota', 'PendaftaranAnggotaController::index', ['filter' => 'role:0,1,2,3']);
         $routes->post('pendaftaran-anggota/perbaikan/(:num)', 'PendaftaranAnggotaController::requestCorrection/$1', ['filter' => ['csrf', 'role:0,1,2,3']]);
         $routes->post('pendaftaran-anggota/approve/(:num)', 'PendaftaranAnggotaController::approve/$1', ['filter' => ['csrf', 'role:0,1,2,3']]);
@@ -336,8 +337,6 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
     // IMPORT
     $routes->get('import', 'ImportController::import');
     $routes->post('import-csv', 'ImportController::importCsv', $manage);
-    $routes->get('import/photos', 'ImportController::downloadAllPhotos', $manage);
-    $routes->get('import/sync-anggota-foto', 'ImportController::syncAnggotaFoto', $manage);
     $routes->match(['get', 'post'], 'import/anggota-foto-json', 'ImportController::importAnggotaFotoJson', ['filter' => ['csrf', 'role:0,1,2,3']]);
     $routes->get('import/anggota-foto-json/hasil', 'ImportController::hasilImportAnggotaFotoJson', $manage);
 
