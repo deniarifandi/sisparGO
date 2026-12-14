@@ -30,10 +30,27 @@ class SystemMaintenance extends BaseController
         $command = 'git -C ' . escapeshellarg($projectPath) . ' pull';
         $output = $this->runGitCommand($command);
 
+        $success = $output['exitCode'] === 0;
+        $message = $success ? 'Git pull selesai.' : 'Git pull gagal.';
+        $sections = ['== git pull ==' . PHP_EOL . $output['text']];
+
+        if ($success && $this->request->getPost('run_migrations')) {
+            $migrate = (new \App\Libraries\SparkRunner())->run('migrate');
+            $sections[] = '== spark migrate ==' . PHP_EOL . $migrate['text'];
+
+            if ($migrate['exitCode'] === 0) {
+                $message .= ' Migrasi selesai.';
+            } else {
+                $success  = false;
+                $message .= ' Migrasi gagal, lihat output.';
+            }
+        }
+
         return view('system/git_pull', [
             'result' => [
-                'success' => $output['exitCode'] === 0,
-                'output' => trim($output['text']),
+                'success' => $success,
+                'message' => $message,
+                'output' => implode(PHP_EOL . PHP_EOL, $sections),
             ],
             'projectPath' => $projectPath,
         ]);
