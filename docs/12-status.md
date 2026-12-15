@@ -14,6 +14,7 @@ Diperbarui: 2026-12-15
 | Database | MySQL; skema dari dump server (baseline migrasi sudah dilakukan) |
 | Test | 151 test / 471 assertion, `composer test` hijau |
 | CI | lint + `docs:check` + PHPUnit (`.github/workflows/ci.yml`) |
+| Aplikasi Android | SISPARGO `2.0.0+18` (`com.dishubkotabogor.sispargo`); lihat [13-mobile-app.md](13-mobile-app.md) |
 
 ## Fitur yang sengaja nonaktif
 
@@ -36,8 +37,10 @@ Diperbarui: 2026-12-15
   ekstensi dari MIME (`UploadService::safeName()`), bukan ekstensi kiriman klien.
 - Log: body transaksi dan `X-SIGNATURE` tidak dicatat mentah; pembersihan log
   lama manual lewat `php spark logs:prune` (penjadwalan belum dikonfigurasi).
-- Password legacy hardcoded `jukirmalang` dihapus; endpoint maintenance
-  `hash-legacy-passwords` dihapus.
+- Kode password legacy hardcoded `jukirmalang` dihapus; endpoint maintenance
+  `hash-legacy-passwords` dihapus. **Data akun lama masih berisi hash yang
+  cocok dengan `jukirmalang` (497/498 akun lokal) dan wajib dirotasi**; lihat
+  [07-security.md](07-security.md).
 - URL server lama `sisparma.malangkota.go.id` dihapus dari import/sync dan menu.
 
 ## Pekerjaan terbuka (prioritas)
@@ -49,6 +52,9 @@ Diperbarui: 2026-12-15
    (contoh perintah di [08-operations](08-operations.md)). Penjadwalan
    `logs:prune` ditunda.
 3. Data legal documents sudah Bogor; tambahkan nomor Perda resmi saat tersedia.
+4. Rotasi password legacy `jukirmalang` di database produksi dan paksa
+   `must_change_password = 1` untuk akun terdampak; lihat prosedur di
+   [08-operations.md](08-operations.md).
 
 Kontrak API Android: [06-api.md](06-api.md) dan [openapi.yaml](openapi.yaml).
 

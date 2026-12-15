@@ -98,6 +98,53 @@ git config core.hooksPath .githooks
 `.githooks/pre-commit` menjalankan `php -l` untuk berkas PHP yang di-stage dan
 `php spark docs:check` bila ada perubahan `docs/`, `AGENTS.md`, atau `README.md`.
 
+## Rilis aplikasi Android & manifest versi
+
+Detail integrasi ada di [13-mobile-app.md](13-mobile-app.md). Ringkasnya:
+
+1. Naikkan versi di `pubspec.yaml` repo Android (`version: x.y.z+build`) atau
+   lewat `tool/build.ps1`.
+2. Update `app/Controllers/AppVersion.php`:
+   `latest_version`, `latest_version_code`, `minimum_version_code`,
+   `store_url`, dan `message`.
+3. Jalankan verifikasi backend (`composer test`, `php spark docs:check`) dan
+   Android (`flutter analyze`, `flutter test`).
+4. Build APK/AAB, unggah ke Play Store, deploy backend, lalu verifikasi
+   `GET https://sispargo.sinarumi.co.id/api/app/version`.
+5. Uji dialog pembaruan dari build lama dan pastikan `store_url` mengarah ke
+   package `com.dishubkotabogor.sispargo`.
+
+## Rotasi password legacy
+
+Dipakai bila database masih memiliki akun dengan password legacy
+`jukirmalang` (lihat [07-security.md](07-security.md)):
+
+1. Backup tabel terlebih dahulu, misalnya:
+   ```sql
+   CREATE TABLE dishub_anggota_backup_YYYYMMDD AS
+   SELECT anggota_id, password, must_change_password FROM dishub_anggota;
+   ```
+2. Buat hash bcrypt password sementara (jangan simpan password sementara di
+   dokumentasi/commit):
+   ```bash
+   php -r "echo password_hash('GANTI_PASSWORD_SEMENTARA', PASSWORD_DEFAULT), PHP_EOL;"
+   ```
+3. Update akun terdampak dengan hash tersebut dan set
+   `must_change_password = 1` (gunakan transaksi; sesuaikan `WHERE` dengan
+   daftar akun hasil verifikasi):
+   ```sql
+   START TRANSACTION;
+   UPDATE dishub_anggota
+   SET password = '<HASH_BCRYPT_BARU>',
+       must_change_password = 1
+   WHERE anggota_id IN (<DAFTAR_ID_TERDAMPAK>);
+   COMMIT;
+   ```
+   Untuk mengganti seluruh akun, hilangkan klausa `WHERE`.
+4. Verifikasi jumlah akun `must_change_password = 1`, lalu minta pengguna login
+   dan mengganti password saat diminta aplikasi.
+5. Catat hasil rotasi di laporan operasi; jangan mencatat password sementara.
+
 ## Maintenance di aplikasi
 
 - `maintenance/git-pull`: pull source dari repo Git yang dikonfigurasi

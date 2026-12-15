@@ -31,6 +31,7 @@ menjalankan aplikasi.
 | [10-suggestions.md](10-suggestions.md) | Saran refactor, keamanan, dan DX lanjutan | Usulan |
 | [11-ai-workflow.md](11-ai-workflow.md) | Alur kerja AI, klasifikasi risiko, verifikasi, DoD | Wajib baca |
 | [12-status.md](12-status.md) | Kondisi terkini, fitur nonaktif, pekerjaan terbuka | Wajib baca |
+| [13-mobile-app.md](13-mobile-app.md) | Integrasi Android, versi aplikasi, FCM, fitur ditunda | Referensi |
 | [99-decisions.md](99-decisions.md) | Keputusan teknis final (ADR ringan) | Referensi |
 
 Kontrak mesin untuk aplikasi Android: [openapi.yaml](openapi.yaml) (OpenAPI

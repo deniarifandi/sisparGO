@@ -96,10 +96,21 @@
    (`Home::userdata`, `Home::canManageUser`) dan dual-path upload
    (`KtaUploadController::mayUploadFor`). Risiko sisa: route baru tetap harus
    memasang `role:`; `AdminSurfaceAccessTest` mengunci rute utama.
-7. ~~**Password legacy hardcoded (`jukirmalang`).**~~ **Selesai
-   (2026-12-15)**: string dihapus dari migrasi `000009` (kini no-op) dan
-   endpoint `admin/maintenance/hash-legacy-passwords` beserta controller-nya
-   dihapus. Password legacy yang tersisa di-upgrade saat login berhasil.
+7. **Password legacy `jukirmalang` — kode sudah bersih, data lama masih perlu
+   rotasi.** String dihapus dari migrasi `000009` (kini no-op) dan endpoint
+   `admin/maintenance/hash-legacy-passwords` beserta controller-nya dihapus
+   (2026-12-15). Akun baru dan reset password memakai password acak +
+   `must_change_password = 1`.
+   - Pemeriksaan database lokal 2026-12-15: **497 dari 498 akun** memiliki
+     hash bcrypt yang cocok dengan `jukirmalang`; hanya 1 akun
+     `must_change_password = 1`. Akun lama tersebut dapat login dengan
+     password legacy sampai dirotasi.
+   - Mitigasi wajib: verifikasi juga database produksi; backup tabel
+     `dishub_anggota`; ganti password akun terdampak ke password sementara
+     acak/terkontrol dalam bentuk hash bcrypt; set `must_change_password = 1`
+     untuk akun tersebut; minta pengguna mengganti password saat login.
+   - Jangan menulis password sementara atau hash asli ke dokumentasi/commit;
+     gunakan prosedur di [08-operations.md](08-operations.md).
 8. **Log webhook VA — sudah dimitigasi (2026-12-14).** `[VA-NOTIFY]` tidak
    lagi mencatat body mentah atau `X-SIGNATURE`; yang dicatat hanya
    `signature_present`, `body_bytes`, dan `body_sha256` untuk korelasi.
