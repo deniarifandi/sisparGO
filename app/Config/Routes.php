@@ -96,6 +96,10 @@ $routes->group('', ['filter' => 'authGuard'], function ($routes) {
     $routes->get('legal-documents', 'LegalDocuments::index');
     $routes->post('legal-documents/save', 'LegalDocuments::save', ['filter' => ['csrf', 'role:0,1,2,3']]);
 
+    // APP VERSION MANIFEST (backoffice). Public consumer: GET /api/app/version.
+    $routes->get('app-version', 'AppVersion::admin');
+    $routes->post('app-version/save', 'AppVersion::save', ['filter' => ['csrf', 'role:0,1,2,3']]);
+
     // USER MANAGEMENT
     $routes->group('user', function ($routes) use ($staff) {
         $routes->get('list', 'Home::userlist', $staff);

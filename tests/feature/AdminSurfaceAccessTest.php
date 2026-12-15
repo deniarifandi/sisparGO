@@ -32,6 +32,10 @@ final class AdminSurfaceAccessTest extends DatabaseTestCase
         $this->assertContains('authGuard', $routes->getFiltersForRoute('legal-documents', 'GET'));
         $this->assertContains('authGuard', $routes->getFiltersForRoute('legal-documents/save', 'POST'));
         $this->assertContains('role:0,1,2,3', $routes->getFiltersForRoute('legal-documents/save', 'POST'));
+        $this->assertContains('authGuard', $routes->getFiltersForRoute('app-version', 'GET'));
+        $this->assertContains('authGuard', $routes->getFiltersForRoute('app-version/save', 'POST'));
+        $this->assertContains('csrf', $routes->getFiltersForRoute('app-version/save', 'POST'));
+        $this->assertContains('role:0,1,2,3', $routes->getFiltersForRoute('app-version/save', 'POST'));
 
         $this->assertContains('authGuard', $routes->getFiltersForRoute('import/anggota-foto-json', 'POST'));
         $this->assertContains('role:0,1,2,3', $routes->getFiltersForRoute('import/anggota-foto-json', 'POST'));
@@ -239,5 +243,38 @@ final class AdminSurfaceAccessTest extends DatabaseTestCase
 
         $this->adminSession(4, 4)->get('user/edit/4')->assertStatus(200);
         $this->adminSession(4, 4)->get('user/edit/3')->assertRedirect();
+    }
+
+    public function testAppVersionManifestCanBeManagedFromDashboard(): void
+    {
+        $this->adminSession(2, 3)->get('app-version')->assertStatus(200);
+
+        $result = $this->adminSession(2, 3)->post('app-version/save', [
+            csrf_token() => csrf_hash(),
+            'latest_version' => '2.1.0',
+            'latest_version_code' => 19,
+            'minimum_version_code' => 10,
+            'store_url' => 'https://play.google.com/store/apps/details?id=com.dishubkotabogor.sispargo',
+            'message' => 'Versi baru tersedia.',
+        ]);
+        $result->assertRedirect();
+
+        $row = $this->db->table('app_version')->where('id', 1)->get()->getRowArray();
+        $this->assertSame('2.1.0', $row['latest_version']);
+        $this->assertSame(19, (int) $row['latest_version_code']);
+        $this->assertSame(3, (int) $row['updated_by']);
+
+        $json = json_decode($this->get('api/app/version')->getJSON(), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame('2.1.0', $json['data']['latest_version']);
+        $this->assertSame(19, $json['data']['latest_version_code']);
+
+        $this->adminSession(4, 4)->post('app-version/save', [
+            csrf_token() => csrf_hash(),
+            'latest_version' => '9.9.9',
+            'latest_version_code' => 99,
+            'minimum_version_code' => 10,
+            'message' => 'Tidak boleh.',
+        ])->assertRedirect();
+        $this->assertSame('2.1.0', $this->db->table('app_version')->where('id', 1)->get()->getRowArray()['latest_version']);
     }
 }

@@ -41,6 +41,7 @@ mensyaratkan login.
 | `titpar/*` | CRUD + `manage`, `assign-anggota`, `update-shift`, `surat-penunjukan`, `print-kta`, `add-koordinator`, `add-anggota`, `search-*`, `remove-*`, `change-coordinator`, `replace-koordinator`, `make-koordinator` | `Titpar` |
 | `titpargrup/*` | CRUD | `Titpargrup` |
 | `legal-documents` | `GET /legal-documents`, `POST save` (+csrf, `role:0,1,2,3`) | `LegalDocuments` |
+| `app-version` | `GET /app-version`, `POST save` (+csrf, `role:0,1,2,3`) | `AppVersion` — kelola manifest versi Android di tabel `app_version` |
 | `kendala` (admin) | `GET kendalaindex`, `POST kendaladata`, `GET kendalaadmin` + `POST kendalaadminsave` (`role:0,1,2,3`), `POST kendala/approve\|reject\|updatePotongan` (`role:0,1,2,3`) | `SisparmaApp` |
 | `admin/*` | `pendaftaran-anggota/*`, `register/*`, `titpar/*`, `anggota/*`, `anggota-perubahan/*`, `kta-perpanjangan/*` (`hash-legacy-passwords` sudah dihapus) | `Admin\*` (6 controller) |
 | KTA | `kta/data`, `kta/registeranggota`, `kta/approve`, `kta/reject` | `Admin\RegisterController`, `KtaController` |
@@ -94,7 +95,7 @@ Bentuk respons per endpoint (sudah diterapkan dan dikunci test):
 | --- | --- | --- |
 | `POST /api/loginapp` | `Home::loginApp` | `status`, `message`, `user` |
 | `POST /api/loginapp/ganti-password-awal` | `Home` | `status`, `message` |
-| `GET /api/app/version` | `AppVersion::index` | `status`, `data` (`latest_version`, `latest_version_code`, `minimum_version_code`, `store_url`, `message`) |
+| `GET /api/app/version` | `AppVersion::index` | `status`, `data` (`latest_version`, `latest_version_code`, `minimum_version_code`, `store_url`, `message`) — dibaca dari tabel `app_version` |
 | `GET /api/legal-documents` | `LegalDocuments::apiIndex` | `status`, `data` |
 | `GET /api/wilayah/*` | `Anggota::apiProvinsi`, `apiKabupaten`, `apiKecamatan`, `apiKelurahan` | `status`, `data` |
 | `POST /api/pendaftaran-anggota` | `PengajuanPendaftaran::store` | `status`, `message`, `data` |

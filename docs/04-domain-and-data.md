@@ -16,8 +16,9 @@
 | Registrasi | `RegisterModel`, `RegisterAnggotaModel`, `RegisterTitparModel`, `pengajuan_pendaftaran_anggota`, `pendaftaran_history` | Staging publik + audit verifikasi |
 | Perangkat push | `device_push_tokens` | Token FCM per perangkat (didaftarkan aplikasi Android) |
 | Dokumen legal | `legal_documents` | Dokumen backoffice + API publik |
+| Manifest versi Android | `app_version` | Satu baris (`id=1`): versi terbaru/minimum, `store_url`, pesan; dikelola dari `/app-version` |
 
-## Migrasi (15 berkas, Sep–Des 2026)
+## Migrasi (16 berkas, Sep–Des 2026)
 
 Lokasi: `app/Database/Migrations/`. Urutan kronologis (nama berkas persis):
 
@@ -37,6 +38,8 @@ Lokasi: `app/Database/Migrations/`. Urutan kronologis (nama berkas persis):
 14. `2026-10-27-000001_AdaptLegalDocumentsToSispargo`.
 15. `2026-12-14-000001_CreateApiTokens` — token Bearer mobile (idempotent;
     database lama yang sudah punya tabel tidak diubah).
+16. `2026-12-15-000001_CreateAppVersion` — tabel `app_version` untuk manifest
+    versi aplikasi Android (dikelola dari halaman `/app-version`).
 
 Folder `Seeds/` saat ini **hanya berisi `.gitkeep`** — belum ada seeder.
 

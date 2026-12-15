@@ -7,8 +7,7 @@ use CodeIgniter\CLI\BaseCommand;
 use CodeIgniter\CLI\CLI;
 
 /**
- * Memeriksa kesehatan dokumentasi: berkas wajib, indeks, tautan relatif, dan
- * sinkronisasi versi Android bila repo tetangga tersedia.
+ * Memeriksa kesehatan dokumentasi: berkas wajib, indeks, dan tautan relatif.
  * Dipakai juga oleh CI agar dokumen tidak diam-diam rusak.
  */
 class DocsCheckCommand extends BaseCommand

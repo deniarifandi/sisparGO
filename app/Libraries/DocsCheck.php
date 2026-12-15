@@ -6,8 +6,7 @@ namespace App\Libraries;
  * Pemeriksaan ringan kesehatan folder docs/:
  * - berkas wajib ada,
  * - setiap dokumen terdaftar di indeks,
- * - tautan relatif menunjuk berkas yang benar-benar ada,
- * - versi Android di pubspec.yaml sama dengan AppVersion.php bila repo tersedia.
+ * - tautan relatif menunjuk berkas yang benar-benar ada.
  */
 final class DocsCheck
 {
@@ -73,55 +72,7 @@ final class DocsCheck
             }
         }
 
-        $problems = array_merge($problems, $this->mobileVersionProblems());
-
         return array_values(array_unique($problems));
-    }
-
-    /**
-     * Cek sinkronisasi versi Android <-> manifest AppVersion bila repo Android
-     * tersedia di folder tetangga (dilewati di CI yang hanya checkout backend).
-     *
-     * @return list<string>
-     */
-    private function mobileVersionProblems(): array
-    {
-        $backendRoot = dirname($this->docsDir);
-        $appVersionFile = $backendRoot . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'Controllers' . DIRECTORY_SEPARATOR . 'AppVersion.php';
-        $pubspecFile = dirname($backendRoot) . DIRECTORY_SEPARATOR . 'sispargo-android' . DIRECTORY_SEPARATOR . 'pubspec.yaml';
-
-        if (!is_file($appVersionFile) || !is_file($pubspecFile)) {
-            return [];
-        }
-
-        $pubspec = (string) @file_get_contents($pubspecFile);
-        $appVersion = (string) @file_get_contents($appVersionFile);
-
-        $pubVersion = $pubCode = null;
-        if (preg_match('/^\s*version:\s*(\d+\.\d+\.\d+)\+(\d+)\s*$/m', $pubspec, $matches)) {
-            $pubVersion = $matches[1];
-            $pubCode = (int) $matches[2];
-        }
-
-        $appLatest = $appCode = null;
-        if (preg_match("/'latest_version'\s*=>\s*'([^']+)'/", $appVersion, $matches)) {
-            $appLatest = $matches[1];
-        }
-        if (preg_match("/'latest_version_code'\s*=>\s*(\d+)/", $appVersion, $matches)) {
-            $appCode = (int) $matches[1];
-        }
-
-        if ($pubVersion === null || $pubCode === null) {
-            return ['pubspec.yaml Android tidak memuat versi x.y.z+build yang valid'];
-        }
-        if ($appLatest === null || $appCode === null) {
-            return ['AppVersion.php tidak memuat latest_version/latest_version_code'];
-        }
-        if ($pubVersion !== $appLatest || $pubCode !== $appCode) {
-            return ["Versi Android tidak sinkron: pubspec.yaml {$pubVersion}+{$pubCode} vs AppVersion.php {$appLatest}+{$appCode}"];
-        }
-
-        return [];
     }
 
     /**

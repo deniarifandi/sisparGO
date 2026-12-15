@@ -171,7 +171,10 @@
       <div class="col-6"><a href="<?= base_url('user/list') ?>" class="btn btn-primary btn-smart btn-sm w-100"><i class="bi bi-people me-1"></i>Pengguna</a></div>
       <div class="col-6"><a href="<?= base_url('legal-documents') ?>" class="btn btn-warning btn-sm w-100 text-dark"><i class="bi bi-shield-check me-1"></i>Aplikasi</a></div>
       <?php if (in_array(session('role'), [0, '0'], true)): ?>
-      <div class="col-12"><a href="<?= base_url('user/login-attempts') ?>" class="btn btn-outline-danger btn-sm w-100"><i class="bi bi-shield-lock me-1"></i>Login Attempts</a></div>
+      <div class="col-6"><a href="<?= base_url('user/login-attempts') ?>" class="btn btn-outline-danger btn-sm w-100"><i class="bi bi-shield-lock me-1"></i>Login Attempts</a></div>
+      <div class="col-6"><a href="<?= base_url('app-version') ?>" class="btn btn-outline-primary btn-sm w-100"><i class="bi bi-phone me-1"></i>Versi Aplikasi</a></div>
+      <?php else: ?>
+      <div class="col-12"><a href="<?= base_url('app-version') ?>" class="btn btn-outline-primary btn-sm w-100"><i class="bi bi-phone me-1"></i>Versi Aplikasi</a></div>
       <?php endif; ?>
     </div>
   </div>

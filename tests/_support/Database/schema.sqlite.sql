@@ -16,6 +16,7 @@ DROP TABLE IF EXISTS {prefix}dishub_anggota;
 DROP TABLE IF EXISTS {prefix}kelurahan;
 DROP TABLE IF EXISTS {prefix}retritype;
 DROP TABLE IF EXISTS {prefix}legal_documents;
+DROP TABLE IF EXISTS {prefix}app_version;
 DROP TABLE IF EXISTS {prefix}api_tokens;
 DROP TABLE IF EXISTS {prefix}migrations;
 DROP TABLE IF EXISTS {prefix}users;
@@ -123,6 +124,18 @@ CREATE TABLE {prefix}migrations (
     namespace TEXT,
     time INTEGER,
     batch INTEGER
+);
+
+CREATE TABLE {prefix}app_version (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    latest_version TEXT NOT NULL,
+    latest_version_code INTEGER DEFAULT 0,
+    minimum_version_code INTEGER DEFAULT 0,
+    store_url TEXT,
+    message TEXT,
+    updated_by INTEGER,
+    created_at TEXT,
+    updated_at TEXT
 );
 
 CREATE TABLE {prefix}api_tokens (

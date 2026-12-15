@@ -18,8 +18,11 @@ informasi yang tersebar di [00-project-map.md](00-project-map.md) dan
 | Dokumentasi versi Android | <https://github.com/deniarifandi/sispargo-app/blob/main/docs/APP_VERSION.md> |
 
 Sumber kebenaran versi aplikasi ada di `pubspec.yaml` repo Android
-(`version: x.y.z+build`). Backend hanya menyimpan manifes pembaruan di
-`app/Controllers/AppVersion.php`.
+(`version: x.y.z+build`). Backend menyimpan manifes pembaruan di tabel database
+`app_version` (satu baris, `id=1`), dibaca `AppVersion::index` dan dikelola
+melalui halaman backoffice `/app-version` (tombol **Versi Aplikasi** di
+dashboard sebelah Login Attempts; `POST /app-version/save`, `role:0,1,2,3` +
+CSRF).
 
 ## Manifest versi aplikasi
 
@@ -95,7 +98,8 @@ Aturan sinkronisasi setiap rilis:
 
 1. Naikkan versi di `pubspec.yaml` repo Android atau jalankan
    `tool/build.ps1` (menaikkan build number otomatis).
-2. Update `AppVersion.php` dan dokumentasi terkait di repo backend.
+2. Buka **Dashboard → Manajemen Pengguna → Versi Aplikasi** (`/app-version`)
+   atau update tabel `app_version` di database, lalu simpan manifest baru.
 3. Jalankan verifikasi backend (`composer test`, `php spark docs:check`) dan
    Android (`flutter analyze`, `flutter test`).
 4. Build APK/AAB, unggah ke Play Store, lalu cek `GET /api/app/version` di

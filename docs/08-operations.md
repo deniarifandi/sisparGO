@@ -157,8 +157,7 @@ Dipakai bila database masih memiliki akun dengan password legacy
 - `ai:brief`: konteks ringkas untuk sesi AI (route, test, feature flag,
   migrasi tertunda).
 - `docs:check`: periksa berkas wajib `docs/`, keterdaftaran di `00-indeks.md`,
-  tautan relatif, dan sinkronisasi versi `pubspec.yaml` Android dengan
-  `AppVersion.php` bila repo Android tetangga tersedia. Dijalankan juga di CI.
+  dan tautan relatif. Dijalankan juga di CI.
 - `migrate:baseline`: catat migrasi yang sudah tercakup dump (tanpa eksekusi).
   `--dry-run` untuk pratinjau, `--exclude=` untuk melewati versi tertentu.
 - `security:api-tokens`: periksa tabel `api_tokens` (format token, duplikat,

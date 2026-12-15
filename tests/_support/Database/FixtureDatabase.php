@@ -82,6 +82,18 @@ final class FixtureDatabase
             ],
         ]);
 
+        $db->table('app_version')->insert([
+            'id' => 1,
+            'latest_version' => '2.0.0',
+            'latest_version_code' => 18,
+            'minimum_version_code' => 10,
+            'store_url' => 'https://play.google.com/store/apps/details?id=com.dishubkotabogor.sispargo',
+            'message' => 'SISPARGO versi terbaru tersedia. Perbarui aplikasi untuk mendapatkan fitur dan perbaikan terbaru.',
+            'updated_by' => 1,
+            'created_at' => '2026-12-15 08:00:00',
+            'updated_at' => '2026-12-15 08:00:00',
+        ]);
+
         $db->table('kelurahan')->insert([
             'id' => '3271011001',
             'kecamatan_id' => '327101',

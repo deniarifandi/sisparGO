@@ -12,7 +12,7 @@ Diperbarui: 2026-12-15
 | Instansi | Dishub **Kota Bogor** (nama legacy `dishub2026` / SISPARMA) |
 | Stack | CodeIgniter 4.6.2, PHP 8.1+ (CI memakai 8.2) |
 | Database | MySQL; skema dari dump server (baseline migrasi sudah dilakukan) |
-| Test | 152 test / 473 assertion, `composer test` hijau |
+| Test | 152 test / 484 assertion, `composer test` hijau |
 | CI | lint + `docs:check` + PHPUnit (`.github/workflows/ci.yml`) |
 | Aplikasi Android | SISPARGO `2.0.0+18` (`com.dishubkotabogor.sispargo`); lihat [13-mobile-app.md](13-mobile-app.md) |
 
