@@ -37,6 +37,9 @@ final class ApiContractTest extends DatabaseTestCase
 
         $this->assertTrue($json['status']);
         $this->assertArrayHasKey('data', $json);
+        foreach (['latest_version', 'latest_version_code', 'minimum_version_code', 'store_url', 'message'] as $key) {
+            $this->assertArrayHasKey($key, $json['data']);
+        }
     }
 
     public function testLegalDocumentsUsesStatusAndData(): void

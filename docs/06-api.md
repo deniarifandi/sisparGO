@@ -94,7 +94,7 @@ Bentuk respons per endpoint (sudah diterapkan dan dikunci test):
 | --- | --- | --- |
 | `POST /api/loginapp` | `Home::loginApp` | `status`, `message`, `user` |
 | `POST /api/loginapp/ganti-password-awal` | `Home` | `status`, `message` |
-| `GET /api/app/version` | `AppVersion::index` | `status`, `data` |
+| `GET /api/app/version` | `AppVersion::index` | `status`, `data` (`latest_version`, `latest_version_code`, `minimum_version_code`, `store_url`, `message`) |
 | `GET /api/legal-documents` | `LegalDocuments::apiIndex` | `status`, `data` |
 | `GET /api/wilayah/*` | `Anggota::apiProvinsi`, `apiKabupaten`, `apiKecamatan`, `apiKelurahan` | `status`, `data` |
 | `POST /api/pendaftaran-anggota` | `PengajuanPendaftaran::store` | `status`, `message`, `data` |

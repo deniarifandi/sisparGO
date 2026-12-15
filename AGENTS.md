@@ -16,7 +16,7 @@ Aplikasi Android belum dibuat; nanti ia menjadi client `/api/*`.
    (Rendah/Sedang/Tinggi/Kritis), dan rencana singkat.
 3. **Jangan menulis kode sebelum rencana ditampilkan** (kecuali typo/tautan
    satu baris).
-4. **Verifikasi**: `php -l` berkas yang diubah, `composer test` (151 test),
+4. **Verifikasi**: `php -l` berkas yang diubah, `composer test` (151 test / 471 assertion),
    `php spark docs:check` bila dokumentasi berubah.
 5. **Laporkan** perubahan, hasil verifikasi, "Belum terverifikasi", dan
    perbarui `docs/12-status.md` bila status berubah.
