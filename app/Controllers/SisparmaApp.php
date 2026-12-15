@@ -1395,11 +1395,11 @@ public function targetSetoranApp($anggota_id)
     ====================== */
 
     $kendalaRows = $db->table('kendala k')
-        ->select("
+        ->select('
             k.kendala_va,
             k.kategori,
-            DAYOFWEEK(k.created_at) as hari
-        ")
+            k.created_at
+        ')
         ->where('k.created_at >=', $startMonth)
         ->where('k.created_at <', $endMonth)
         ->where('k.approval', 1)
@@ -1408,6 +1408,8 @@ public function targetSetoranApp($anggota_id)
 
     $mapKendala = [];
     foreach ($kendalaRows as $k) {
+        // Padanan DAYOFWEEK MySQL: 1=Minggu ... 7=Sabtu.
+        $k['hari'] = (int) date('w', strtotime((string) $k['created_at'])) + 1;
         $mapKendala[$k['kendala_va']][] = $k;
     }
 
@@ -1552,9 +1554,12 @@ public function targetSetoranApp($anggota_id)
             ];
     }
 
-    return $this->response->setJSON($finalData);
+    return $this->response->setJSON([
+        'status' => true,
+        'data' => $finalData,
+    ]);
 }
-    
+
     public function targetSetoranAppOLD3($anggota_id)
 {
     $db = \Config\Database::connect();

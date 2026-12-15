@@ -105,7 +105,7 @@ Bentuk respons per endpoint (sudah diterapkan dan dikunci test):
 | `POST /api/device-token` | `api\DeviceToken::register` | `status` |
 | `POST /api/chat/*`, `GET /api/chat/*` | `ChatRoom`, `ChatMessage` | `status`, sesuai handler |
 | `GET /api/ktaAnggotaApp/{id}`, `GET /api/ktaProfilApp/{id}` | `Titpar::ktaAnggotaApi`, `ktaProfilApi` | `status`, `data`, `person` |
-| `/api/*` di `SisparmaApp` (`listTransaksiApp`, `profilApp`, `kta/perpanjangan`, `kendala/*`, dll.) | `SisparmaApp` | `status` boolean (termasuk `kendala/history` dan `kendala/getdata`) |
+| `/api/*` di `SisparmaApp` (`listTransaksiApp`, `profilApp`, `targetSetoranApp`, `kta/perpanjangan`, `kendala/*`, dll.) | `SisparmaApp` | `status` boolean (termasuk `targetSetoranApp`, `kendala/history`, `kendala/getdata`) |
 | `GET /api/transaksi/va/{va}/potensi-realisasi*` | `PotensiRealisasiApi` | `status`, `data` |
 
 Endpoint yang belum masuk tabel (mis. `POST /api/v1.0/transfer-va/va-notify`,
