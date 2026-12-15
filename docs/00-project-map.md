@@ -12,17 +12,20 @@
 - Kode sumber kebenaran: `app/Config/Routes.php` (semua route),
   `app/Controllers/` (logika HTTP), `app/Models/` (data).
 
-## Aplikasi Android = belum dibuat (direncanakan, folder terpisah)
+## Aplikasi Android = repo terpisah
 
-- Status (2026-12-14): aplikasi Android **belum ada**. Saat dibangun nanti,
-  ia tinggal di folder/repo LAIN — bukan di `sisparGO/`. Tulis path-nya di
-  sini setelah dibuat: **`[PATH FOLDER ANDROID — belum ada]`**.
-- Cara kerja samanya kelak: Android hanya berkomunikasi dengan folder ini
-  lewat HTTP JSON ke grup route `/api/*` (kontrak siap dipakai:
-  [06-api.md](06-api.md)). Android tidak membaca database langsung dan
-  tidak memakai file di sini selain lewat API.
-- Alamat backend yang dipakai Android development:
-  `app.baseURL` dari `.env` (lokal XAMPP: `http://localhost/sisparGO/public/`).
+- Status (2026-12-15): aplikasi Flutter Android ada di
+  `C:\xampp\htdocs\sispargo-android` (repo
+  `https://github.com/deniarifandi/sispargo-app.git`, package
+  `com.dishubkotabogor.sispargo`, nama aplikasi **SISPARGO**).
+- Android hanya berkomunikasi dengan folder ini lewat HTTP JSON ke grup route
+  `/api/*` dan endpoint mobile `kendala/*` (kontrak: [06-api.md](06-api.md)).
+  Android tidak membaca database langsung dan tidak memakai file di sini
+  selain lewat API.
+- Alamat backend produksi Android: `https://sispargo.sinarumi.co.id/`.
+  Untuk development lokal XAMPP: `app.baseURL` dari `.env`
+  (`http://localhost/sisparGO/public/`, emulator Android memakai
+  `http://10.0.2.2/sisparGO/public/`).
 
 ## Kontrak integrasi web ↔ Android (ringkas)
 
@@ -33,7 +36,7 @@
 | Potensi vs realisasi | `GET /api/transaksi/va/{va}/potensi-realisasi[/tahunan]` (`{va}` angka) | `authToken` + kepemilikan VA |
 | Profil, target, KTA, perpanjangan | `GET/POST /api/profilApp\|targetSetoranApp\|kta/perpanjangan/...` | `authToken` + kepemilikan ID |
 | Pendaftaran anggota | `POST /api/pendaftaran-anggota*` | — |
-| Kendala lapangan | `GET kendala/getvalist\|getdata\|history/{id}`, `POST kendala/upload` | `authToken` + kepemilikan |
+| Kendala lapangan | `GET kendala/getvalist\|getdata/{id}`, `history/{va}`, `POST kendala/upload` | `authToken` + kepemilikan |
 | Upload dokumen | `POST /api/upload/{jenis}` | sesi admin role 0–3 / sesi pendaftaran pemilik NIK |
 | Push + chat | `POST /api/device-token`, `/api/chat/*` | `authToken` |
 | Integrasi bank (belum aktif) | `POST /api/v1.0/transfer-va/va-notify` | signature bank (ditolak 503 selama nonaktif) |
