@@ -100,7 +100,7 @@ paths:
                     type: object
                     properties:
                       latest_version: { type: string, example: "2.0.0" }
-                      latest_version_code: { type: integer, example: 18 }
+                      latest_version_code: { type: integer, example: 17 }
                       minimum_version_code: { type: integer, example: 10 }
                       store_url: { type: string, format: uri }
                       message: { type: string }

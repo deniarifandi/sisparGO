@@ -14,7 +14,7 @@ Diperbarui: 2026-12-15
 | Database | MySQL; skema dari dump server (baseline migrasi sudah dilakukan) |
 | Test | 152 test / 484 assertion, `composer test` hijau |
 | CI | lint + `docs:check` + PHPUnit (`.github/workflows/ci.yml`) |
-| Aplikasi Android | SISPARGO `2.0.0+18` (`com.dishubkotabogor.sispargo`); lihat [13-mobile-app.md](13-mobile-app.md) |
+| Aplikasi Android | SISPARGO `2.0.0+17` (`com.dishubkotabogor.sispargo`); lihat [13-mobile-app.md](13-mobile-app.md) |
 
 ## Fitur yang sengaja nonaktif
 

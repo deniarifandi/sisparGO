@@ -31,7 +31,7 @@ class CreateAppVersion extends Migration
             $this->db->table('app_version')->insert([
                 'id' => 1,
                 'latest_version' => '2.0.0',
-                'latest_version_code' => 18,
+                'latest_version_code' => 17,
                 'minimum_version_code' => 10,
                 'store_url' => 'https://play.google.com/store/apps/details?id=com.dishubkotabogor.sispargo',
                 'message' => 'SISPARGO versi terbaru tersedia. Perbarui aplikasi untuk mendapatkan fitur dan perbaikan terbaru.',

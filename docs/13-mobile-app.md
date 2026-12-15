@@ -12,7 +12,7 @@ informasi yang tersebar di [00-project-map.md](00-project-map.md) dan
 | Repo | <https://github.com/deniarifandi/sispargo-app> |
 | Package Android | `com.dishubkotabogor.sispargo` |
 | Nama aplikasi | SISPARGO |
-| Versi saat ini | `2.0.0+18` (`versionName` 2.0.0, `versionCode` 18) |
+| Versi saat ini | `2.0.0+17` (`versionName` 2.0.0, `versionCode` 17) |
 | Backend produksi | `https://sispargo.sinarumi.co.id/` |
 | Backend API | `https://sispargo.sinarumi.co.id/api` |
 | Dokumentasi versi Android | <https://github.com/deniarifandi/sispargo-app/blob/main/docs/APP_VERSION.md> |
@@ -33,7 +33,7 @@ CSRF).
   "status": true,
   "data": {
     "latest_version": "2.0.0",
-    "latest_version_code": 18,
+    "latest_version_code": 17,
     "minimum_version_code": 10,
     "store_url": "https://play.google.com/store/apps/details?id=com.dishubkotabogor.sispargo",
     "message": "SISPARGO versi terbaru tersedia. Perbarui aplikasi untuk mendapatkan fitur dan perbaikan terbaru."
