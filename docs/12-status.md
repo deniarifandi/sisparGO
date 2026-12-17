@@ -3,7 +3,7 @@
 > Perbarui berkas ini di akhir sesi bila status berubah (test, fitur aktif,
 > pekerjaan terbuka). Jangan menulis detail panjang di sini; tautkan dokumen.
 
-Diperbarui: 2026-12-15
+Diperbarui: 2026-12-17
 
 ## Kondisi
 
@@ -51,7 +51,9 @@ Diperbarui: 2026-12-15
 2. Batasi permission `writable/` agar hanya user proses PHP yang dapat menulis
    (contoh perintah di [08-operations](08-operations.md)). Penjadwalan
    `logs:prune` ditunda.
-3. Data legal documents sudah Bogor; tambahkan nomor Perda resmi saat tersedia.
+3. Dokumen legal `privacy` di tabel `legal_documents` sudah diselaraskan
+   dengan halaman `/privacypolicy` (migrasi `2026-12-17-000001`); tambahkan
+   nomor Perda resmi saat tersedia.
 4. Rotasi password legacy `jukirmalang` di database produksi dan paksa
    `must_change_password = 1` untuk akun terdampak; lihat prosedur di
    [08-operations.md](08-operations.md).

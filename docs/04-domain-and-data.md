@@ -18,7 +18,7 @@
 | Dokumen legal | `legal_documents` | Dokumen backoffice + API publik |
 | Manifest versi Android | `app_version` | Satu baris (`id=1`): versi terbaru/minimum, `store_url`, pesan; dikelola dari `/app-version` |
 
-## Migrasi (16 berkas, Sep–Des 2026)
+## Migrasi (17 berkas, Sep–Des 2026)
 
 Lokasi: `app/Database/Migrations/`. Urutan kronologis (nama berkas persis):
 
@@ -40,6 +40,9 @@ Lokasi: `app/Database/Migrations/`. Urutan kronologis (nama berkas persis):
     database lama yang sudah punya tabel tidak diubah).
 16. `2026-12-15-000001_CreateAppVersion` — tabel `app_version` untuk manifest
     versi aplikasi Android (dikelola dari halaman `/app-version`).
+17. `2026-12-17-000001_SyncPrivacyLegalDocument` — menyelaraskan baris
+    `privacy` di `legal_documents` dengan halaman `/privacypolicy`
+    (`effective_date` 2026-12-15); idempotent update/insert.
 
 Folder `Seeds/` saat ini **hanya berisi `.gitkeep`** — belum ada seeder.
 
