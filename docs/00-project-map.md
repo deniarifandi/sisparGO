@@ -18,7 +18,7 @@
   `C:\xampp\htdocs\sispargo-android` (repo
   `https://github.com/deniarifandi/sispargo-app.git`, package
   `com.dishubkotabogor.sispargo`, nama aplikasi **SISPARGO**, versi
-  `2.0.0+18`). Detail integrasi, versi, dan FCM ada di
+  `2.0.0+19`). Detail integrasi, versi, dan FCM ada di
   [13-mobile-app.md](13-mobile-app.md).
 - Android hanya berkomunikasi dengan folder ini lewat HTTP JSON ke grup route
   `/api/*` dan endpoint mobile `kendala/*` (kontrak: [06-api.md](06-api.md)).
