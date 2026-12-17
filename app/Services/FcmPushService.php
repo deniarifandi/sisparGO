@@ -40,7 +40,7 @@ class FcmPushService
                         'headers' => ['Authorization' => "Bearer {$accessToken}"],
                         'json' => [
                             'message' => [
-                                'fid' => $row['device_token'],
+                                'token' => $row['device_token'],
                                 'notification' => [
                                     'title' => 'Pesan Admin',
                                     'body' => $preview,
